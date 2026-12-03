@@ -180,11 +180,17 @@ input.ok{border-color:#10b981}input.bad{border-color:var(--rose)}
         <li><b>3</b><span>ลงลายมือชื่อ โดยวาดบนจอหรือแนบรูปลายเซ็น</span></li>
         <li><b>4</b><span>เข้าเรียนทีละขั้น พร้อมเครื่องมือช่วยตั้งค่า</span></li>
       </ul>
+      <p class="sub" style="margin-top:22px;font-size:16px"><a href="stats.html" style="color:#fff;font-weight:700">ดูสถิติผู้เรียน</a> · <a href="request.html" style="color:#fff;font-weight:700">แบบขออนุญาตใช้ระบบ</a></p>
     </div>
     <form id="regForm" class="regcard" novalidate>
       <div class="warn" id="apiWarn" hidden><b>โหมดทดสอบ:</b> ยังไม่ได้เชื่อมต่อ Google Sheet (ใส่ลิงก์ใน config.js) ข้อมูลจะยังไม่ถูกบันทึก</div>
       <h2>ลงทะเบียนผู้เรียน</h2>
       <div class="hp" aria-hidden="true"><label for="fWeb">เว็บไซต์</label><input id="fWeb" tabindex="-1" autocomplete="off"></div>
+      <label for="fTitle">คำนำหน้า <span class="req">*</span></label>
+      <div class="grid2">
+        <select id="fTitle" required><option value="">เลือกคำนำหน้า…</option><option>นาย</option><option>นาง</option><option>นางสาว</option><option value="อื่นๆ">อื่นๆ (ระบุ)</option></select>
+        <input id="fTitleOther" type="text" maxlength="40" placeholder="ระบุ เช่น ว่าที่ร.ต.หญิง, ดร., พญ." aria-label="ระบุคำนำหน้า" hidden>
+      </div>
       <div class="grid2">
         <div><label for="fFirst">ชื่อ <span class="req">*</span></label><input id="fFirst" type="text" autocomplete="given-name" maxlength="60" required></div>
         <div><label for="fLast">นามสกุล <span class="req">*</span></label><input id="fLast" type="text" autocomplete="family-name" maxlength="60" required></div>
@@ -257,7 +263,7 @@ input.ok{border-color:#10b981}input.bad{border-color:var(--rose)}
 </header>
 
 <nav class="nav" aria-label="สารบัญ"><div class="scroll">
-  <a href="#words">คำศัพท์ที่ต้องรู้</a><a href="#steps">ขั้นตอนติดตั้ง</a><a href="#linktool">เครื่องมือแกะลิงก์</a><a href="#config">ตัวช่วยกรอกตั้งค่า</a><a href="#faq">ปัญหาที่พบบ่อย</a>
+  <a href="#words">คำศัพท์ที่ต้องรู้</a><a href="#steps">ขั้นตอนติดตั้ง</a><a href="#linktool">เครื่องมือแกะลิงก์</a><a href="#config">ตัวช่วยกรอกตั้งค่า</a><a href="#faq">ปัญหาที่พบบ่อย</a><a href="request.html">ขออนุญาตใช้ระบบ</a><a href="stats.html">สถิติผู้เรียน</a>
 </div></nav>
 
 <section id="words" class="band"><div class="wrap">

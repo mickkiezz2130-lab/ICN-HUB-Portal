@@ -33,7 +33,7 @@ function render() {
   const on = !!learner;
   $('reg').hidden = on; $('course').hidden = !on;
   if (on) {
-    $('whoName').textContent = `คุณ${learner.first} ${learner.last}`;
+    $('whoName').textContent = `${learner.title || 'คุณ'}${learner.first} ${learner.last}`;
     $('whoHos').textContent = learner.hospital;
     $('whoId').textContent = learner.id;
     $('demoNote').hidden = !!API;
@@ -152,10 +152,12 @@ function signature() {
 $('regForm').addEventListener('submit', async e => {
   e.preventDefault();
   const err = $('regErr'), btn = $('regBtn'); err.hidden = true;
-  const f = { first: $('fFirst').value.trim(), last: $('fLast').value.trim(), position: $('fPos').value.trim(), dept: $('fDept').value.trim() };
+  const tSel = $('fTitle').value, title = tSel === 'อื่นๆ' ? $('fTitleOther').value.trim() : tSel;
+  const f = { title, first: $('fFirst').value.trim(), last: $('fLast').value.trim(), position: $('fPos').value.trim(), dept: $('fDept').value.trim() };
   setHosState();
   const sig = signature();
   const fail = (m, el) => { err.textContent = m; err.hidden = false; if (el) el.focus(); };
+  if (!f.title) return fail(tSel === 'อื่นๆ' ? 'กรุณาระบุคำนำหน้า' : 'กรุณาเลือกคำนำหน้า', tSel === 'อื่นๆ' ? $('fTitleOther') : $('fTitle'));
   if (!f.first) return fail('กรุณากรอกชื่อ', $('fFirst'));
   if (!f.last) return fail('กรุณากรอกนามสกุล', $('fLast'));
   if (!f.position) return fail('กรุณากรอกตำแหน่ง', $('fPos'));
@@ -170,13 +172,15 @@ $('regForm').addEventListener('submit', async e => {
     if (API) res = await api(Object.assign({ action: 'register', hospital: chosen, signature: sig, signMethod: mode, consent: true, website: $('fWeb').value, ua: navigator.userAgent.slice(0, 120) }, f));
     else res = { ok: true, id: 'DEMO-' + Date.now().toString(36).toUpperCase(), hospital: chosen };
     if (!res.ok) throw new Error(res.error || 'ลงทะเบียนไม่สำเร็จ');
-    learner = { id: res.id, first: f.first, last: f.last, hospital: res.hospital || chosen };
+    learner = { id: res.id, title: f.title, first: f.first, last: f.last, hospital: res.hospital || chosen };
     ls.set(LS_KEY, learner);
     try { sessionStorage.setItem('ick_visit', '1'); } catch (x) {}
     render();
   } catch (x) { fail(x.message === 'Failed to fetch' ? 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง' : x.message); }
   btn.disabled = false; btn.textContent = 'ลงทะเบียนและเข้าเรียน';
 });
+
+$('fTitle').addEventListener('change', e => { const o = e.target.value === 'อื่นๆ'; $('fTitleOther').hidden = !o; if (o) $('fTitleOther').focus(); });
 
 /* ---------- เริ่มต้น ---------- */
 const PROVINCES = 'กรุงเทพมหานคร กระบี่ กาญจนบุรี กาฬสินธุ์ กำแพงเพชร ขอนแก่น จันทบุรี ฉะเชิงเทรา ชลบุรี ชัยนาท ชัยภูมิ ชุมพร เชียงราย เชียงใหม่ ตรัง ตราด ตาก นครนายก นครปฐม นครพนม นครราชสีมา นครศรีธรรมราช นครสวรรค์ นนทบุรี นราธิวาส น่าน บึงกาฬ บุรีรัมย์ ปทุมธานี ประจวบคีรีขันธ์ ปราจีนบุรี ปัตตานี พระนครศรีอยุธยา พะเยา พังงา พัทลุง พิจิตร พิษณุโลก เพชรบุรี เพชรบูรณ์ แพร่ ภูเก็ต มหาสารคาม มุกดาหาร แม่ฮ่องสอน ยะลา ยโสธร ร้อยเอ็ด ระนอง ระยอง ราชบุรี ลพบุรี ลำปาง ลำพูน เลย ศรีสะเกษ สกลนคร สงขลา สตูล สมุทรปราการ สมุทรสงคราม สมุทรสาคร สระแก้ว สระบุรี สิงห์บุรี สุโขทัย สุพรรณบุรี สุราษฎร์ธานี สุรินทร์ หนองคาย หนองบัวลำภู อ่างทอง อุดรธานี อุตรดิตถ์ อุทัยธานี อุบลราชธานี อำนาจเจริญ'.split(' ');
