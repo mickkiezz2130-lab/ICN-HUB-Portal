@@ -71,21 +71,27 @@ input.ok{border-color:#10b981}input.bad{border-color:var(--rose)}
 .pvbar b{font-size:18px}
 .paperwrap{background:light-dark(#dfe7e5,#06100e);border-radius:18px;padding:14px;max-height:calc(100vh - 90px);overflow:auto}
 .scaler{transform-origin:top left}
-.page{width:794px;min-height:1123px;background:#fff;color:#000;padding:57px 76px 76px 113px;margin:0 auto 14px;box-shadow:0 10px 30px -12px rgba(0,0,0,.45);font:21.3px/1.45 "TH SarabunIT๙","TH SarabunPSK",Sarabun,sans-serif;position:relative}
-.page .hd{position:relative;text-align:center;height:72px}
-.page .hd img{position:absolute;left:0;top:0;width:57px}
-.page .hd h1{font-size:38.6px;font-weight:700;padding-top:18px}
+/* ฟอนต์ราชการ TH Sarabun New (SIPA) ฝังในไฟล์ PDF */
+@font-face{font-family:"THSarabunNew";src:url(fonts/THSarabunNew-Regular.woff) format("woff");font-weight:400;font-display:block}
+@font-face{font-family:"THSarabunNew";src:url(fonts/THSarabunNew-Bold.woff) format("woff");font-weight:700;font-display:block}
+/* A4 = 794 x 1123 px · ขอบบน 1.5 ซม. ซ้าย 3 ซม. ขวา 2 ซม. ล่าง 2 ซม. · เนื้อความ 16 pt (21.33px) · บรรทัดเดี่ยวเท่า Word (1.3) */
+.page{width:794px;height:1123px;overflow:hidden;background:#fff;color:#000;padding:57px 76px 76px 113px;margin:0 auto 14px;box-shadow:0 10px 30px -12px rgba(0,0,0,.45);font:21.33px/1.3 "THSarabunNew","TH Sarabun New","TH SarabunPSK",sans-serif;position:relative}
+.page .hd{position:relative;text-align:center;height:62px}
+.page .hd img{position:absolute;left:0;top:0;height:57px;width:auto}
+.page .hd h1{font-size:38.67px;font-weight:700;padding-top:14px;line-height:1.1}
 .page .ln{display:flex;gap:10px;align-items:baseline;border-bottom:1px dotted #555;margin-top:2px}
-.page .ln .k{font-weight:700;font-size:26.6px;flex:none}
+.page .ln .k{font-weight:700;font-size:26.67px;flex:none}
 .page .ln .two{display:flex;width:100%}.page .ln .two>span{flex:1}
 .page p{margin:0}
-.page .ind{text-indent:94px;text-align:justify;text-justify:inter-character;margin-top:8px}
+.page .ind{text-indent:94px;text-align:justify;text-justify:inter-character;margin-top:6px}
 .page .sig{margin:30px 0 0 270px;text-align:center}
 .page .sig img{max-height:48px;max-width:170px;display:block;margin:0 auto 2px}
 .page .sig .blank{height:46px}
 .page .coord{position:absolute;left:113px;right:76px;bottom:38px;font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid #999;padding-top:3px}
 .page h3{text-align:center;font-size:24px;font-weight:700}
-.page table{width:100%;border-collapse:collapse;margin:8px 0;font-size:19px}
+.page .more{position:absolute;right:76px;bottom:40px;font-size:18px}
+.page .pno{text-align:center;margin:-20px 0 10px}
+.page table{width:100%;border-collapse:collapse;margin:8px 0;font-size:18.67px}
 .page td,.page th{border:1px solid #000;padding:2px 6px;vertical-align:top}
 .page th{font-weight:700;text-align:center}
 .page .c{text-align:center}
@@ -102,27 +108,23 @@ input.ok{border-color:#10b981}input.bad{border-color:var(--rose)}
 .done .no{font-size:clamp(28px,4vw,40px);font-weight:800;color:var(--teal);margin:6px 0}
 .steps{text-align:left;max-width:640px;margin:16px auto 0;padding-left:1.3em}.steps li{margin:6px 0}
 footer{color:var(--mute);font-size:14px;text-align:center}
-@media print{
-  @page{size:A4;margin:0}
-  body{background:#fff}
-  body>*:not(#printArea){display:none!important}
-  #printArea{display:block!important}
-  #printArea .page{box-shadow:none;margin:0;page-break-after:always}
-}
-#printArea{display:none}
+#pdfArea{position:fixed;left:-12000px;top:0;width:794px;pointer-events:none}
+#pdfArea .page{box-shadow:none;margin:0}
+.memost{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:6px 16px;font-weight:700;margin-top:4px}
+.memost:empty{display:none}.memost.ok{background:#dcfce7;color:#15803d}.memost.wait{background:#fef9c3;color:#a16207}.memost.bad{background:#fee2e2;color:#b91c1c}
 </style>
 </head>
 <body>
 <script src="nav.js"></script>
 <header class="hero band"><div class="wrap">
     <h1>แบบขออนุญาตใช้ระบบ IC KPI System</h1>
-  <p>กรอกข้อมูลครั้งเดียว ระบบจะจัดทำ <b>บันทึกข้อความ</b> ตามรูปแบบงานสารบรรณให้อัตโนมัติ พร้อมดาวน์โหลดเป็นไฟล์ Word และพิมพ์เพื่อลงนามเสนอผู้บังคับบัญชาได้ทันที</p>
+  <p>กรอกข้อมูลครั้งเดียว ระบบจะจัดทำ <b>บันทึกข้อความ</b> ตามรูปแบบงานสารบรรณ (TH Sarabun New 16 พอยต์) เป็นไฟล์ <b>PDF</b> พร้อมพิมพ์ และจัดเก็บเข้าระบบให้อัตโนมัติ</p>
   <div class="notice" role="note"><span aria-hidden="true" style="font-size:26px">⚖️</span><div><b>หมายเหตุ: ระบบนี้เป็นระบบที่ใช้ในงานราชการ และมีลิขสิทธิ์</b>ผู้ประสงค์จะนำข้อมูล โค้ด คู่มือ หรือระบบนี้ไปใช้ จำเป็นต้องกรอกแบบฟอร์มขออนุญาตนี้ก่อนทุกครั้ง เพื่อเป็นหลักฐานการขออนุญาตและการอ้างอิงผู้พัฒนา</div></div>
 </div></header>
 
 <main class="band" id="formView"><div class="wrap layout">
   <form id="useForm" novalidate>
-    <div class="warn" id="apiWarn" hidden><b>โหมดทดสอบ:</b> ยังไม่ได้เชื่อมต่อ Google Sheet จะดาวน์โหลดบันทึกข้อความได้ แต่ยังไม่บันทึกคำขอเข้าระบบ</div>
+    <div class="warn" id="apiWarn" hidden><b>โหมดทดสอบ:</b> ยังไม่ได้เชื่อมต่อ Google Sheet ดูตัวอย่างบันทึกข้อความได้ แต่ยังไม่บันทึกคำขอเข้าระบบ</div>
     <div class="hp" aria-hidden="true"><label for="fWeb">เว็บไซต์</label><input id="fWeb" tabindex="-1" autocomplete="off"></div>
 
     <section class="card"><h2><i>1</i>ข้อมูลผู้ขออนุญาต</h2>
@@ -192,7 +194,7 @@ footer{color:var(--mute);font-size:14px;text-align:center}
         <div style="margin-top:8px"><button type="button" class="btn ghost" id="sigClear">ล้างลายเซ็น</button></div></div>
       <div id="sigUpload" hidden><input id="sigFile" type="file" accept="image/*" aria-label="เลือกรูปลายเซ็น"><div class="hstat" id="upMsg">JPG หรือ PNG ไม่เกิน 8 MB</div><img id="upPrev" alt="ลายเซ็นที่แนบ" hidden></div>
       <div class="err" id="err" role="alert" hidden></div>
-      <button class="btn" id="submitBtn" type="submit" style="width:100%;margin-top:16px;font-size:18px;min-height:54px">ส่งคำขอ และดาวน์โหลดบันทึกข้อความ (Word)</button>
+      <button class="btn" id="submitBtn" type="submit" style="width:100%;margin-top:16px;font-size:18px;min-height:54px">ส่งคำขอ และบันทึกบันทึกข้อความ (PDF)</button>
       <p class="hint" style="text-align:center;margin-top:8px">ข้อมูลและไฟล์บันทึกข้อความจะถูกเก็บไว้ที่งาน IC โรงพยาบาลบุรีรัมย์ เพื่อพิจารณาอนุญาตและเป็นหลักฐานการนำระบบไปใช้</p>
     </section>
   </form>
@@ -208,15 +210,16 @@ footer{color:var(--mute);font-size:14px;text-align:center}
   <h2 style="justify-content:center;font-size:26px">ส่งคำขออนุญาตใช้ระบบเรียบร้อยแล้ว</h2>
   <div class="hint">เลขที่คำขอ</div><div class="no" id="doneNo"></div>
   <div id="doneSt" style="margin:4px 0 8px"></div>
-  <p id="doneMsg">ดาวน์โหลดบันทึกข้อความแล้ว ตรวจในโฟลเดอร์ดาวน์โหลดของเครื่อง</p>
+  <p id="doneMsg"></p>
+  <div id="memoSt" class="memost" role="status"></div>
   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">
-    <button class="btn" id="dlAgain" type="button">ดาวน์โหลด Word อีกครั้ง</button>
-    <button class="btn blue" id="printBtn" type="button">พิมพ์ / บันทึกเป็น PDF</button>
+    <button class="btn" id="retryMemo" type="button" hidden>↻ บันทึก PDF เข้าระบบอีกครั้ง</button>
+    <button class="btn blue" id="dlPdf" type="button">⬇ ดาวน์โหลดสำเนา PDF (ถ้าต้องการ)</button>
     <a class="btn" href="systems.html" style="background:linear-gradient(180deg,#22c55e,#15803d)">🔓 ไปดาวน์โหลดระบบที่ขอ</a>
     <a class="btn ghost" href="./">ไปหน้าคู่มือการติดตั้ง</a>
   </div>
   <ol class="steps">
-    <li>เปิดไฟล์ Word ตรวจทานข้อความ แล้วพิมพ์ลงกระดาษ</li>
+    <li>บันทึกข้อความ (PDF) จัดเก็บเข้าระบบของงาน IC โรงพยาบาลบุรีรัมย์แล้ว ถ้าต้องการฉบับพิมพ์ กด “ดาวน์โหลดสำเนา PDF” แล้วพิมพ์ได้ทันที</li>
     <li>ลงนาม และเสนอผู้บังคับบัญชาตามลำดับชั้นของโรงพยาบาลท่าน</li>
     <li>ส่งบันทึกข้อความฉบับลงนามแล้วเก็บเป็นหลักฐาน ถึงงานป้องกันและควบคุมการติดเชื้อ โรงพยาบาลบุรีรัมย์ ผ่านงานสารบรรณ หรือส่งไฟล์สแกนทางอีเมล <b>mickkiezz2130@gmail.com</b> (โทร 044-615002 ต่อ 3558)</li>
     <li>ดาวน์โหลดระบบได้ทันทีที่หน้า “ระบบอื่นๆ” กด “ดาวน์โหลด” แล้วกรอกชื่อ นามสกุล โรงพยาบาลเดียวกับในแบบฟอร์มนี้ ระบบจะปลดล็อกให้อัตโนมัติ</li>
@@ -224,10 +227,11 @@ footer{color:var(--mute);font-size:14px;text-align:center}
 </section></div></main>
 
 <footer class="band" style="padding-top:0">IC KPI System © งานป้องกันและควบคุมการติดเชื้อ กลุ่มภารกิจด้านการพยาบาล โรงพยาบาลบุรีรัมย์ · ต้นแบบระบบโดย นางสาวมนัสกานต์ ภูมิศักดิ์ศิริกุล</footer>
-<div id="printArea"></div>
+<div id="pdfArea" aria-hidden="true"></div>
 
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="icalert.js"></script>
 <script src="request.js"></script>
