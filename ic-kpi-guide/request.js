@@ -217,6 +217,18 @@ $('useForm').addEventListener('input', queue); $('useForm').addEventListener('ch
 window.addEventListener('resize', () => { fit(); if (!inked) sizePad(); });
 
 /* ---------- ไฟล์ Word (บันทึกข้อความ) ---------- */
+/* ใส่จุดตัดคำที่มองไม่เห็น (U+200B) ระหว่างคำไทย เพื่อให้ Word ตัดบรรทัดตรงคำ ไม่ยืดตัวอักษรจนห่าง */
+const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'word' }) : null;
+const THAI = /[\u0E00-\u0E7F]/;
+function brk(text) {
+  if (!SEG || !text || !THAI.test(text)) return text;
+  let out = '', prev = '';
+  for (const { segment } of SEG.segment(text)) {
+    if (prev && THAI.test(prev.slice(-1)) && THAI.test(segment[0])) out += '\u200B';
+    out += segment; prev = segment;
+  }
+  return out;
+}
 const dataUrlBytes = u => { const b = atob(u.split(',')[1]); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
 const imgSize = u => new Promise(r => { const i = new Image(); i.onload = () => r([i.width, i.height]); i.onerror = () => r([300, 100]); i.src = u; });
 async function buildDocx(m) {
@@ -224,7 +236,8 @@ async function buildDocx(m) {
   const { Document, Packer, Paragraph, TextRun, ImageRun, AlignmentType, Table, TableRow, TableCell, WidthType, BorderStyle, PageBreak, Tab, TabStopType,
     HorizontalPositionRelativeFrom, VerticalPositionRelativeFrom, TextWrappingType, VerticalAlign } = D;
   const t = texts(m), FONT = 'TH SarabunIT๙', F = { ascii: FONT, hAnsi: FONT, cs: FONT, eastAsia: FONT };
-  const R = (text, o = {}) => new TextRun({ text, font: F, size: o.size || 32, sizeComplexScript: o.size || 32, bold: !!o.bold, boldComplexScript: !!o.bold });
+  const LANG = { value: 'th-TH', bidirectional: 'th-TH', eastAsia: 'th-TH' };
+  const R = (text, o = {}) => new TextRun({ text: brk(text), font: F, size: o.size || 32, sizeComplexScript: o.size || 32, bold: !!o.bold, boldComplexScript: !!o.bold, language: LANG });
   const P = (kids, o = {}) => new Paragraph({ children: [].concat(kids), alignment: o.al, indent: o.ind, spacing: { before: o.b || 0, after: o.a || 0 }, tabStops: o.tabs, border: o.dot ? { bottom: { style: BorderStyle.DOTTED, size: 6, color: '000000', space: o.dot } } : undefined, pageBreakBefore: !!o.pb, keepNext: !!o.kn });
   const SP = () => new Paragraph({ children: [new TextRun({ text: '', size: 2 })], spacing: { before: 0, after: 0, line: 40, lineRule: 'exact' } });
   const garuda = new Uint8Array(await (await fetch('garuda.png')).arrayBuffer());
@@ -243,7 +256,7 @@ async function buildDocx(m) {
 
   const doc = new Document({
     creator: 'IC KPI System โรงพยาบาลบุรีรัมย์', title: 'บันทึกข้อความ ' + t.subject,
-    styles: { default: { document: { run: { font: F, size: 32 } } } },
+    styles: { default: { document: { run: { font: F, size: 32, sizeComplexScript: 32, language: { value: 'th-TH', bidirectional: 'th-TH', eastAsia: 'th-TH' } } } } },
     sections: [{
       properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, right: 1134, bottom: 1134, left: 1701 } } },
       children: [
