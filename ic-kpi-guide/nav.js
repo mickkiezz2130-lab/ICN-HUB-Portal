@@ -12,7 +12,7 @@ const css = `
 .icbar{background:#0a3a36;color:#fff;font-family:Sarabun,system-ui,sans-serif;position:relative;z-index:60;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .icbar .in{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px max(4vw,12px);overflow-x:auto;scrollbar-width:none}
 .icbar .in::-webkit-scrollbar{display:none}
-.icbar .brand{font-weight:800;font-size:15px;white-space:nowrap;margin-right:auto;color:#99f6e4;text-decoration:none;padding-right:8px}
+.icbar .brand{flex:none;font-weight:800;font-size:15px;white-space:nowrap;margin-right:auto;color:#99f6e4;text-decoration:none;padding-right:8px}
 .icbar{background:linear-gradient(180deg,#0f4c46,#0a3a36 60%,#072b28)}
 .icbar .in{padding-top:10px;padding-bottom:12px}
 .icbar a.it{flex:none;color:#e6fffa;text-decoration:none;font-weight:700;font-size:15px;padding:8px 15px;border-radius:13px;min-height:40px;display:inline-flex;align-items:center;white-space:nowrap;
