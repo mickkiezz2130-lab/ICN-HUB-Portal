@@ -172,9 +172,16 @@ $('regForm').addEventListener('submit', async e => {
     if (API) res = await api(Object.assign({ action: 'register', hospital: chosen, signature: sig, signMethod: mode, consent: true, website: $('fWeb').value, ua: navigator.userAgent.slice(0, 120) }, f));
     else res = { ok: true, id: 'DEMO-' + Date.now().toString(36).toUpperCase(), hospital: chosen };
     if (!res.ok) throw new Error(res.error || 'ลงทะเบียนไม่สำเร็จ');
-    learner = { id: res.id, title: f.title, first: f.first, last: f.last, hospital: res.hospital || chosen };
+    learner = { id: res.id, title: f.title, first: f.first, last: f.last, hospital: res.hospital || chosen, position: res.position || f.position, dept: res.dept || f.dept };
     ls.set(LS_KEY, learner);
     try { sessionStorage.setItem('ick_visit', '1'); } catch (x) {}
+    const back = new URLSearchParams(location.search).get('back') || '';
+    if (/^(request|systems)\.html(\?[^#]*)?$/.test(back)) {
+      const go = () => { location.href = back; };
+      if (window.icAlert) icAlert.fire({ icon: 'success', title: 'ลงทะเบียนสำเร็จ', html: 'รหัสผู้เรียน <b>' + esc(learner.id) + '</b><br>กำลังพากลับไปหน้าเดิม ข้อมูลของท่านจะถูกกรอกให้อัตโนมัติ', okColor: 'g', confirmButtonText: 'ไปต่อ', timer: 2600, timerProgressBar: true }).then(go);
+      else go();
+      return;
+    }
     render();
   } catch (x) { fail(x.message === 'Failed to fetch' ? 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง' : x.message); }
   btn.disabled = false; btn.textContent = 'ลงทะเบียนและเข้าเรียน';
@@ -189,6 +196,15 @@ $('apiWarn').hidden = !!API;
 render();
 loadHospitals();
 requestAnimationFrame(sizePad);
+{ // มาจากหน้าแบบขออนุญาต/ระบบอื่นๆ เพราะชื่อไม่อยู่ในรายชื่อผู้ลงทะเบียน
+  const back = new URLSearchParams(location.search).get('back') || '';
+  if (/^(request|systems)\.html/.test(back) && learner && window.icAlert) {
+    icAlert.fire({ icon: 'question', title: 'เครื่องนี้ลงทะเบียนไว้แล้ว',
+      html: 'ลงทะเบียนในชื่อ <b>' + esc((learner.title || '') + learner.first + ' ' + learner.last) + '</b><br>' + esc(learner.hospital) + (learner.dept ? ' · ' + esc(learner.dept) : '') + '<br><br>ใช้ข้อมูลนี้กรอกแบบขออนุญาต หรือลงทะเบียนชื่อใหม่?',
+      okColor: 'g', confirmButtonText: '✓ ใช้ชื่อนี้ กลับไปกรอกต่อ', showDenyButton: true, denyButtonText: 'ลงทะเบียนชื่อใหม่' })
+      .then(r => { if (r.isConfirmed) location.href = back; else if (r.isDenied) $('logout').click(); });
+  }
+}
 if (learner && API) {
   let seen = false; try { seen = sessionStorage.getItem('ick_visit'); } catch (x) {}
   if (!seen) {

@@ -101,6 +101,25 @@ input.ok{border-color:#10b981}
 .toast.on{transform:translateX(-50%);visibility:visible}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1;transform:none}.float{display:none}.okwrap circle,.okwrap path{stroke-dashoffset:0}}
 footer{color:var(--mute);font-size:14px;text-align:center}
+.gal .track img{cursor:zoom-in}
+.zoom{position:absolute;right:10px;top:10px;z-index:2;border:0;border-radius:12px;background:rgba(0,0,0,.55);color:#fff;font:700 14px Sarabun,sans-serif;padding:6px 11px;min-height:36px;cursor:pointer;backdrop-filter:blur(4px)}
+.zoom:focus-visible,.lb button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+/* ดูรูปเต็มจอ */
+.lb{position:fixed;inset:0;z-index:140;background:rgba(2,8,7,.96);display:grid;grid-template-rows:auto 1fr auto;animation:fade .2s;touch-action:pan-y}
+.lb .top{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#e6fffa}
+.lb .top h2{font-size:17px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb .cnt{font-variant-numeric:tabular-nums;color:#99f6e4;font-weight:700}
+.lb button{border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font:700 15px Sarabun,sans-serif;min-height:44px;min-width:44px;padding:6px 12px;cursor:pointer}
+.lb button:hover{background:rgba(255,255,255,.22)}
+.lb .stage{position:relative;display:grid;place-items:center;overflow:hidden;min-height:0}
+.lb .stage img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;transition:transform .25s ease,opacity .2s;cursor:zoom-in}
+.lb .stage img.z{transform:scale(2);cursor:zoom-out}
+.lb .arr{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;font-size:28px;background:rgba(255,255,255,.14)}
+.lb .arr.l{left:12px}.lb .arr.r{right:12px}
+.lb .thumbs{display:flex;gap:8px;justify-content:center;padding:10px;overflow-x:auto}
+.lb .thumbs button{padding:0;width:64px;height:44px;border-radius:8px;overflow:hidden;opacity:.5;border:2px solid transparent;flex:none}
+.lb .thumbs button.on{opacity:1;border-color:#5eead4}
+.lb .thumbs img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -109,7 +128,7 @@ footer{color:var(--mute);font-size:14px;text-align:center}
   <h1>ระบบอื่นๆ ของงาน IC โรงพยาบาลบุรีรัมย์</h1>
   <p>ดูรูปตัวอย่างและคลิปแนะนำได้ทุกระบบ ส่วนการดาวน์โหลด/ทำสำเนา ต้องกรอกแบบขออนุญาตใช้ระบบให้ครบก่อน ระบบจะตรวจสอบและปลดล็อกให้อัตโนมัติ</p>
   <div class="steps">
-    <div class="step"><b>1</b><span><a href="request.html">กรอกแบบขออนุญาตใช้ระบบ</a> เลือกระบบที่ต้องการ ลงลายมือชื่อ แล้วกดส่ง</span></div>
+    <div class="step"><b>1</b><span><a href="./">ลงทะเบียน</a> แล้ว<a href="request.html">กรอกแบบขออนุญาตใช้ระบบ</a> ชื่อ สกุล โรงพยาบาล หน่วยงาน ต้องตรงกับที่ลงทะเบียน</span></div>
     <div class="step"><b>2</b><span>กลับมาที่หน้านี้ กด “ดาวน์โหลด” ถ้ายังไม่เคยกรอกแบบฟอร์ม ระบบจะพาไปหน้าแบบฟอร์มให้อัตโนมัติ</span></div>
     <div class="step"><b>3</b><span>ระบบตรวจพบแบบฟอร์มครบถ้วน ปลดล็อกลิงก์ทำสำเนาให้ทันที 🔓</span></div>
   </div>
@@ -131,13 +150,20 @@ footer{color:var(--mute);font-size:14px;text-align:center}
   <div id="ulRes" aria-live="polite"></div>
 </div></div>
 <div class="modal" id="vidModal" hidden role="dialog" aria-modal="true" aria-labelledby="vmT"><div class="mbox wide">
-  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 id="vmT" style="font-size:20px"></h2><button class="btn ghost" type="button" data-close>ปิด</button></div>
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 id="vmT" style="font-size:20px;flex:1"></h2><button class="btn ghost" type="button" id="vidFull">⛶ เต็มจอ</button><button class="btn ghost" type="button" data-close>ปิด</button></div>
   <div class="vid" id="vidBox"></div>
 </div></div>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-labelledby="lbT">
+  <div class="top"><h2 id="lbT"></h2><span class="cnt" id="lbN"></span><button type="button" id="lbFs" aria-label="เต็มหน้าจอ">⛶ เต็มจอ</button><button type="button" id="lbX" aria-label="ปิด">✕</button></div>
+  <div class="stage" id="lbStage"><img id="lbImg" alt=""><button class="arr l" type="button" id="lbP" aria-label="รูปก่อนหน้า">‹</button><button class="arr r" type="button" id="lbN2" aria-label="รูปถัดไป">›</button></div>
+  <div class="thumbs" id="lbTh"></div>
+</div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="icalert.js"></script>
 <script>
 {
 const API=((window.IC_CONFIG&&IC_CONFIG.API_URL)||'').trim();
@@ -176,6 +202,7 @@ function render(){
     const imgs=(s.images||[]).map(safeUrl).filter(Boolean);
     return `<article class="card" data-i="${i}">
       <div class="gal">${badge(s)}${imgs.length?`<div class="track" tabindex="0" aria-label="รูปตัวอย่าง ${esc(s.name)}">${imgs.map((u,k)=>`<img src="${esc(u)}" alt="${esc(s.name)} รูปที่ ${k+1}" loading="lazy" referrerpolicy="no-referrer">`).join('')}</div>
+        <button class="zoom" type="button" data-act="zoom" aria-label="ดูรูป ${esc(s.name)} เต็มจอ">⛶ ขยาย</button>
         ${imgs.length>1?`<button class="nv pv" type="button" aria-label="รูปก่อนหน้า">‹</button><button class="nv nx" type="button" aria-label="รูปถัดไป">›</button><div class="dots">${imgs.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}`:'<div class="ph">ยังไม่มีรูปตัวอย่าง</div>'}</div>
       <div class="body"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p>
         <div class="acts">${dlBtn(s)}
@@ -229,17 +256,26 @@ function success(s,url,no){
     <p style="font-size:14px;color:var(--mute);margin-top:10px">กด “ทำสำเนา” ในหน้าที่เปิดขึ้น ระบบจะคัดลอกไปไว้ใน Google Drive ของท่าน</p></div>`;
   confetti();render();
 }
-function goRequest(s){
-  toast('📝 ต้องกรอกแบบขออนุญาตใช้ระบบก่อน กำลังพาไปหน้าแบบฟอร์ม…');
-  setTimeout(()=>{location.href='request.html?sys='+encodeURIComponent(s.name)},1500);
+function goRequest(s,msg){
+  const url='request.html?sys='+encodeURIComponent(s.name);
+  icAlert.fire({icon:'info',title:'ต้องกรอกแบบขออนุญาตใช้ระบบก่อน',html:`${esc(msg||'ระบบ “'+s.name+'” ต้องมีแบบขออนุญาตที่อนุมัติแล้วจึงดาวน์โหลดได้')}<br><br>กำลังพาไปหน้าแบบฟอร์ม ติ๊กระบบนี้ไว้ให้แล้ว`,
+    okColor:'r',confirmButtonText:'📝 ไปกรอกแบบฟอร์ม',showCancelButton:true,cancelButtonText:'ยังก่อน',timer:3500,timerProgressBar:true})
+    .then(r=>{if(r.isConfirmed||r.dismiss===Swal.DismissReason.timer)location.href=url});
+}
+/** แจ้งผลตรวจสิทธิ์ที่ไม่ผ่าน: แดง = ยังไม่ลงทะเบียน/ไม่อนุมัติ, เหลือง = รออนุมัติ */
+function explain(s,r,who){
+  if(r.reason==='notregistered')return icAlert.notRegistered(who,'systems.html');
+  if(r.reason==='noform'||r.reason==='notincluded'||r.reason==='input')return goRequest(s,r.error);
+  if(r.reason==='pending')return icAlert.fire({icon:'info',iconColor:'#ca8a04',title:'รอการอนุมัติ',html:`${icStatus.pill('รอการอนุมัติ')}<br><br>${esc(r.error)}<br><small>ผู้ดูแลจะตรวจสอบ เมื่ออนุมัติแล้วกดดาวน์โหลดอีกครั้งได้เลย</small>`,okColor:'y',confirmButtonText:'รับทราบ'});
+  if(r.reason==='denied')return icAlert.fire({icon:'error',title:'คำขอไม่ได้รับอนุมัติ',html:`${icStatus.pill('ไม่อนุมัติ')}<br><br>${esc(r.error)}<br><small>โทร 044-615002 ต่อ 3558</small>`,okColor:'r',confirmButtonText:'ปิด'});
+  return icAlert.fire({icon:'warning',title:'ดาวน์โหลดไม่ได้',text:r.error||'ตรวจสอบไม่สำเร็จ',okColor:'t',confirmButtonText:'ปิด'});
 }
 async function autoVerify(s,me,b){
   const old=b.innerHTML;b.disabled=true;b.innerHTML='<span class="spin"></span> กำลังตรวจแบบฟอร์มของคุณ…';
   try{
     const r=await post({action:'unlock',id:s.id,first:me.first,last:me.last,hospital:me.hospital});
     if(r.ok){cur=s;$('ulName').textContent=s.name;$('ulModal').hidden=false;success(s,r.url,r.no)}
-    else if(r.reason==='noform'||r.reason==='notincluded'||r.reason==='input')goRequest(s);
-    else toast('⛔ '+(r.error||'ตรวจสอบไม่สำเร็จ'));
+    else explain(s,r,me);
   }catch(x){toast('เชื่อมต่อไม่ได้ ลองอีกครั้ง')}
   b.disabled=false;b.innerHTML=old;
 }
@@ -254,9 +290,7 @@ $('ulForm').addEventListener('submit',async e=>{
     else{await new Promise(z=>setTimeout(z,700));r={ok:false,reason:'noform',error:'โหมดทดสอบ: ยังไม่ได้เชื่อมต่อ Google Sheet'}}
     ls.set('ick_requester',{first,last,hospital:chosen});
     if(r.ok){success(cur,r.url,r.no)}
-    else if(r.reason==='noform'||r.reason==='notincluded'){
-      $('ulRes').innerHTML=`<div class="res bad">📝 ${esc(r.error)}<div class="mrow"><a class="btn red" href="request.html?sys=${encodeURIComponent(cur.name)}">กรอกแบบขออนุญาตใช้ระบบ</a></div></div>`;
-    } else $('ulRes').innerHTML=`<div class="res no">⛔ ${esc(r.error||'ตรวจสอบไม่สำเร็จ')}</div>`;
+    else{$('ulModal').hidden=true;explain(cur,r,{first,last,hospital:chosen})}
   }catch(x){$('ulRes').innerHTML='<div class="res no">เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง</div>'}
   btn.disabled=false;btn.textContent='ตรวจสอบสิทธิ์';
 });
@@ -264,8 +298,11 @@ $('ulForm').addEventListener('submit',async e=>{
 $('grid').addEventListener('click',async e=>{
   const nv=e.target.closest('.nv');
   if(nv){const t=nv.parentElement.querySelector('.track');t.scrollBy({left:(nv.classList.contains('nx')?1:-1)*t.clientWidth,behavior:'smooth'});return}
+  const im=e.target.closest('.track img');
+  if(im){const s=LIST[+im.closest('.card').dataset.i];openLB(s,[...im.parentElement.children].indexOf(im));return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const s=LIST[+b.closest('.card').dataset.i];
+  if(b.dataset.act==='zoom'){const t=b.parentElement.querySelector('.track');openLB(s,t?Math.round(t.scrollLeft/t.clientWidth):0);return}
   if(b.dataset.act==='like'){
     floatHearts(b);if(liked.has(s.id))return;
     liked.add(s.id);ls.set('ick_liked',[...liked]);s.likes++;b.classList.add('on');b.setAttribute('aria-pressed','true');b.querySelector('.n').textContent=fmt(s.likes);
@@ -283,13 +320,47 @@ $('grid').addEventListener('click',async e=>{
   if(b.dataset.act==='clip'){
     const id=ytId(s.clipUrl);s.clips++;b.querySelector('.n').textContent=fmt(s.clips);
     if(API)post({action:'clipView',id:s.id}).catch(()=>{});
-    if(id){$('vmT').textContent=s.name;$('vidBox').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" title="คลิป ${esc(s.name)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;$('vidModal').hidden=false}
+    if(id){$('vmT').textContent=s.name;$('vidBox').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" title="คลิป ${esc(s.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;$('vidModal').hidden=false}
     else window.open(safeUrl(s.clipUrl),'_blank','noopener');
   }
 });
 const closeAll=()=>document.querySelectorAll('.modal').forEach(m=>{m.hidden=true;$('vidBox').innerHTML=''});
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))closeAll()}));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+/* ---------- เต็มจอ ---------- */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function toggleFS(el){
+  if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+  const f=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(f)f.call(el).catch?.(()=>{});
+  else{const v=el.querySelector('video');if(v&&v.webkitEnterFullscreen)v.webkitEnterFullscreen()}
+}
+$('vidFull').addEventListener('click',()=>toggleFS($('vidBox')));
+let LB={imgs:[],i:0,name:'',back:null};
+function openLB(s,i){
+  LB={imgs:(s.images||[]).map(safeUrl).filter(Boolean),i:Math.max(0,i||0),name:s.name,back:document.activeElement};
+  if(!LB.imgs.length)return;
+  $('lbT').textContent=s.name;
+  $('lbTh').innerHTML=LB.imgs.length>1?LB.imgs.map((u,k)=>`<button type="button" data-k="${k}" aria-label="รูปที่ ${k+1}"><img src="${esc(u)}" alt="" referrerpolicy="no-referrer"></button>`).join(''):'';
+  $('lbP').hidden=$('lbN2').hidden=LB.imgs.length<2;
+  $('lb').hidden=false;document.body.style.overflow='hidden';showLB();$('lbX').focus();
+}
+function showLB(){
+  const n=LB.imgs.length;LB.i=(LB.i+n)%n;const im=$('lbImg');
+  im.classList.remove('z');im.src=LB.imgs[LB.i];im.referrerPolicy='no-referrer';im.alt=`${LB.name} รูปที่ ${LB.i+1} จาก ${n}`;
+  $('lbN').textContent=`${LB.i+1} / ${n}`;
+  $('lbTh').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===LB.i));
+}
+function closeLB(){if($('lb').hidden)return;if(fsEl())toggleFS($('lb'));$('lb').hidden=true;document.body.style.overflow='';LB.back&&LB.back.focus&&LB.back.focus()}
+$('lbP').addEventListener('click',()=>{LB.i--;showLB()});$('lbN2').addEventListener('click',()=>{LB.i++;showLB()});
+$('lbX').addEventListener('click',closeLB);$('lbFs').addEventListener('click',()=>toggleFS($('lb')));
+$('lbTh').addEventListener('click',e=>{const b=e.target.closest('button');if(b){LB.i=+b.dataset.k;showLB()}});
+$('lbImg').addEventListener('click',e=>{e.stopPropagation();$('lbImg').classList.toggle('z')});
+$('lbStage').addEventListener('click',e=>{if(e.target===$('lbStage'))closeLB()});
+let sx=null;$('lbStage').addEventListener('pointerdown',e=>{sx=e.clientX});
+$('lbStage').addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>50&&LB.imgs.length>1&&!$('lbImg').classList.contains('z')){LB.i+=d<0?1:-1;showLB()}});
+document.addEventListener('keydown',e=>{
+  if(!$('lb').hidden){if(e.key==='Escape')closeLB();else if(e.key==='ArrowRight'){LB.i++;showLB()}else if(e.key==='ArrowLeft'){LB.i--;showLB()}else if(e.key==='f'||e.key==='F')toggleFS($('lb'));return}
+  if(e.key==='Escape')closeAll()});
 $('grid').innerHTML='<div class="empty">กำลังโหลดรายการระบบ…</div>';
 if(!API){LIST=DEMO;render()}
 else fetch(API+'?action=systems').then(r=>r.json()).then(x=>{LIST=x.ok?x.list:[];render()}).catch(()=>{$('grid').innerHTML='<div class="empty">โหลดรายการระบบไม่สำเร็จ ลองรีเฟรชอีกครั้ง</div>'});

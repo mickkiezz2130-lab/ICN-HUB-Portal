@@ -94,6 +94,11 @@ input.ok{border-color:#10b981}input.bad{border-color:var(--rose)}
 .dot{display:inline-block;min-width:120px;border-bottom:1px dotted #555}
 
 .done{text-align:center}
+.regbox{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:12px 14px;margin:4px 0 10px;font-size:15px;line-height:1.55}
+.regbox.ok{background:light-dark(#dcfce7,#0f2e1c);border:1px solid #86efac}
+.regbox.need{background:light-dark(#fff7ed,#33200b);border:1px solid #fdba74}
+.regbox .ic{font-size:24px;line-height:1}.regbox a{font-weight:800;color:inherit}
+.regbox button{font:700 14px Sarabun,sans-serif;border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0;min-height:32px}
 .done .no{font-size:clamp(28px,4vw,40px);font-weight:800;color:var(--teal);margin:6px 0}
 .steps{text-align:left;max-width:640px;margin:16px auto 0;padding-left:1.3em}.steps li{margin:6px 0}
 footer{color:var(--mute);font-size:14px;text-align:center}
@@ -121,6 +126,7 @@ footer{color:var(--mute);font-size:14px;text-align:center}
     <div class="hp" aria-hidden="true"><label for="fWeb">เว็บไซต์</label><input id="fWeb" tabindex="-1" autocomplete="off"></div>
 
     <section class="card"><h2><i>1</i>ข้อมูลผู้ขออนุญาต</h2>
+      <div class="regbox need" id="regBox" role="note"><span class="ic" aria-hidden="true">🪪</span><div><b>ต้องลงทะเบียนก่อนขออนุญาต</b> ระบบจะตรวจ ชื่อ นามสกุล โรงพยาบาล และหน่วยงาน ให้ตรงกับที่ลงทะเบียนไว้ ตรงครบ = อนุมัติอัตโนมัติ <a href="./?back=request.html#register">ยังไม่ได้ลงทะเบียน? ลงทะเบียนที่นี่</a></div></div>
       <div class="g3">
         <div><label for="fTitle">คำนำหน้า <span class="req">*</span></label><select id="fTitle"><option value="">เลือก…</option><option>นาย</option><option>นาง</option><option>นางสาว</option><option value="อื่นๆ">อื่นๆ (ระบุ)</option></select><input id="fTitleOther" type="text" maxlength="40" placeholder="ระบุคำนำหน้า" aria-label="ระบุคำนำหน้า" style="margin-top:6px" hidden></div>
         <div><label for="fFirst">ชื่อ <span class="req">*</span></label><input id="fFirst" type="text" maxlength="60" autocomplete="given-name"></div>
@@ -198,9 +204,10 @@ footer{color:var(--mute);font-size:14px;text-align:center}
 </div></main>
 
 <main class="band" id="doneView" hidden><div class="wrap"><section class="card done" style="max-width:820px;margin:0 auto">
-  <div style="font-size:48px" aria-hidden="true">✅</div>
+  <div style="font-size:48px" aria-hidden="true" id="doneIcon">✅</div>
   <h2 style="justify-content:center;font-size:26px">ส่งคำขออนุญาตใช้ระบบเรียบร้อยแล้ว</h2>
   <div class="hint">เลขที่คำขอ</div><div class="no" id="doneNo"></div>
+  <div id="doneSt" style="margin:4px 0 8px"></div>
   <p id="doneMsg">ดาวน์โหลดบันทึกข้อความแล้ว ตรวจในโฟลเดอร์ดาวน์โหลดของเครื่อง</p>
   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">
     <button class="btn" id="dlAgain" type="button">ดาวน์โหลด Word อีกครั้ง</button>
@@ -221,6 +228,8 @@ footer{color:var(--mute);font-size:14px;text-align:center}
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="icalert.js"></script>
 <script src="request.js"></script>
 </body>
 </html>
