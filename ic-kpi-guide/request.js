@@ -361,8 +361,9 @@ $('useForm').addEventListener('submit', async e => {
     lastName = `บันทึกข้อความ ขออนุญาตใช้ระบบ IC KPI - ${chosen}.docx`;
     download();
     if (saved) { try { await api({ action: 'attachMemo', no, hospital: chosen, docx: await blobB64(lastBlob) }); } catch (x) {} }
+    try { localStorage.setItem('ick_requester', JSON.stringify({ first: m.first, last: m.last, hospital: chosen })); } catch (z) {}
     $('doneNo').textContent = th(no);
-    $('doneMsg').textContent = saved ? 'บันทึกคำขอเข้าระบบแล้ว และดาวน์โหลดไฟล์ Word บันทึกข้อความเรียบร้อย ตรวจในโฟลเดอร์ดาวน์โหลดของเครื่อง' : 'โหมดทดสอบ: ดาวน์โหลดไฟล์ Word แล้ว แต่ยังไม่ได้บันทึกคำขอเข้าระบบ';
+    $('doneMsg').textContent = saved ? 'บันทึกคำขอเข้าระบบแล้ว ✓ แบบฟอร์มครบถ้วน ระบบอนุมัติอัตโนมัติ ดาวน์โหลดระบบที่ขอได้ทันทีที่หน้า “ระบบอื่นๆ” (ไฟล์ Word บันทึกข้อความอยู่ในโฟลเดอร์ดาวน์โหลดของเครื่อง)' : 'โหมดทดสอบ: ดาวน์โหลดไฟล์ Word แล้ว แต่ยังไม่ได้บันทึกคำขอเข้าระบบ';
     $('formView').hidden = true; $('doneView').hidden = false; window.scrollTo(0, 0);
   } catch (x) { fail(x.message === 'Failed to fetch' ? 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง' : x.message); }
   btn.disabled = false; btn.textContent = 'ส่งคำขอ และดาวน์โหลดบันทึกข้อความ (Word)';

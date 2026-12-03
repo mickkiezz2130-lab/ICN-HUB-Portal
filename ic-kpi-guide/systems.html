@@ -6,82 +6,134 @@
 <title>ระบบอื่นๆ งาน IC</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: ร้านแสดงผลงานของหน่วยงาน อบอุ่น ภูมิใจ
-   IDEA: ชั้นวางผลงาน (showcase) แต่ละระบบเป็นการ์ดมีอัลบั้มรูป 5 ใบ
-   PICTURE: อัลบั้มรูปเลื่อนได้ในการ์ด + หัวใจลอยเมื่อกดถูกใจ
-   COLOUR and TYPE: teal + ม่วงอ่อนสำหรับ "ระบบอื่นๆ" + แดงสำหรับหัวใจ / Sarabun
-   LAYOUT: แถบหัว + หมายเหตุลิขสิทธิ์ / กริดการ์ด / หน้าต่างดูคลิปและยืนยันทำสำเนา */
-:root{color-scheme:light dark;--bg:light-dark(#f3f8f7,#0b1715);--card:light-dark(#fff,#12231f);--ink:light-dark(#0f2b27,#e2f1ed);--mute:light-dark(#4a6662,#9dbab4);--line:light-dark(#d5e6e2,#24403b);--teal:#0f766e;--soft:light-dark(#d7f2ec,#173b35);--amber:#f59e0b;--amberS:light-dark(#fff4d6,#3a2c0b);--heart:#e11d48}
+/* VOICE: ร้านแสดงผลงานของหน่วยงาน ภูมิใจ ปลอดภัย มีกุญแจ
+   IDEA: ตู้โชว์ผลงานที่ดูได้ทุกชิ้น แต่ต้องมีใบอนุญาตจึงหยิบกลับไปได้
+   PICTURE: การ์ดพร้อมอัลบั้ม 5 รูป ป้ายกุญแจ และหน้าต่างยืนยันสิทธิ์ 3 ขั้น
+   COLOUR and TYPE: teal + ทองสำหรับกุญแจ + แดงสำหรับหัวใจ / Sarabun
+   LAYOUT: แถบหัวมีแสงเคลื่อน / ขั้นตอน 3 ขั้น / กริดการ์ด / หน้าต่างยืนยันและดูคลิป */
+:root{color-scheme:light dark;--bg:light-dark(#f3f8f7,#0b1715);--card:light-dark(#fff,#12231f);--ink:light-dark(#0f2b27,#e2f1ed);--mute:light-dark(#4a6662,#9dbab4);--line:light-dark(#d5e6e2,#24403b);--teal:#0f766e;--soft:light-dark(#d7f2ec,#173b35);--amber:#f59e0b;--amberS:light-dark(#fff4d6,#3a2c0b);--heart:#e11d48;--gold:#eab308}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Sarabun,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(22px,4vw,48px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
-.hero{background:linear-gradient(160deg,#0f766e,#0b4f4a);color:#fff}
+.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,#0f766e,#0b4f4a);color:#fff}
+.hero .blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.45;animation:drift 14s ease-in-out infinite alternate}
+.hero .b1{width:340px;height:340px;background:#5eead4;top:-120px;right:8%}.hero .b2{width:260px;height:260px;background:#fbbf24;bottom:-140px;left:30%;animation-delay:-5s}
+@keyframes drift{to{transform:translate(-60px,40px) scale(1.15)}}
+.hero .wrap{position:relative}
 .hero h1{font-size:clamp(30px,4.4vw,48px);font-weight:800}.hero p{color:#d6f3ee;max-width:68ch}
-.notice{display:flex;gap:12px;background:var(--amberS);color:var(--ink);border-radius:14px;padding:12px 16px;margin-top:16px;border-left:6px solid var(--amber);font-size:15.5px}
-.notice a{color:#b91c1c;font-weight:800}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 36px -22px rgba(0,40,35,.5)}
-.gal{position:relative;aspect-ratio:16/10;background:light-dark(#e6efed,#0e1d1a)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+@media(max-width:720px){.steps{grid-template-columns:1fr}}
+.step{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;backdrop-filter:blur(4px)}
+.step b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#1c1300;font-size:17px;box-shadow:0 3px 0 #a16207}
+.step span{font-size:15px;color:#e6fffa}.step a{color:#fde68a;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 36px -22px rgba(0,40,35,.5);
+  opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.card.in{opacity:1;transform:none}
+.card.in:hover{transform:translateY(-6px);box-shadow:0 30px 50px -24px rgba(0,40,35,.6)}
+.gal{position:relative;aspect-ratio:16/10;background:light-dark(#e6efed,#0e1d1a);overflow:hidden}
 .gal .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:100%;scrollbar-width:none}
 .gal .track::-webkit-scrollbar{display:none}
-.gal .track img{flex:none;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.gal .track img{flex:none;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;transition:transform .6s}
+.card:hover .gal img{transform:scale(1.04)}
 .gal .ph{display:grid;place-items:center;height:100%;color:var(--mute);font-size:15px}
-.gal button.nv{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;cursor:pointer}
-.gal button.nv:focus-visible{outline:3px solid var(--amber)}
+.gal button.nv{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;cursor:pointer;z-index:2}
 .gal .pv{left:8px}.gal .nx{right:8px}
-.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px}
-.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.2)}.dots i.on{background:#fff;width:20px;border-radius:99px}
+.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:2}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.2);transition:width .3s}.dots i.on{background:#fff;width:20px;border-radius:99px}
+.badge{position:absolute;top:10px;left:10px;z-index:2;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:800;backdrop-filter:blur(6px);box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.badge.lock{background:rgba(15,23,42,.75);color:#fde68a}.badge.key{background:rgba(234,179,8,.92);color:#1c1300}.badge.open{background:rgba(5,150,105,.92);color:#fff}
 .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
 .body h3{font-size:21px;font-weight:800}
 .body p{margin:0;color:var(--mute);font-size:15.5px;flex:1}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{font:700 15px Sarabun,sans-serif;border:0;border-radius:12px;padding:9px 14px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--teal);color:#fff}
+.btn{font:700 15px Sarabun,sans-serif;border:0;border-radius:12px;padding:9px 14px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--teal);color:#fff;position:relative;overflow:hidden}
 .btn.ghost{background:var(--soft);color:var(--ink)}
 .btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .btn .n{background:rgba(255,255,255,.22);border-radius:99px;padding:0 8px;font-size:13px;font-variant-numeric:tabular-nums}
 .btn.ghost .n{background:var(--card)}
-.heart{position:relative;margin-left:auto;background:light-dark(#ffe4e6,#3b0d17);color:var(--heart)}
+.btn.dl{background:linear-gradient(180deg,#14b8a6,#0f766e);box-shadow:0 3px 0 #0b4f4a}
+.btn.dl::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 2.6s ease-in-out infinite}
+@keyframes shine{60%,100%{left:130%}}
+.btn.dl.unl{background:linear-gradient(180deg,#22c55e,#15803d);box-shadow:0 3px 0 #14532d}
+.btn.locked{background:light-dark(#e2e8f0,#1f2d2a);color:var(--mute);cursor:not-allowed}
+.btn.red{background:linear-gradient(180deg,#ef4444,#b91c1c);box-shadow:0 3px 0 #7f1d1d}
+.heart{margin-left:auto;background:light-dark(#ffe4e6,#3b0d17);color:var(--heart)}
 .heart svg{width:22px;height:22px;transition:transform .2s}
 .heart.on svg{transform:scale(1.15)}.heart.on svg path{fill:var(--heart)}
 .heart .n{background:var(--card);color:var(--heart)}
-.float{position:fixed;pointer-events:none;z-index:100;font-size:22px;color:var(--heart);animation:rise 1.4s ease-out forwards}
+.heart:active svg{transform:scale(.8)}
+.float{position:fixed;pointer-events:none;z-index:100;color:var(--heart);animation:rise 1.4s ease-out forwards}
 @keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-140px) scale(1.3) rotate(var(--r))}}
-.empty{text-align:center;color:var(--mute);padding:40px 16px;background:var(--card);border:1px dashed var(--line);border-radius:20px}
-.modal{position:fixed;inset:0;background:rgba(5,20,18,.7);display:grid;place-items:center;padding:16px;z-index:90}
-.mbox{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;width:min(100%,560px);max-height:90vh;overflow:auto}
+.empty{text-align:center;color:var(--mute);padding:40px 16px;background:var(--card);border:1px dashed var(--line);border-radius:20px;grid-column:1/-1}
+.modal{position:fixed;inset:0;background:rgba(5,20,18,.72);display:grid;place-items:center;padding:16px;z-index:90;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.mbox{background:var(--card);color:var(--ink);border-radius:22px;padding:22px;width:min(100%,560px);max-height:92vh;overflow:auto;animation:pop .28s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{transform:scale(.92) translateY(12px);opacity:0}}
 .mbox.wide{width:min(100%,920px)}
 .vid{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin-top:10px}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.mrow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
-.btn.red{background:linear-gradient(180deg,#ef4444,#b91c1c);box-shadow:0 3px 0 #7f1d1d}
-.skel{height:360px;border-radius:22px;background:linear-gradient(90deg,var(--card),var(--soft),var(--card));background-size:200% 100%;animation:sk 1.2s infinite}
-@keyframes sk{to{background-position:-200% 0}}
-@media (prefers-reduced-motion:reduce){.float,.skel{animation:none}.float{display:none}}
+.mrow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.track3{display:flex;gap:6px;margin:12px 0 4px}.track3 div{flex:1;height:6px;border-radius:99px;background:var(--line)}.track3 div.on{background:var(--teal)}.track3 div.ok{background:#22c55e}
+label{font-weight:700;font-size:15px;display:block;margin:12px 0 4px}
+input[type=text]{width:100%;font:16px Sarabun,sans-serif;padding:10px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
+input.ok{border-color:#10b981}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}@media(max-width:520px){.g2{grid-template-columns:1fr}}
+.combo{position:relative}
+.combo ul{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);list-style:none;margin:0;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 30px -12px rgba(0,0,0,.4);max-height:240px;overflow:auto}
+.combo li{padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.combo li:hover,.combo li[aria-selected=true]{background:var(--soft)}
+.res{margin-top:14px;border-radius:14px;padding:14px 16px;font-weight:600}
+.res.bad{background:var(--amberS)}.res.no{background:light-dark(#fee2e2,#3b0d17)}
+.okwrap{text-align:center;padding:6px 0}
+.okwrap svg{width:86px;height:86px}
+.okwrap circle{stroke:#22c55e;stroke-width:5;fill:none;stroke-dasharray:240;stroke-dashoffset:240;animation:draw .6s ease forwards}
+.okwrap path{stroke:#22c55e;stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .4s .5s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;animation:sp 0.8s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:120}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140px);background:#0f2b27;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;transition:transform .3s;z-index:130;max-width:min(92vw,520px);text-align:center;visibility:hidden}
+.toast.on{transform:translateX(-50%);visibility:visible}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1;transform:none}.float{display:none}.okwrap circle,.okwrap path{stroke-dashoffset:0}}
 footer{color:var(--mute);font-size:14px;text-align:center}
 </style>
 </head>
 <body>
 <script src="nav.js"></script>
-<header class="hero band"><div class="wrap">
+<header class="hero band"><span class="blob b1" aria-hidden="true"></span><span class="blob b2" aria-hidden="true"></span><div class="wrap">
   <h1>ระบบอื่นๆ ของงาน IC โรงพยาบาลบุรีรัมย์</h1>
-  <p>รวมระบบออนไลน์ที่งานป้องกันและควบคุมการติดเชื้อพัฒนาขึ้นใช้งานจริง ดูภาพตัวอย่าง ดูคลิปแนะนำ และขอทำสำเนาไปใช้ในหน่วยงานของท่าน</p>
-  <div class="notice" role="note"><span aria-hidden="true">⚖️</span><div><b>ระบบที่ใช้ในงานราชการ และมีลิขสิทธิ์</b> ก่อนนำไปใช้ กรุณากรอก <a href="request.html">แบบขออนุญาตใช้ระบบ</a> ทุกครั้ง</div></div>
+  <p>ดูรูปตัวอย่างและคลิปแนะนำได้ทุกระบบ ส่วนการดาวน์โหลด/ทำสำเนา ต้องกรอกแบบขออนุญาตใช้ระบบให้ครบก่อน ระบบจะตรวจสอบและปลดล็อกให้อัตโนมัติ</p>
+  <div class="steps">
+    <div class="step"><b>1</b><span><a href="request.html">กรอกแบบขออนุญาตใช้ระบบ</a> เลือกระบบที่ต้องการ ลงลายมือชื่อ แล้วกดส่ง</span></div>
+    <div class="step"><b>2</b><span>กลับมาที่หน้านี้ กด “ดาวน์โหลด” แล้วกรอกชื่อ นามสกุล โรงพยาบาลเดียวกับในแบบฟอร์ม</span></div>
+    <div class="step"><b>3</b><span>ระบบตรวจพบแบบฟอร์มครบถ้วน ปลดล็อกลิงก์ทำสำเนาให้ทันที 🔓</span></div>
+  </div>
 </div></header>
-<main class="band"><div class="wrap">
-  <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
-</div></main>
-<footer class="band" style="padding-top:0">งานป้องกันและควบคุมการติดเชื้อ กลุ่มภารกิจด้านการพยาบาล โรงพยาบาลบุรีรัมย์</footer>
+<main class="band"><div class="wrap"><div class="grid" id="grid"></div></div></main>
+<footer class="band" style="padding-top:0">ระบบที่ใช้ในงานราชการ และมีลิขสิทธิ์ · งานป้องกันและควบคุมการติดเชื้อ กลุ่มภารกิจด้านการพยาบาล โรงพยาบาลบุรีรัมย์</footer>
 
-<div class="modal" id="copyModal" hidden role="dialog" aria-modal="true" aria-labelledby="cmT"><div class="mbox">
-  <h2 id="cmT" style="font-size:22px">ก่อนทำสำเนา “<span id="cmName"></span>”</h2>
-  <p style="margin-top:10px">ระบบนี้เป็นระบบที่ใช้ในงานราชการ และมีลิขสิทธิ์ของงาน IC โรงพยาบาลบุรีรัมย์ การนำไปใช้ต้องกรอกแบบขออนุญาตใช้ระบบก่อน</p>
-  <div class="mrow"><button class="btn ghost" type="button" data-close>ยกเลิก</button><a class="btn red" id="cmReq" href="request.html">กรอกแบบขออนุญาต</a><button class="btn" type="button" id="cmGo">กรอกแล้ว ทำสำเนาเลย</button></div>
+<div class="modal" id="ulModal" hidden role="dialog" aria-modal="true" aria-labelledby="ulT"><div class="mbox">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h2 id="ulT" style="font-size:22px">🔐 ยืนยันสิทธิ์ดาวน์โหลด</h2><button class="btn ghost" type="button" data-close aria-label="ปิด">✕</button></div>
+  <p style="margin:6px 0 0;color:var(--mute)">ระบบ: <b id="ulName" style="color:var(--ink)"></b></p>
+  <div class="track3" aria-hidden="true"><div id="t1"></div><div id="t2"></div><div id="t3"></div></div>
+  <form id="ulForm" novalidate>
+    <p style="margin:8px 0 0;font-size:15px">กรอกข้อมูลให้ตรงกับที่ใช้ใน <b>แบบขออนุญาตใช้ระบบ</b></p>
+    <div class="g2"><div><label for="uFirst">ชื่อ</label><input id="uFirst" type="text" autocomplete="given-name" maxlength="60"></div><div><label for="uLast">นามสกุล</label><input id="uLast" type="text" autocomplete="family-name" maxlength="60"></div></div>
+    <label for="uHos">โรงพยาบาล</label>
+    <div class="combo"><input id="uHos" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="uList" autocomplete="off" placeholder="พิมพ์แล้วเลือกจากรายการ"><ul id="uList" role="listbox" hidden></ul></div>
+    <div class="mrow"><button class="btn" type="submit" id="ulBtn">ตรวจสอบสิทธิ์</button></div>
+  </form>
+  <div id="ulRes" aria-live="polite"></div>
 </div></div>
 <div class="modal" id="vidModal" hidden role="dialog" aria-modal="true" aria-labelledby="vmT"><div class="mbox wide">
   <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 id="vmT" style="font-size:20px"></h2><button class="btn ghost" type="button" data-close>ปิด</button></div>
   <div class="vid" id="vidBox"></div>
 </div></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
 <script>
@@ -91,52 +143,123 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
 const fmt=n=>Number(n||0).toLocaleString('th-TH');
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const liked=new Set(ls.get('ick_liked',[]));
-const DEMO=[{id:'D1',name:'ระบบประเมิน 5 Moments',desc:'ประเมินการล้างมือตาม 5 Moments ผ่านมือถือ พร้อมแดชบอร์ดรายหน่วยงาน',copyUrl:'https://docs.google.com/spreadsheets/d/EXAMPLE/copy',clipUrl:'https://www.youtube.com/watch?v=dQw4w9WgXcQ',images:[],likes:24,copies:9,clips:31},
-  {id:'D2',name:'ระบบ IC Round',desc:'บันทึกผลการเยี่ยมสำรวจหน่วยงาน (IC Round) และติดตามประเด็นแก้ไข',copyUrl:'',clipUrl:'',images:[],likes:11,copies:4,clips:0}];
+const unlocked=ls.get('ick_unlocked',{});
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3200)};
+const DEMO=[{id:'D1',name:'ระบบประเมิน 5 Moments',desc:'ประเมินการล้างมือตาม 5 Moments ผ่านมือถือ พร้อมแดชบอร์ดรายหน่วยงาน',hasCopy:true,open:true,clipUrl:'https://youtu.be/dQw4w9WgXcQ',images:[],likes:24,copies:9,clips:31},
+  {id:'D2',name:'ระบบ IC Round',desc:'บันทึกผลการเยี่ยมสำรวจหน่วยงาน (IC Round) และติดตามประเด็นแก้ไข',hasCopy:true,open:false,clipUrl:'',images:[],likes:11,copies:4,clips:0}];
 let LIST=[];
 async function post(p){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});return r.json()}
 const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);return m?m[1]:''};
 const heartSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 
+function dlBtn(s){
+  if(!s.hasCopy)return '';
+  if(!s.open)return `<button class="btn locked" type="button" data-act="closed" aria-disabled="true">🔒 ยังไม่เปิดให้ดาวน์โหลด</button>`;
+  if(unlocked[s.id])return `<button class="btn dl unl" type="button" data-act="dl">🔓 ทำสำเนาระบบ <span class="n">${fmt(s.copies)}</span></button>`;
+  return `<button class="btn dl" type="button" data-act="dl">⬇ ดาวน์โหลด / ทำสำเนา <span class="n">${fmt(s.copies)}</span></button>`;
+}
+function badge(s){
+  if(!s.hasCopy)return '';
+  if(!s.open)return '<span class="badge lock">🔒 ล็อกอยู่</span>';
+  if(unlocked[s.id])return '<span class="badge open">🔓 ปลดล็อกแล้ว</span>';
+  return '<span class="badge key">🔐 ต้องกรอกแบบขออนุญาต</span>';
+}
 function render(){
   const g=$('grid');
-  if(!LIST.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">ยังไม่มีระบบที่เผยแพร่ ผู้ดูแลเพิ่มระบบได้ที่หน้า <a href="admin.html">จัดการระบบ</a></div>';return}
+  if(!LIST.length){g.innerHTML='<div class="empty">ยังไม่มีระบบที่เผยแพร่</div>';return}
   g.innerHTML=LIST.map((s,i)=>{
     const imgs=(s.images||[]).map(safeUrl).filter(Boolean);
     return `<article class="card" data-i="${i}">
-      <div class="gal">${imgs.length?`<div class="track" tabindex="0" aria-label="รูปตัวอย่าง ${esc(s.name)}">${imgs.map((u,k)=>`<img src="${esc(u)}" alt="${esc(s.name)} รูปที่ ${k+1}" loading="lazy" referrerpolicy="no-referrer">`).join('')}</div>
+      <div class="gal">${badge(s)}${imgs.length?`<div class="track" tabindex="0" aria-label="รูปตัวอย่าง ${esc(s.name)}">${imgs.map((u,k)=>`<img src="${esc(u)}" alt="${esc(s.name)} รูปที่ ${k+1}" loading="lazy" referrerpolicy="no-referrer">`).join('')}</div>
         ${imgs.length>1?`<button class="nv pv" type="button" aria-label="รูปก่อนหน้า">‹</button><button class="nv nx" type="button" aria-label="รูปถัดไป">›</button><div class="dots">${imgs.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}`:'<div class="ph">ยังไม่มีรูปตัวอย่าง</div>'}</div>
       <div class="body"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p>
-        <div class="acts">
-          ${safeUrl(s.copyUrl)?`<button class="btn" type="button" data-act="copy">ทำสำเนาระบบ <span class="n">${fmt(s.copies)}</span></button>`:''}
+        <div class="acts">${dlBtn(s)}
           ${safeUrl(s.clipUrl)?`<button class="btn ghost" type="button" data-act="clip">▶ ดูคลิป <span class="n">${fmt(s.clips)}</span></button>`:''}
           <button class="btn heart${liked.has(s.id)?' on':''}" type="button" data-act="like" aria-pressed="${liked.has(s.id)}" aria-label="ถูกใจ ${esc(s.name)}">${heartSvg}<span class="n">${fmt(s.likes)}</span></button>
         </div></div></article>`}).join('');
   g.querySelectorAll('.track').forEach(t=>t.addEventListener('scroll',()=>{const k=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j===k))},{passive:true}));
+  const io=new IntersectionObserver(es=>es.forEach((e,k)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('in'),k*90);io.unobserve(e.target)}}),{threshold:.12});
+  g.querySelectorAll('.card').forEach(c=>io.observe(c));
 }
 function floatHearts(btn){
-  const r=btn.getBoundingClientRect();
-  for(let k=0;k<9;k++){const h=document.createElement('span');h.className='float';h.textContent='♥';
+  if(REDUCED)return;const r=btn.getBoundingClientRect();
+  for(let k=0;k<10;k++){const h=document.createElement('span');h.className='float';h.textContent='♥';
     h.style.left=(r.left+r.width/2-10+(Math.random()*30-15))+'px';h.style.top=(r.top-4)+'px';
     h.style.setProperty('--dx',(Math.random()*90-45)+'px');h.style.setProperty('--r',(Math.random()*60-30)+'deg');
     h.style.animationDelay=(k*70)+'ms';h.style.fontSize=(16+Math.random()*16)+'px';
-    document.body.appendChild(h);setTimeout(()=>h.remove(),1700+k*70)}
+    document.body.appendChild(h);setTimeout(()=>h.remove(),1800+k*70)}
 }
-let pending=null;
+function confetti(){
+  if(REDUCED)return;const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const cols=['#14b8a6','#fbbf24','#ef4444','#22c55e','#3b82f6','#f472b6'];
+  const P=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*16,vy:Math.random()*-14-4,s:4+Math.random()*6,c:cols[Math.random()*cols.length|0],r:Math.random()*6,vr:(Math.random()-.5)*.4}));
+  let t=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});
+    if(++t<120)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();
+}
+/* ---------- รายชื่อโรงพยาบาล ---------- */
+const keyOf=s=>String(s).replace(/[\s.\-​]/g,'').replace(/^รพ/,'โรงพยาบาล').toLowerCase();
+let HOS=[],HOSKEY=new Map(),chosen='',res=[],act=-1;
+fetch('hospitals.json').then(r=>r.json()).then(l=>{HOS=l;if(API)return fetch(API+'?action=extraHospitals').then(r=>r.json()).then(x=>{if(x.ok)HOS=HOS.concat(x.list)}).catch(()=>{})}).finally(()=>{HOSKEY=new Map(HOS.map(h=>[keyOf(h),h]));hosState()});
+const hin=$('uHos'),hl=$('uList');
+function hosState(){chosen=HOSKEY.get(keyOf(hin.value.trim()))||'';hin.classList.toggle('ok',!!chosen)}
+function draw(){if(!res.length){hl.hidden=true;hin.setAttribute('aria-expanded','false');return}hl.innerHTML=res.map((h,i)=>`<li role="option" aria-selected="${i===act}" data-v="${esc(h)}">${esc(h)}</li>`).join('');hl.hidden=false;hin.setAttribute('aria-expanded','true')}
+hin.addEventListener('input',()=>{const t=hin.value.replace(/^(โรงพยาบาล|รพ\.?)/,'').trim().toLowerCase().split(/\s+/).filter(Boolean);act=-1;res=t.length?HOS.filter(h=>t.every(w=>h.toLowerCase().includes(w))).sort((a,b)=>a.length-b.length).slice(0,8):[];draw();hosState()});
+hin.addEventListener('keydown',e=>{if(hl.hidden)return;if(e.key==='ArrowDown'){act=Math.min(res.length-1,act+1);draw();e.preventDefault()}else if(e.key==='ArrowUp'){act=Math.max(0,act-1);draw();e.preventDefault()}else if(e.key==='Enter'&&act>=0){hin.value=res[act];res=[];draw();hosState();e.preventDefault()}else if(e.key==='Escape'){res=[];draw()}});
+hl.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();hin.value=li.dataset.v;res=[];draw();hosState()}});
+hin.addEventListener('blur',()=>setTimeout(()=>{res=[];draw()},120));
+
+/* ---------- ยืนยันสิทธิ์ดาวน์โหลด ---------- */
+let cur=null;
+function stepUI(n,ok){['t1','t2','t3'].forEach((id,i)=>{$(id).className=i<n?(ok&&i===n-1?'ok':'on'):''})}
+function openUnlock(s){
+  cur=s;$('ulName').textContent=s.name;$('ulRes').innerHTML='';$('ulForm').hidden=false;stepUI(2);
+  const me=ls.get('ick_requester',null);if(me){$('uFirst').value=me.first||'';$('uLast').value=me.last||'';hin.value=me.hospital||'';hosState()}
+  $('ulModal').hidden=false;($('uFirst').value?$('ulBtn'):$('uFirst')).focus();
+}
+function success(s,url,no){
+  unlocked[s.id]=url;ls.set('ick_unlocked',unlocked);s.copies=(s.copies||0)+1;stepUI(3,true);$('ulForm').hidden=true;
+  $('ulRes').innerHTML=`<div class="okwrap"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="38"/><path d="M27 46l12 12 25-26"/></svg>
+    <h3 style="font-size:22px;margin-top:6px">ปลดล็อกสำเร็จ!</h3><p style="margin:6px 0 0;color:var(--mute)">ยืนยันด้วยแบบขออนุญาตเลขที่ <b>${esc(no)}</b></p>
+    <div class="mrow" style="justify-content:center"><a class="btn dl unl" href="${esc(url)}" target="_blank" rel="noopener">🔓 เปิดลิงก์ทำสำเนา “${esc(s.name)}”</a></div>
+    <p style="font-size:14px;color:var(--mute);margin-top:10px">กด “ทำสำเนา” ในหน้าที่เปิดขึ้น ระบบจะคัดลอกไปไว้ใน Google Drive ของท่าน</p></div>`;
+  confetti();render();
+}
+$('ulForm').addEventListener('submit',async e=>{
+  e.preventDefault();hosState();
+  const first=$('uFirst').value.trim(),last=$('uLast').value.trim(),btn=$('ulBtn');
+  if(!first||!last||!chosen){$('ulRes').innerHTML='<div class="res bad">กรุณากรอกชื่อ นามสกุล และเลือกโรงพยาบาลจากรายการ</div>';return}
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> กำลังตรวจสอบ…';$('ulRes').innerHTML='';
+  try{
+    let r;
+    if(API)r=await post({action:'unlock',id:cur.id,first,last,hospital:chosen});
+    else{await new Promise(z=>setTimeout(z,700));r={ok:false,reason:'noform',error:'โหมดทดสอบ: ยังไม่ได้เชื่อมต่อ Google Sheet'}}
+    ls.set('ick_requester',{first,last,hospital:chosen});
+    if(r.ok){success(cur,r.url,r.no)}
+    else if(r.reason==='noform'||r.reason==='notincluded'){
+      $('ulRes').innerHTML=`<div class="res bad">📝 ${esc(r.error)}<div class="mrow"><a class="btn red" href="request.html?sys=${encodeURIComponent(cur.name)}">กรอกแบบขออนุญาตใช้ระบบ</a></div></div>`;
+    } else $('ulRes').innerHTML=`<div class="res no">⛔ ${esc(r.error||'ตรวจสอบไม่สำเร็จ')}</div>`;
+  }catch(x){$('ulRes').innerHTML='<div class="res no">เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง</div>'}
+  btn.disabled=false;btn.textContent='ตรวจสอบสิทธิ์';
+});
+
 $('grid').addEventListener('click',async e=>{
   const nv=e.target.closest('.nv');
   if(nv){const t=nv.parentElement.querySelector('.track');t.scrollBy({left:(nv.classList.contains('nx')?1:-1)*t.clientWidth,behavior:'smooth'});return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const s=LIST[+b.closest('.card').dataset.i];
   if(b.dataset.act==='like'){
-    floatHearts(b);
-    if(liked.has(s.id))return;
+    floatHearts(b);if(liked.has(s.id))return;
     liked.add(s.id);ls.set('ick_liked',[...liked]);s.likes++;b.classList.add('on');b.setAttribute('aria-pressed','true');b.querySelector('.n').textContent=fmt(s.likes);
     if(API)post({action:'like',id:s.id}).then(r=>{if(r.ok){s.likes=r.n;b.querySelector('.n').textContent=fmt(r.n)}}).catch(()=>{});
   }
-  if(b.dataset.act==='copy'){pending={s,b};$('cmName').textContent=s.name;$('cmReq').href='request.html?sys='+encodeURIComponent(s.name);$('copyModal').hidden=false;$('cmGo').focus()}
+  if(b.dataset.act==='closed')toast('🔒 ผู้ดูแลยังไม่เปิดให้ดาวน์โหลดระบบนี้ ดูรูปและคลิปได้ตามปกติ');
+  if(b.dataset.act==='dl'){
+    if(unlocked[s.id]&&safeUrl(unlocked[s.id])){window.open(unlocked[s.id],'_blank','noopener');return}
+    openUnlock(s);
+  }
   if(b.dataset.act==='clip'){
     const id=ytId(s.clipUrl);s.clips++;b.querySelector('.n').textContent=fmt(s.clips);
     if(API)post({action:'clipView',id:s.id}).catch(()=>{});
@@ -144,17 +267,12 @@ $('grid').addEventListener('click',async e=>{
     else window.open(safeUrl(s.clipUrl),'_blank','noopener');
   }
 });
-$('cmGo').addEventListener('click',()=>{
-  if(!pending)return;const {s,b}=pending;
-  s.copies++;b.querySelector('.n').textContent=fmt(s.copies);
-  if(API)post({action:'copyClick',id:s.id}).catch(()=>{});
-  const w=window.open(safeUrl(s.copyUrl),'_blank','noopener');if(!w)location.href=safeUrl(s.copyUrl);
-  $('copyModal').hidden=true;pending=null;
-});
-document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]')){m.hidden=true;$('vidBox').innerHTML=''}}));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>{m.hidden=true;$('vidBox').innerHTML=''})});
+const closeAll=()=>document.querySelectorAll('.modal').forEach(m=>{m.hidden=true;$('vidBox').innerHTML=''});
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))closeAll()}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+$('grid').innerHTML='<div class="empty">กำลังโหลดรายการระบบ…</div>';
 if(!API){LIST=DEMO;render()}
-else fetch(API+'?action=systems').then(r=>r.json()).then(x=>{LIST=x.ok?x.list:[];render()}).catch(()=>{$('grid').innerHTML='<div class="empty" style="grid-column:1/-1">โหลดรายการระบบไม่สำเร็จ ลองรีเฟรชอีกครั้ง</div>'});
+else fetch(API+'?action=systems').then(r=>r.json()).then(x=>{LIST=x.ok?x.list:[];render()}).catch(()=>{$('grid').innerHTML='<div class="empty">โหลดรายการระบบไม่สำเร็จ ลองรีเฟรชอีกครั้ง</div>'});
 }
 </script>
 </body>
