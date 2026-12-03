@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แบบขออนุญาตใช้ระบบ IC KPI</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: หนังสือราชการ สุภาพ เป็นทางการ แต่กรอกง่าย
+   IDEA: กรอกแบบฟอร์มด้านซ้าย บันทึกข้อความพิมพ์ตัวเองบนกระดาษ A4 ด้านขวา
+   PICTURE: กระดาษ A4 บันทึกข้อความพร้อมตราครุฑ อัปเดตทุกครั้งที่พิมพ์
+   COLOUR and TYPE: เขียวน้ำทะเล teal + กระดาษขาว + เหลืองอำพันสำหรับหมายเหตุลิขสิทธิ์ / Sarabun
+   LAYOUT: แถบหัว + กล่องหมายเหตุ / แบบฟอร์ม | ตัวอย่างกระดาษ (ติดหน้าจอ) / หน้าส่งสำเร็จ */
+:root{color-scheme:light dark;--bg:light-dark(#f3f8f7,#0b1715);--card:light-dark(#fff,#12231f);--ink:light-dark(#0f2b27,#e2f1ed);--mute:light-dark(#4a6662,#9dbab4);--line:light-dark(#d5e6e2,#24403b);--teal:#0f766e;--soft:light-dark(#d7f2ec,#173b35);--amber:#f59e0b;--amberS:light-dark(#fff4d6,#3a2c0b);--rose:light-dark(#be123c,#fb7185)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Sarabun,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+.hero{background:linear-gradient(160deg,#0f766e,#0b4f4a);color:#fff}
+.hero h1{font-size:clamp(30px,4.2vw,46px);font-weight:800}
+.hero p{color:#d6f3ee;max-width:70ch}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}.top a{color:#fff;font-weight:700}
+.notice{display:flex;gap:14px;align-items:flex-start;background:var(--amberS);color:var(--ink);border-radius:16px;padding:14px 18px;margin-top:18px;border-left:6px solid var(--amber)}
+.notice b{display:block;font-size:17px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+@media(max-width:1060px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.6vw,26px);margin-bottom:18px}
+.card h2{font-size:21px;font-weight:800;display:flex;gap:10px;align-items:center}
+.card h2 i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-size:15px;flex:none}
+label{font-weight:700;font-size:15px;display:block;margin:12px 0 4px}
+.req{color:var(--rose)}
+input[type=text],input[type=tel],input[type=email],input[type=date],select,textarea{width:100%;font:16px Sarabun,sans-serif;padding:10px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:70px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.g3{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+@media(max-width:620px){.g2,.g3{grid-template-columns:1fr}}
+.checks{display:grid;gap:6px;margin-top:6px}
+.checks label{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);cursor:pointer;min-height:44px}
+.checks label:has(input:checked){background:var(--soft);border-color:var(--teal)}
+.checks input{width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--teal)}
+.hint{font-size:14px;color:var(--mute)}
+.hstat{font-size:14px;margin-top:4px;min-height:1.2em;color:var(--mute)}.hstat.ok{color:#059669;font-weight:700}.hstat.bad{color:var(--rose);font-weight:600}
+input.ok{border-color:#10b981}input.bad{border-color:var(--rose)}
+.combo{position:relative}
+.combo ul{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);list-style:none;margin:0;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 30px -12px rgba(0,0,0,.4);max-height:300px;overflow:auto}
+.combo li{padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.combo li:hover,.combo li[aria-selected=true]{background:var(--soft)}
+.terms{margin:8px 0 0;padding-left:1.3em;font-size:15.5px}.terms li{margin:4px 0}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin:4px 0 10px}
+.seg button{font:700 15px Sarabun,sans-serif;border:0;background:transparent;color:var(--ink);border-radius:9px;padding:8px 16px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+.padwrap{position:relative;border:2px dashed var(--line);border-radius:14px;background:#fff;height:170px}
+#sigPad{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;border-radius:12px}
+#sigHint{position:absolute;inset:0;display:grid;place-items:center;color:#94a3b8;pointer-events:none}
+.padline{position:absolute;left:24px;right:24px;bottom:38px;border-bottom:1.5px solid #cbd5e1;pointer-events:none}
+#upPrev{max-width:100%;max-height:140px;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:#fff}
+.btn{font:700 16px Sarabun,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--teal);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:var(--soft);color:var(--ink)}.btn.blue{background:#2563eb}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.err{background:light-dark(#ffe4e6,#3b0d17);color:var(--rose);border-radius:12px;padding:10px 14px;font-weight:700;margin-top:12px}
+.warn{background:var(--amberS);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* paper preview */
+.pv{position:sticky;top:12px}
+.pvbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.pvbar b{font-size:18px}
+.paperwrap{background:light-dark(#dfe7e5,#06100e);border-radius:18px;padding:14px;max-height:calc(100vh - 90px);overflow:auto}
+.scaler{transform-origin:top left}
+.page{width:794px;min-height:1123px;background:#fff;color:#000;padding:57px 76px 76px 113px;margin:0 auto 14px;box-shadow:0 10px 30px -12px rgba(0,0,0,.45);font:21.3px/1.45 "TH SarabunIT๙","TH SarabunPSK",Sarabun,sans-serif;position:relative}
+.page .hd{position:relative;text-align:center;height:72px}
+.page .hd img{position:absolute;left:0;top:0;width:57px}
+.page .hd h1{font-size:38.6px;font-weight:700;padding-top:18px}
+.page .ln{display:flex;gap:10px;align-items:baseline;border-bottom:1px dotted #555;margin-top:2px}
+.page .ln .k{font-weight:700;font-size:26.6px;flex:none}
+.page .ln .two{display:flex;width:100%}.page .ln .two>span{flex:1}
+.page p{margin:0}
+.page .ind{text-indent:94px;text-align:justify;text-justify:inter-character;margin-top:8px}
+.page .sig{margin:26px 0 0 270px;text-align:center}
+.page .sig img{max-height:56px;max-width:200px;display:block;margin:0 auto}
+.page .sig .blank{height:46px}
+.page .coord{position:absolute;left:113px;bottom:60px;font-size:18px;line-height:1.35}
+.page h3{text-align:center;font-size:24px;font-weight:700}
+.page table{width:100%;border-collapse:collapse;margin:8px 0;font-size:19px}
+.page td,.page th{border:1px solid #000;padding:2px 6px;vertical-align:top}
+.page th{font-weight:700;text-align:center}
+.page .c{text-align:center}
+.page .box{border:1.5px solid #000;padding:8px 12px;margin-top:10px}
+.page .ul{list-style:none;padding:0;margin:4px 0}
+.dot{display:inline-block;min-width:120px;border-bottom:1px dotted #555}
+
+.done{text-align:center}
+.done .no{font-size:clamp(28px,4vw,40px);font-weight:800;color:var(--teal);margin:6px 0}
+.steps{text-align:left;max-width:640px;margin:16px auto 0;padding-left:1.3em}.steps li{margin:6px 0}
+footer{color:var(--mute);font-size:14px;text-align:center}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  #printArea .page{box-shadow:none;margin:0;page-break-after:always}
+}
+#printArea{display:none}
+</style>
+</head>
+<body>
+<header class="hero band"><div class="wrap">
+  <div class="top"><a href="./">← กลับหน้าคู่มือ</a><a href="stats.html">สถิติผู้เรียนและการนำไปใช้</a></div>
+  <h1>แบบขออนุญาตใช้ระบบ IC KPI System</h1>
+  <p>กรอกข้อมูลครั้งเดียว ระบบจะจัดทำ <b>บันทึกข้อความ</b> ตามรูปแบบงานสารบรรณให้อัตโนมัติ พร้อมดาวน์โหลดเป็นไฟล์ Word และพิมพ์เพื่อลงนามเสนอผู้บังคับบัญชาได้ทันที</p>
+  <div class="notice" role="note"><span aria-hidden="true" style="font-size:26px">⚖️</span><div><b>หมายเหตุ: ระบบนี้เป็นระบบที่ใช้ในงานราชการ และมีลิขสิทธิ์</b>ผู้ประสงค์จะนำข้อมูล โค้ด คู่มือ หรือระบบนี้ไปใช้ จำเป็นต้องกรอกแบบฟอร์มขออนุญาตนี้ก่อนทุกครั้ง เพื่อเป็นหลักฐานการขออนุญาตและการอ้างอิงผู้พัฒนา</div></div>
+</div></header>
+
+<main class="band" id="formView"><div class="wrap layout">
+  <form id="useForm" novalidate>
+    <div class="warn" id="apiWarn" hidden><b>โหมดทดสอบ:</b> ยังไม่ได้เชื่อมต่อ Google Sheet จะดาวน์โหลดบันทึกข้อความได้ แต่ยังไม่บันทึกคำขอเข้าระบบ</div>
+    <div class="hp" aria-hidden="true"><label for="fWeb">เว็บไซต์</label><input id="fWeb" tabindex="-1" autocomplete="off"></div>
+
+    <section class="card"><h2><i>1</i>ข้อมูลผู้ขออนุญาต</h2>
+      <div class="g3">
+        <div><label for="fTitle">คำนำหน้า <span class="req">*</span></label><select id="fTitle"><option value="">เลือก…</option><option>นาย</option><option>นาง</option><option>นางสาว</option><option value="อื่นๆ">อื่นๆ (ระบุ)</option></select><input id="fTitleOther" type="text" maxlength="40" placeholder="ระบุคำนำหน้า" aria-label="ระบุคำนำหน้า" style="margin-top:6px" hidden></div>
+        <div><label for="fFirst">ชื่อ <span class="req">*</span></label><input id="fFirst" type="text" maxlength="60" autocomplete="given-name"></div>
+        <div><label for="fLast">นามสกุล <span class="req">*</span></label><input id="fLast" type="text" maxlength="60" autocomplete="family-name"></div>
+      </div>
+      <label for="fPos">ตำแหน่ง <span class="req">*</span></label>
+      <input id="fPos" type="text" list="posList" maxlength="100" placeholder="เช่น พยาบาลวิชาชีพชำนาญการ">
+      <datalist id="posList"><option>พยาบาลวิชาชีพปฏิบัติการ</option><option>พยาบาลวิชาชีพชำนาญการ</option><option>พยาบาลวิชาชีพชำนาญการพิเศษ</option><option>พยาบาลควบคุมการติดเชื้อ (ICN)</option><option>หัวหน้ากลุ่มงานการพยาบาล</option><option>หัวหน้าหอผู้ป่วย</option><option>นักวิชาการสาธารณสุข</option><option>นักวิชาการคอมพิวเตอร์</option><option>นักเทคโนโลยีสารสนเทศ</option></datalist>
+      <label for="fDept">กลุ่มงาน / หน่วยงาน (ส่วนราชการ) <span class="req">*</span></label>
+      <input id="fDept" type="text" maxlength="150" placeholder="เช่น งานป้องกันและควบคุมการติดเชื้อ กลุ่มงานการพยาบาล">
+      <label for="hosIn">โรงพยาบาล <span class="req">*</span></label>
+      <div class="combo"><input id="hosIn" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hosList" autocomplete="off" placeholder="พิมพ์ชื่อโรงพยาบาลแล้วเลือกจากรายการ"><ul id="hosList" role="listbox" hidden></ul></div>
+      <div class="hstat" id="hosStat" aria-live="polite"></div>
+      <div class="g2">
+        <div><label for="fProv">จังหวัด <span class="req">*</span></label><select id="fProv"></select></div>
+        <div><label for="fPhone">โทรศัพท์ <span class="req">*</span></label><input id="fPhone" type="tel" maxlength="40" placeholder="เช่น 044-615002 ต่อ 3558"></div>
+      </div>
+      <label for="fEmail">อีเมล (สำหรับติดต่อกลับ)</label><input id="fEmail" type="email" maxlength="120" autocomplete="email">
+    </section>
+
+    <section class="card"><h2><i>2</i>ข้อมูลบันทึกข้อความ</h2>
+      <label for="fPart">ส่วนราชการ (หน่วยงานและโรงพยาบาลของผู้ขอ) <span class="req">*</span></label>
+      <input id="fPart" type="text" maxlength="200" placeholder="เช่น งานป้องกันและควบคุมการติดเชื้อ กลุ่มงานการพยาบาล โรงพยาบาลสุรินทร์ จังหวัดสุรินทร์">
+      <p class="hint">ระบบเติมให้จากข้อมูลผู้ขอด้านบน แก้ไขหรือพิมพ์ใหม่ได้ตามชื่อส่วนราชการของท่าน (เบอร์โทรจะต่อท้ายให้อัตโนมัติ)</p>
+      <div class="g2">
+        <div><label for="fNo">ที่ (เลขที่หนังสือของหน่วยงาน)</label><input id="fNo" type="text" maxlength="60" placeholder="เว้นว่างได้ เพื่อเขียนภายหลัง"></div>
+        <div><label for="fDate">วันที่ <span class="req">*</span></label><input id="fDate" type="date"></div>
+      </div>
+      <label for="fTo">เรียน <span class="req">*</span></label>
+      <input id="fTo" type="text" maxlength="150" value="ผู้อำนวยการโรงพยาบาลบุรีรัมย์">
+      <p class="hint">ปรับได้ตามสายการบังคับบัญชา เช่น เสนอผู้อำนวยการโรงพยาบาลของท่านก่อน แล้วจึงส่งต่อ</p>
+    </section>
+
+    <section class="card"><h2><i>3</i>ระบบที่ขอใช้และวิธีรับ</h2>
+      <label>ระบบ / เอกสารที่ขอใช้ <span class="req">*</span></label>
+      <div class="checks" id="sysBox"></div>
+      <input id="sysOther" type="text" maxlength="150" placeholder="ระบุระบบอื่น" aria-label="ระบุระบบอื่น" style="margin-top:6px" hidden>
+      <label>วิธีรับระบบ <span class="req">*</span></label>
+      <div class="checks" id="methBox"></div>
+    </section>
+
+    <section class="card"><h2><i>4</i>วัตถุประสงค์ในการนำไปใช้</h2>
+      <p class="hint">เลือกได้มากกว่า 1 ข้อ <span class="req">*</span></p>
+      <div class="checks" id="purpBox"></div>
+      <input id="purpOther" type="text" maxlength="150" placeholder="ระบุวัตถุประสงค์อื่น" aria-label="ระบุวัตถุประสงค์อื่น" style="margin-top:6px" hidden>
+      <label for="fScope">ขอบเขตการใช้งาน (หน่วยงานที่จะนำไปใช้) <span class="req">*</span></label>
+      <textarea id="fScope" maxlength="300" placeholder="เช่น หอผู้ป่วยใน 12 หน่วย และงาน IC ของโรงพยาบาล"></textarea>
+      <label for="fStart">วันที่คาดว่าจะเริ่มใช้ <span class="req">*</span></label><input id="fStart" type="date">
+      <div class="g2">
+        <div><label for="fCoord">ผู้ประสานงาน</label><input id="fCoord" type="text" maxlength="120" placeholder="เว้นว่าง = ผู้ขอ"></div>
+        <div><label for="fCoordPhone">โทรผู้ประสานงาน</label><input id="fCoordPhone" type="tel" maxlength="40"></div>
+      </div>
+    </section>
+
+    <section class="card"><h2><i>5</i>เงื่อนไขการใช้ระบบ</h2>
+      <ol class="terms" id="termList"></ol>
+      <div class="checks"><label><input type="checkbox" id="fAgree"><span><b>ข้าพเจ้ารับทราบและยินยอมปฏิบัติตามเงื่อนไขข้างต้นทุกประการ</b></span></label></div>
+    </section>
+
+    <section class="card"><h2><i>6</i>ลายมือชื่อผู้ขออนุญาต</h2>
+      <div class="seg" role="group" aria-label="วิธีลงลายมือชื่อ"><button type="button" data-sig="draw" aria-pressed="true">วาดลายเซ็น</button><button type="button" data-sig="upload" aria-pressed="false">แนบรูปลายเซ็น</button></div>
+      <div id="sigDraw"><div class="padwrap"><canvas id="sigPad" aria-label="กรอบวาดลายมือชื่อ"></canvas><div class="padline"></div><div id="sigHint">ใช้นิ้วหรือเมาส์เซ็นชื่อในกรอบนี้</div></div>
+        <div style="margin-top:8px"><button type="button" class="btn ghost" id="sigClear">ล้างลายเซ็น</button></div></div>
+      <div id="sigUpload" hidden><input id="sigFile" type="file" accept="image/*" aria-label="เลือกรูปลายเซ็น"><div class="hstat" id="upMsg">JPG หรือ PNG ไม่เกิน 8 MB</div><img id="upPrev" alt="ลายเซ็นที่แนบ" hidden></div>
+      <div class="err" id="err" role="alert" hidden></div>
+      <button class="btn" id="submitBtn" type="submit" style="width:100%;margin-top:16px;font-size:18px;min-height:54px">ส่งคำขอ และดาวน์โหลดบันทึกข้อความ (Word)</button>
+      <p class="hint" style="text-align:center;margin-top:8px">ข้อมูลและไฟล์บันทึกข้อความจะถูกเก็บไว้ที่งาน IC โรงพยาบาลบุรีรัมย์ เพื่อพิจารณาอนุญาตและเป็นหลักฐานการนำระบบไปใช้</p>
+    </section>
+  </form>
+
+  <aside class="pv" aria-label="ตัวอย่างบันทึกข้อความ">
+    <div class="pvbar"><b>ตัวอย่างบันทึกข้อความ</b><span class="hint">อัปเดตอัตโนมัติขณะพิมพ์</span></div>
+    <div class="paperwrap" id="paperwrap"><div class="scaler" id="scaler"><div id="paper"></div></div></div>
+  </aside>
+</div></main>
+
+<main class="band" id="doneView" hidden><div class="wrap"><section class="card done" style="max-width:820px;margin:0 auto">
+  <div style="font-size:48px" aria-hidden="true">✅</div>
+  <h2 style="justify-content:center;font-size:26px">ส่งคำขออนุญาตใช้ระบบเรียบร้อยแล้ว</h2>
+  <div class="hint">เลขที่คำขอ</div><div class="no" id="doneNo"></div>
+  <p id="doneMsg">ดาวน์โหลดบันทึกข้อความแล้ว ตรวจในโฟลเดอร์ดาวน์โหลดของเครื่อง</p>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+    <button class="btn" id="dlAgain" type="button">ดาวน์โหลด Word อีกครั้ง</button>
+    <button class="btn blue" id="printBtn" type="button">พิมพ์ / บันทึกเป็น PDF</button>
+    <a class="btn ghost" href="./">ไปหน้าคู่มือการติดตั้ง</a>
+  </div>
+  <ol class="steps">
+    <li>เปิดไฟล์ Word ตรวจทานข้อความ แล้วพิมพ์ลงกระดาษ</li>
+    <li>ลงนาม และเสนอผู้บังคับบัญชาตามลำดับชั้นของโรงพยาบาลท่าน</li>
+    <li>ส่งบันทึกข้อความที่ลงนามแล้วถึงงานป้องกันและควบคุมการติดเชื้อ โรงพยาบาลบุรีรัมย์ ผ่านงานสารบรรณ หรือส่งไฟล์สแกนทางอีเมล <b>mickkiezz2130@gmail.com</b> (โทร 044-615002 ต่อ 3558)</li>
+    <li>เมื่อได้รับอนุญาต จะได้รับลิงก์ทำสำเนาระบบและคู่มือตามวิธีรับที่เลือกไว้</li>
+  </ol>
+</section></div></main>
+
+<footer class="band" style="padding-top:0">IC KPI System © งานป้องกันและควบคุมการติดเชื้อ กลุ่มภารกิจด้านการพยาบาล โรงพยาบาลบุรีรัมย์ · ต้นแบบระบบโดย นางสาวมนัสกานต์ ภูมิศักดิ์ศิริกุล</footer>
+<div id="printArea"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js"></script>
+<script src="request.js"></script>
+</body>
+</html>

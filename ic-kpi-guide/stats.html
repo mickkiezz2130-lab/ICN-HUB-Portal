@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สถิติผู้เรียน IC KPI</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: รายงานสถิติแบบประกาศหน้าห้องประชุม ชัด ตัวเลขใหญ่ ไม่เปิดเผยตัวตน
+   IDEA: บอร์ดสรุปผลงานประจำหน่วย ตัวเลขรวม + สัดส่วน
+   PICTURE: วงแหวนสถานะการเรียน + แท่งรายวัน 30 วัน
+   COLOUR and TYPE: เขียวน้ำทะเล teal / เหลืองอำพันเน้น / Sarabun
+   LAYOUT: แถบหัว ตัวเลข 4 ช่อง วงแหวน+ตำแหน่ง รายวัน การนำระบบไปใช้ */
+:root{color-scheme:light dark;--bg:light-dark(#f3f8f7,#0b1715);--card:light-dark(#fff,#12231f);--ink:light-dark(#0f2b27,#e2f1ed);--mute:light-dark(#4a6662,#9dbab4);--line:light-dark(#d5e6e2,#24403b);--teal:#0f766e;--soft:light-dark(#d7f2ec,#173b35);--amber:#f59e0b;--blue:#2563eb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Sarabun,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+.hero{background:linear-gradient(160deg,#0f766e,#0b4f4a);color:#fff}
+.hero h1{font-size:clamp(32px,4.6vw,50px);font-weight:800}
+.hero p{color:#d6f3ee;max-width:64ch}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.top a{color:#fff;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:rgba(255,255,255,.12);border-radius:18px;padding:16px 18px}
+.kpi b{display:block;font-size:clamp(32px,5vw,48px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:15px;color:#d6f3ee}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px)}
+.card h2{font-size:22px;font-weight:800;margin-bottom:4px}
+.card .note{color:var(--mute);font-size:14px;margin:0 0 16px}
+.donut{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:480px){.donut{grid-template-columns:1fr;justify-items:center}}
+.donut svg{width:200px;height:200px}
+.leg{display:grid;gap:10px;width:100%}
+.leg div{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:16px}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-1px}
+.leg b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars{display:grid;gap:12px}
+.bar .t{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.bar .t b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{height:14px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:4px}
+.fill{height:100%;border-radius:99px;background:var(--c,var(--teal));width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.days{display:flex;align-items:flex-end;gap:3px;height:200px;padding-top:24px;position:relative}
+.days div{flex:1;background:var(--teal);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.days div.z{background:var(--line)}
+.days div:hover{background:var(--amber)}
+.days div span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--ink);white-space:nowrap}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:6px}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:640px){.mini{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mini div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.mini b{display:block;font-size:30px;font-weight:800;color:var(--teal);font-variant-numeric:tabular-nums}
+.mini span{font-size:14px;color:var(--mute)}
+.btn{font:700 16px Sarabun,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--teal);color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.demo{background:#fff4d6;color:#3a2c0b;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:700;display:inline-block;margin-top:14px}
+footer{color:var(--mute);font-size:14px;text-align:center}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero band"><div class="wrap">
+  <div class="top"><a href="./">← กลับหน้าคู่มือ</a><a href="request.html">แบบขออนุญาตใช้ระบบ</a></div>
+  <h1>สถิติผู้เรียนรู้ระบบ IC KPI</h1>
+  <p>สรุปเป็นตัวเลขรวมและสัดส่วนเท่านั้น ไม่แสดงชื่อบุคคลหรือชื่อโรงพยาบาล</p>
+  <div id="demo" class="demo" hidden>ข้อมูลตัวอย่าง: ยังไม่ได้เชื่อมต่อ Google Sheet</div>
+  <div class="kpis">
+    <div class="kpi"><b id="kLearn">–</b><span>ผู้ลงทะเบียนเรียน (คน)</span></div>
+    <div class="kpi"><b id="kHos">–</b><span>โรงพยาบาลที่เข้าเรียน (แห่ง)</span></div>
+    <div class="kpi"><b id="kDone">–</b><span>เรียนครบทุกขั้น</span></div>
+    <div class="kpi"><b id="kVisit">–</b><span>การเข้าเรียนรวม (ครั้ง)</span></div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap" style="display:grid;gap:20px">
+  <div class="grid">
+    <section class="card">
+      <h2>สถานะการเรียน</h2>
+      <p class="note">สัดส่วนจากผู้ลงทะเบียนทั้งหมด</p>
+      <div class="donut"><svg viewBox="0 0 120 120" id="donut" role="img" aria-label="สัดส่วนสถานะการเรียน"></svg><div class="leg" id="leg"></div></div>
+    </section>
+    <section class="card">
+      <h2>ผู้เรียนแยกตามตำแหน่ง</h2>
+      <p class="note">ร้อยละของผู้ลงทะเบียน</p>
+      <div class="bars" id="pos"></div>
+    </section>
+  </div>
+  <section class="card">
+    <h2>ลงทะเบียนรายวัน</h2>
+    <p class="note">30 วันล่าสุด (คน/วัน)</p>
+    <div class="days" id="days"></div>
+    <div class="axis"><span id="d0"></span><span>วันนี้</span></div>
+  </section>
+  <section class="card">
+    <h2>การขออนุญาตนำระบบไปใช้</h2>
+    <p class="note">นับจากแบบขออนุญาตใช้ระบบที่ส่งเข้ามา</p>
+    <div class="mini">
+      <div><b id="rReq">–</b><span>คำขอทั้งหมด</span></div>
+      <div><b id="rHos">–</b><span>โรงพยาบาลที่ขอใช้</span></div>
+      <div><b id="rProv">–</b><span>จังหวัด</span></div>
+      <div><b id="rAppr">–</b><span>อนุมัติแล้ว</span></div>
+    </div>
+    <h3 style="font-size:17px;margin-bottom:10px">วัตถุประสงค์ในการนำไปใช้ (ร้อยละของคำขอ)</h3>
+    <div class="bars" id="purp"></div>
+  </section>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn" href="./">เข้าเรียนรู้</a><a class="btn" href="request.html" style="background:var(--blue)">ขออนุญาตใช้ระบบ</a></div>
+</div></main>
+<footer class="band" style="padding-top:0">ปรับปรุงข้อมูลล่าสุด <span id="upd">–</span> · งานป้องกันและควบคุมการติดเชื้อ กลุ่มภารกิจด้านการพยาบาล โรงพยาบาลบุรีรัมย์</footer>
+
+<script src="config.js"></script>
+<script>
+{
+const API=((window.IC_CONFIG&&IC_CONFIG.API_URL)||'').trim();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('th-TH');
+const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
+const DEMO={ok:true,learners:148,hospitals:37,completed:61,inProgress:52,notStarted:35,visits:412,
+  positions:[{name:'พยาบาลวิชาชีพชำนาญการ',n:58},{name:'พยาบาลวิชาชีพ',n:34},{name:'พยาบาลควบคุมการติดเชื้อ (ICN)',n:22},{name:'นักวิชาการคอมพิวเตอร์',n:12},{name:'พยาบาลวิชาชีพชำนาญการพิเศษ',n:9},{name:'อื่นๆ',n:13}],
+  daily:Array.from({length:30},(_,i)=>({d:'',n:[0,1,0,3,2,5,8,4,2,1,0,6,9,7,3,2,4,5,1,0,2,8,12,6,4,3,2,5,7,4][i]})),
+  requests:24,reqHospitals:19,reqProvinces:11,approved:17,
+  purposes:[{name:'เพื่อพัฒนาคุณภาพงาน',n:20},{name:'เพื่อนำไปใช้ในหน่วยงาน',n:14},{name:'เพื่อศึกษารายละเอียดโปรแกรม',n:11},{name:'เพื่อนำไปใช้ทั้งโรงพยาบาล',n:8},{name:'เพื่อเตรียมรับการประเมินคุณภาพ (HA/NQA)',n:6}],updated:'ตัวอย่าง'};
+function render(s){
+  $('kLearn').textContent=fmt(s.learners);$('kHos').textContent=fmt(s.hospitals);
+  $('kDone').textContent=pct(s.completed,s.learners)+'%';$('kVisit').textContent=fmt(s.visits);
+  const parts=[['เรียนครบทุกขั้น',s.completed,'#0f766e'],['กำลังเรียน',s.inProgress,'#f59e0b'],['ลงทะเบียนแล้ว ยังไม่เริ่ม',s.notStarted,'#94a3b8']];
+  const tot=s.learners||0,C=2*Math.PI*48;let off=0;
+  $('donut').innerHTML=`<circle cx="60" cy="60" r="48" fill="none" stroke="var(--line)" stroke-width="16"/>`+
+    (tot?parts.map(([,n,c])=>{const L=C*n/tot;const el=`<circle cx="60" cy="60" r="48" fill="none" stroke="${c}" stroke-width="16" stroke-dasharray="${L} ${C-L}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=L;return el}).join(''):'')+
+    `<text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${pct(s.completed,tot)}%</text><text x="60" y="76" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">เรียนครบ</text>`;
+  $('leg').innerHTML=parts.map(([t,n,c])=>`<div><span><i style="background:${c}"></i>${t}</span><b>${fmt(n)} คน · ${pct(n,tot)}%</b></div>`).join('');
+  const bars=(id,arr,base,color)=>{$(id).innerHTML=arr.length?arr.map(p=>`<div class="bar"><div class="t"><span>${esc(p.name)}</span><b>${pct(p.n,base)}%</b></div><div class="track"><div class="fill" style="--c:${color}" data-w="${pct(p.n,base)}"></div></div></div>`).join(''):'<p class="note">ยังไม่มีข้อมูล</p>'};
+  bars('pos',s.positions||[],s.learners,'var(--teal)');
+  bars('purp',s.purposes||[],s.requests,'var(--blue)');
+  const max=Math.max(1,...(s.daily||[]).map(d=>d.n));
+  $('days').innerHTML=(s.daily||[]).map(d=>`<div class="${d.n?'':'z'}" style="height:${Math.max(1,d.n/max*100)}%" title="${esc(d.d)} : ${d.n} คน">${d.n&&d.n===max?`<span>${d.n}</span>`:''}</div>`).join('');
+  $('d0').textContent='30 วันก่อน';
+  $('rReq').textContent=fmt(s.requests);$('rHos').textContent=fmt(s.reqHospitals);$('rProv').textContent=fmt(s.reqProvinces);$('rAppr').textContent=fmt(s.approved);
+  $('upd').textContent=String(s.updated||'–').replace(/(\d{2}\/\d{2}\/)(\d{4})/,(m,a,y)=>a+(+y<2400?+y+543:y));
+  requestAnimationFrame(()=>document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%'));
+}
+if(!API){$('demo').hidden=false;render(DEMO)}
+else fetch(API+'?action=stats').then(r=>r.json()).then(s=>{if(!s.ok)throw new Error(s.error);render(s)}).catch(e=>{$('upd').textContent='โหลดข้อมูลไม่สำเร็จ ('+e.message+')'});
+}
+</script>
+</body>
+</html>
