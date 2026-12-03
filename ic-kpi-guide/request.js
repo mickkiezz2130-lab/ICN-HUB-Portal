@@ -10,7 +10,7 @@ const thaiDate = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\
 const isoLocal = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const DOTS = '....................................................';
 
-const SYSTEMS = ['ระบบ IC KPI System (บันทึกตัวชี้วัดงาน IC ๔ หมวด และแดชบอร์ด)', 'คู่มือการติดตั้งและการใช้งานระบบ IC KPI', 'อื่นๆ'];
+let SYSTEMS = ['ระบบ IC KPI System (บันทึกตัวชี้วัดงาน IC ๔ หมวด และแดชบอร์ด)', 'คู่มือการติดตั้งและการใช้งานระบบ IC KPI', 'อื่นๆ'];
 const METHODS = [['ลิงก์ทำสำเนา (Google Sheet)', 'ลิงก์ทำสำเนา'], ['ไฟล์โค้ด (Code.gs / index.html)', 'ไฟล์โค้ด'], ['คู่มือการติดตั้ง', 'คู่มือ'], ['ขอคำปรึกษา / อบรมการใช้งาน', 'อบรม/ปรึกษา']];
 const PURPOSES = ['เพื่อพัฒนาคุณภาพงาน', 'เพื่อศึกษารายละเอียดโปรแกรม', 'เพื่อนำไปใช้ในหน่วยงาน', 'เพื่อนำไปใช้ทั้งโรงพยาบาล', 'เพื่อใช้เป็นต้นแบบในการพัฒนาระบบของหน่วยงาน', 'เพื่อใช้ประกอบการเตรียมรับการประเมินคุณภาพ (HA / NQA)', 'เพื่อใช้ในการเรียนการสอน การอบรม หรือการนิเทศงาน', 'เพื่อจัดทำผลงานวิชาการ นวัตกรรม หรือ R2R (โดยอ้างอิงผู้พัฒนา)', 'อื่นๆ'];
 const TERMS = [
@@ -27,7 +27,18 @@ const PROVINCES = 'กรุงเทพมหานคร กระบี่ �
 
 /* ---------- สร้างตัวเลือก ---------- */
 const checks = (box, items, name, checked = []) => { $(box).innerHTML = items.map((t, i) => { const label = Array.isArray(t) ? t[0] : t; return `<label><input type="checkbox" name="${name}" value="${i}" ${checked.includes(i) ? 'checked' : ''}><span>${esc(label)}</span></label>`; }).join(''); };
-checks('sysBox', SYSTEMS, 'sys', [0, 1]);
+const wantSys = new URLSearchParams(location.search).get('sys') || '';
+function renderSys() {
+  const pre = wantSys ? SYSTEMS.map((s, i) => s === wantSys ? i : -1).filter(i => i >= 0) : [0, 1];
+  checks('sysBox', SYSTEMS, 'sys', pre.length ? pre : [0, 1]);
+  document.querySelectorAll('input[name=sys]').forEach(i => i.addEventListener('change', () => { $('sysOther').hidden = !sel('sys').includes(SYSTEMS.length - 1); }));
+}
+renderSys();
+if (API) fetch(API + '?action=systems').then(r => r.json()).then(x => {
+  if (!x.ok || !x.list.length) return;
+  SYSTEMS = SYSTEMS.slice(0, 2).concat(x.list.map(s => s.name)).concat(['อื่นๆ']);
+  renderSys(); queue();
+}).catch(() => {});
 checks('methBox', METHODS, 'meth', [0, 2]);
 checks('purpBox', PURPOSES, 'purp', []);
 $('termList').innerHTML = TERMS.map(t => `<li>${esc(t)}</li>`).join('');
@@ -124,7 +135,6 @@ function signature() {
 
 /* ---------- รวบรวมข้อมูล ---------- */
 $('fTitle').addEventListener('change', e => { $('fTitleOther').hidden = e.target.value !== 'อื่นๆ'; });
-document.querySelectorAll('input[name=sys]').forEach(i => i.addEventListener('change', () => { $('sysOther').hidden = !sel('sys').includes(SYSTEMS.length - 1); }));
 document.querySelectorAll('input[name=purp]').forEach(i => i.addEventListener('change', () => { $('purpOther').hidden = !sel('purp').includes(PURPOSES.length - 1); }));
 let reqNo = '', partDirty = false;
 const autoPart = () => [$('fDept').value.trim(), chosen || $('hosIn').value.trim(), $('fProv').value ? 'จังหวัด' + $('fProv').value : ''].filter(Boolean).join(' ');

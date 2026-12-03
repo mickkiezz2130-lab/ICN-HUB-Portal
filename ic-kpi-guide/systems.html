@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบอื่นๆ งาน IC</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ร้านแสดงผลงานของหน่วยงาน อบอุ่น ภูมิใจ
+   IDEA: ชั้นวางผลงาน (showcase) แต่ละระบบเป็นการ์ดมีอัลบั้มรูป 5 ใบ
+   PICTURE: อัลบั้มรูปเลื่อนได้ในการ์ด + หัวใจลอยเมื่อกดถูกใจ
+   COLOUR and TYPE: teal + ม่วงอ่อนสำหรับ "ระบบอื่นๆ" + แดงสำหรับหัวใจ / Sarabun
+   LAYOUT: แถบหัว + หมายเหตุลิขสิทธิ์ / กริดการ์ด / หน้าต่างดูคลิปและยืนยันทำสำเนา */
+:root{color-scheme:light dark;--bg:light-dark(#f3f8f7,#0b1715);--card:light-dark(#fff,#12231f);--ink:light-dark(#0f2b27,#e2f1ed);--mute:light-dark(#4a6662,#9dbab4);--line:light-dark(#d5e6e2,#24403b);--teal:#0f766e;--soft:light-dark(#d7f2ec,#173b35);--amber:#f59e0b;--amberS:light-dark(#fff4d6,#3a2c0b);--heart:#e11d48}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Sarabun,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,48px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+.hero{background:linear-gradient(160deg,#0f766e,#0b4f4a);color:#fff}
+.hero h1{font-size:clamp(30px,4.4vw,48px);font-weight:800}.hero p{color:#d6f3ee;max-width:68ch}
+.notice{display:flex;gap:12px;background:var(--amberS);color:var(--ink);border-radius:14px;padding:12px 16px;margin-top:16px;border-left:6px solid var(--amber);font-size:15.5px}
+.notice a{color:#b91c1c;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 36px -22px rgba(0,40,35,.5)}
+.gal{position:relative;aspect-ratio:16/10;background:light-dark(#e6efed,#0e1d1a)}
+.gal .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:100%;scrollbar-width:none}
+.gal .track::-webkit-scrollbar{display:none}
+.gal .track img{flex:none;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.gal .ph{display:grid;place-items:center;height:100%;color:var(--mute);font-size:15px}
+.gal button.nv{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;cursor:pointer}
+.gal button.nv:focus-visible{outline:3px solid var(--amber)}
+.gal .pv{left:8px}.gal .nx{right:8px}
+.dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.2)}.dots i.on{background:#fff;width:20px;border-radius:99px}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.body h3{font-size:21px;font-weight:800}
+.body p{margin:0;color:var(--mute);font-size:15.5px;flex:1}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:700 15px Sarabun,sans-serif;border:0;border-radius:12px;padding:9px 14px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--teal);color:#fff}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn .n{background:rgba(255,255,255,.22);border-radius:99px;padding:0 8px;font-size:13px;font-variant-numeric:tabular-nums}
+.btn.ghost .n{background:var(--card)}
+.heart{position:relative;margin-left:auto;background:light-dark(#ffe4e6,#3b0d17);color:var(--heart)}
+.heart svg{width:22px;height:22px;transition:transform .2s}
+.heart.on svg{transform:scale(1.15)}.heart.on svg path{fill:var(--heart)}
+.heart .n{background:var(--card);color:var(--heart)}
+.float{position:fixed;pointer-events:none;z-index:100;font-size:22px;color:var(--heart);animation:rise 1.4s ease-out forwards}
+@keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-140px) scale(1.3) rotate(var(--r))}}
+.empty{text-align:center;color:var(--mute);padding:40px 16px;background:var(--card);border:1px dashed var(--line);border-radius:20px}
+.modal{position:fixed;inset:0;background:rgba(5,20,18,.7);display:grid;place-items:center;padding:16px;z-index:90}
+.mbox{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;width:min(100%,560px);max-height:90vh;overflow:auto}
+.mbox.wide{width:min(100%,920px)}
+.vid{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin-top:10px}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mrow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.btn.red{background:linear-gradient(180deg,#ef4444,#b91c1c);box-shadow:0 3px 0 #7f1d1d}
+.skel{height:360px;border-radius:22px;background:linear-gradient(90deg,var(--card),var(--soft),var(--card));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.float,.skel{animation:none}.float{display:none}}
+footer{color:var(--mute);font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<script src="nav.js"></script>
+<header class="hero band"><div class="wrap">
+  <h1>ระบบอื่นๆ ของงาน IC โรงพยาบาลบุรีรัมย์</h1>
+  <p>รวมระบบออนไลน์ที่งานป้องกันและควบคุมการติดเชื้อพัฒนาขึ้นใช้งานจริง ดูภาพตัวอย่าง ดูคลิปแนะนำ และขอทำสำเนาไปใช้ในหน่วยงานของท่าน</p>
+  <div class="notice" role="note"><span aria-hidden="true">⚖️</span><div><b>ระบบที่ใช้ในงานราชการ และมีลิขสิทธิ์</b> ก่อนนำไปใช้ กรุณากรอก <a href="request.html">แบบขออนุญาตใช้ระบบ</a> ทุกครั้ง</div></div>
+</div></header>
+<main class="band"><div class="wrap">
+  <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+</div></main>
+<footer class="band" style="padding-top:0">งานป้องกันและควบคุมการติดเชื้อ กลุ่มภารกิจด้านการพยาบาล โรงพยาบาลบุรีรัมย์</footer>
+
+<div class="modal" id="copyModal" hidden role="dialog" aria-modal="true" aria-labelledby="cmT"><div class="mbox">
+  <h2 id="cmT" style="font-size:22px">ก่อนทำสำเนา “<span id="cmName"></span>”</h2>
+  <p style="margin-top:10px">ระบบนี้เป็นระบบที่ใช้ในงานราชการ และมีลิขสิทธิ์ของงาน IC โรงพยาบาลบุรีรัมย์ การนำไปใช้ต้องกรอกแบบขออนุญาตใช้ระบบก่อน</p>
+  <div class="mrow"><button class="btn ghost" type="button" data-close>ยกเลิก</button><a class="btn red" id="cmReq" href="request.html">กรอกแบบขออนุญาต</a><button class="btn" type="button" id="cmGo">กรอกแล้ว ทำสำเนาเลย</button></div>
+</div></div>
+<div class="modal" id="vidModal" hidden role="dialog" aria-modal="true" aria-labelledby="vmT"><div class="mbox wide">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 id="vmT" style="font-size:20px"></h2><button class="btn ghost" type="button" data-close>ปิด</button></div>
+  <div class="vid" id="vidBox"></div>
+</div></div>
+
+<script src="config.js"></script>
+<script>
+{
+const API=((window.IC_CONFIG&&IC_CONFIG.API_URL)||'').trim();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(String(u||''))?String(u):'';
+const fmt=n=>Number(n||0).toLocaleString('th-TH');
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const liked=new Set(ls.get('ick_liked',[]));
+const DEMO=[{id:'D1',name:'ระบบประเมิน 5 Moments',desc:'ประเมินการล้างมือตาม 5 Moments ผ่านมือถือ พร้อมแดชบอร์ดรายหน่วยงาน',copyUrl:'https://docs.google.com/spreadsheets/d/EXAMPLE/copy',clipUrl:'https://www.youtube.com/watch?v=dQw4w9WgXcQ',images:[],likes:24,copies:9,clips:31},
+  {id:'D2',name:'ระบบ IC Round',desc:'บันทึกผลการเยี่ยมสำรวจหน่วยงาน (IC Round) และติดตามประเด็นแก้ไข',copyUrl:'',clipUrl:'',images:[],likes:11,copies:4,clips:0}];
+let LIST=[];
+async function post(p){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});return r.json()}
+const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);return m?m[1]:''};
+const heartSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+
+function render(){
+  const g=$('grid');
+  if(!LIST.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">ยังไม่มีระบบที่เผยแพร่ ผู้ดูแลเพิ่มระบบได้ที่หน้า <a href="admin.html">จัดการระบบ</a></div>';return}
+  g.innerHTML=LIST.map((s,i)=>{
+    const imgs=(s.images||[]).map(safeUrl).filter(Boolean);
+    return `<article class="card" data-i="${i}">
+      <div class="gal">${imgs.length?`<div class="track" tabindex="0" aria-label="รูปตัวอย่าง ${esc(s.name)}">${imgs.map((u,k)=>`<img src="${esc(u)}" alt="${esc(s.name)} รูปที่ ${k+1}" loading="lazy" referrerpolicy="no-referrer">`).join('')}</div>
+        ${imgs.length>1?`<button class="nv pv" type="button" aria-label="รูปก่อนหน้า">‹</button><button class="nv nx" type="button" aria-label="รูปถัดไป">›</button><div class="dots">${imgs.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}`:'<div class="ph">ยังไม่มีรูปตัวอย่าง</div>'}</div>
+      <div class="body"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p>
+        <div class="acts">
+          ${safeUrl(s.copyUrl)?`<button class="btn" type="button" data-act="copy">ทำสำเนาระบบ <span class="n">${fmt(s.copies)}</span></button>`:''}
+          ${safeUrl(s.clipUrl)?`<button class="btn ghost" type="button" data-act="clip">▶ ดูคลิป <span class="n">${fmt(s.clips)}</span></button>`:''}
+          <button class="btn heart${liked.has(s.id)?' on':''}" type="button" data-act="like" aria-pressed="${liked.has(s.id)}" aria-label="ถูกใจ ${esc(s.name)}">${heartSvg}<span class="n">${fmt(s.likes)}</span></button>
+        </div></div></article>`}).join('');
+  g.querySelectorAll('.track').forEach(t=>t.addEventListener('scroll',()=>{const k=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j===k))},{passive:true}));
+}
+function floatHearts(btn){
+  const r=btn.getBoundingClientRect();
+  for(let k=0;k<9;k++){const h=document.createElement('span');h.className='float';h.textContent='♥';
+    h.style.left=(r.left+r.width/2-10+(Math.random()*30-15))+'px';h.style.top=(r.top-4)+'px';
+    h.style.setProperty('--dx',(Math.random()*90-45)+'px');h.style.setProperty('--r',(Math.random()*60-30)+'deg');
+    h.style.animationDelay=(k*70)+'ms';h.style.fontSize=(16+Math.random()*16)+'px';
+    document.body.appendChild(h);setTimeout(()=>h.remove(),1700+k*70)}
+}
+let pending=null;
+$('grid').addEventListener('click',async e=>{
+  const nv=e.target.closest('.nv');
+  if(nv){const t=nv.parentElement.querySelector('.track');t.scrollBy({left:(nv.classList.contains('nx')?1:-1)*t.clientWidth,behavior:'smooth'});return}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const s=LIST[+b.closest('.card').dataset.i];
+  if(b.dataset.act==='like'){
+    floatHearts(b);
+    if(liked.has(s.id))return;
+    liked.add(s.id);ls.set('ick_liked',[...liked]);s.likes++;b.classList.add('on');b.setAttribute('aria-pressed','true');b.querySelector('.n').textContent=fmt(s.likes);
+    if(API)post({action:'like',id:s.id}).then(r=>{if(r.ok){s.likes=r.n;b.querySelector('.n').textContent=fmt(r.n)}}).catch(()=>{});
+  }
+  if(b.dataset.act==='copy'){pending={s,b};$('cmName').textContent=s.name;$('cmReq').href='request.html?sys='+encodeURIComponent(s.name);$('copyModal').hidden=false;$('cmGo').focus()}
+  if(b.dataset.act==='clip'){
+    const id=ytId(s.clipUrl);s.clips++;b.querySelector('.n').textContent=fmt(s.clips);
+    if(API)post({action:'clipView',id:s.id}).catch(()=>{});
+    if(id){$('vmT').textContent=s.name;$('vidBox').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" title="คลิป ${esc(s.name)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;$('vidModal').hidden=false}
+    else window.open(safeUrl(s.clipUrl),'_blank','noopener');
+  }
+});
+$('cmGo').addEventListener('click',()=>{
+  if(!pending)return;const {s,b}=pending;
+  s.copies++;b.querySelector('.n').textContent=fmt(s.copies);
+  if(API)post({action:'copyClick',id:s.id}).catch(()=>{});
+  const w=window.open(safeUrl(s.copyUrl),'_blank','noopener');if(!w)location.href=safeUrl(s.copyUrl);
+  $('copyModal').hidden=true;pending=null;
+});
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]')){m.hidden=true;$('vidBox').innerHTML=''}}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>{m.hidden=true;$('vidBox').innerHTML=''})});
+if(!API){LIST=DEMO;render()}
+else fetch(API+'?action=systems').then(r=>r.json()).then(x=>{LIST=x.ok?x.list:[];render()}).catch(()=>{$('grid').innerHTML='<div class="empty" style="grid-column:1/-1">โหลดรายการระบบไม่สำเร็จ ลองรีเฟรชอีกครั้ง</div>'});
+}
+</script>
+</body>
+</html>
