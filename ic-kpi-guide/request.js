@@ -10,7 +10,7 @@ const thaiDate = iso => { const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\
 const isoLocal = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const DOTS = '....................................................';
 
-const SYSTEMS = ['ระบบ IC KPI System (บันทึกตัวชี้วัดงาน IC ๔ หมวด และแดชบอร์ด)', 'คู่มือการติดตั้งและการใช้งานระบบ IC KPI', 'อื่นๆ'];
+let SYSTEMS = ['ระบบ IC KPI System (บันทึกตัวชี้วัดงาน IC ๔ หมวด และแดชบอร์ด)', 'คู่มือการติดตั้งและการใช้งานระบบ IC KPI', 'อื่นๆ'];
 const METHODS = [['ลิงก์ทำสำเนา (Google Sheet)', 'ลิงก์ทำสำเนา'], ['ไฟล์โค้ด (Code.gs / index.html)', 'ไฟล์โค้ด'], ['คู่มือการติดตั้ง', 'คู่มือ'], ['ขอคำปรึกษา / อบรมการใช้งาน', 'อบรม/ปรึกษา']];
 const PURPOSES = ['เพื่อพัฒนาคุณภาพงาน', 'เพื่อศึกษารายละเอียดโปรแกรม', 'เพื่อนำไปใช้ในหน่วยงาน', 'เพื่อนำไปใช้ทั้งโรงพยาบาล', 'เพื่อใช้เป็นต้นแบบในการพัฒนาระบบของหน่วยงาน', 'เพื่อใช้ประกอบการเตรียมรับการประเมินคุณภาพ (HA / NQA)', 'เพื่อใช้ในการเรียนการสอน การอบรม หรือการนิเทศงาน', 'เพื่อจัดทำผลงานวิชาการ นวัตกรรม หรือ R2R (โดยอ้างอิงผู้พัฒนา)', 'อื่นๆ'];
 const TERMS = [
@@ -27,7 +27,18 @@ const PROVINCES = 'กรุงเทพมหานคร กระบี่ �
 
 /* ---------- สร้างตัวเลือก ---------- */
 const checks = (box, items, name, checked = []) => { $(box).innerHTML = items.map((t, i) => { const label = Array.isArray(t) ? t[0] : t; return `<label><input type="checkbox" name="${name}" value="${i}" ${checked.includes(i) ? 'checked' : ''}><span>${esc(label)}</span></label>`; }).join(''); };
-checks('sysBox', SYSTEMS, 'sys', [0, 1]);
+const wantSys = new URLSearchParams(location.search).get('sys') || '';
+function renderSys() {
+  const pre = wantSys ? SYSTEMS.map((s, i) => s === wantSys ? i : -1).filter(i => i >= 0) : [0, 1];
+  checks('sysBox', SYSTEMS, 'sys', pre.length ? pre : [0, 1]);
+  document.querySelectorAll('input[name=sys]').forEach(i => i.addEventListener('change', () => { $('sysOther').hidden = !sel('sys').includes(SYSTEMS.length - 1); }));
+}
+renderSys();
+if (API) fetch(API + '?action=systems').then(r => r.json()).then(x => {
+  if (!x.ok || !x.list.length) return;
+  SYSTEMS = SYSTEMS.slice(0, 2).concat(x.list.map(s => s.name)).concat(['อื่นๆ']);
+  renderSys(); queue();
+}).catch(() => {});
 checks('methBox', METHODS, 'meth', [0, 2]);
 checks('purpBox', PURPOSES, 'purp', []);
 $('termList').innerHTML = TERMS.map(t => `<li>${esc(t)}</li>`).join('');
@@ -124,7 +135,6 @@ function signature() {
 
 /* ---------- รวบรวมข้อมูล ---------- */
 $('fTitle').addEventListener('change', e => { $('fTitleOther').hidden = e.target.value !== 'อื่นๆ'; });
-document.querySelectorAll('input[name=sys]').forEach(i => i.addEventListener('change', () => { $('sysOther').hidden = !sel('sys').includes(SYSTEMS.length - 1); }));
 document.querySelectorAll('input[name=purp]').forEach(i => i.addEventListener('change', () => { $('purpOther').hidden = !sel('purp').includes(PURPOSES.length - 1); }));
 let reqNo = '', partDirty = false;
 const autoPart = () => [$('fDept').value.trim(), chosen || $('hosIn').value.trim(), $('fProv').value ? 'จังหวัด' + $('fProv').value : ''].filter(Boolean).join(' ');
@@ -217,6 +227,18 @@ $('useForm').addEventListener('input', queue); $('useForm').addEventListener('ch
 window.addEventListener('resize', () => { fit(); if (!inked) sizePad(); });
 
 /* ---------- ไฟล์ Word (บันทึกข้อความ) ---------- */
+/* ใส่จุดตัดคำที่มองไม่เห็น (U+200B) ระหว่างคำไทย เพื่อให้ Word ตัดบรรทัดตรงคำ ไม่ยืดตัวอักษรจนห่าง */
+const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'word' }) : null;
+const THAI = /[\u0E00-\u0E7F]/;
+function brk(text) {
+  if (!SEG || !text || !THAI.test(text)) return text;
+  let out = '', prev = '';
+  for (const { segment } of SEG.segment(text)) {
+    if (prev && THAI.test(prev.slice(-1)) && THAI.test(segment[0])) out += '\u200B';
+    out += segment; prev = segment;
+  }
+  return out;
+}
 const dataUrlBytes = u => { const b = atob(u.split(',')[1]); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
 const imgSize = u => new Promise(r => { const i = new Image(); i.onload = () => r([i.width, i.height]); i.onerror = () => r([300, 100]); i.src = u; });
 async function buildDocx(m) {
@@ -224,7 +246,8 @@ async function buildDocx(m) {
   const { Document, Packer, Paragraph, TextRun, ImageRun, AlignmentType, Table, TableRow, TableCell, WidthType, BorderStyle, PageBreak, Tab, TabStopType,
     HorizontalPositionRelativeFrom, VerticalPositionRelativeFrom, TextWrappingType, VerticalAlign } = D;
   const t = texts(m), FONT = 'TH SarabunIT๙', F = { ascii: FONT, hAnsi: FONT, cs: FONT, eastAsia: FONT };
-  const R = (text, o = {}) => new TextRun({ text, font: F, size: o.size || 32, sizeComplexScript: o.size || 32, bold: !!o.bold, boldComplexScript: !!o.bold });
+  const LANG = { value: 'th-TH', bidirectional: 'th-TH', eastAsia: 'th-TH' };
+  const R = (text, o = {}) => new TextRun({ text: brk(text), font: F, size: o.size || 32, sizeComplexScript: o.size || 32, bold: !!o.bold, boldComplexScript: !!o.bold, language: LANG });
   const P = (kids, o = {}) => new Paragraph({ children: [].concat(kids), alignment: o.al, indent: o.ind, spacing: { before: o.b || 0, after: o.a || 0 }, tabStops: o.tabs, border: o.dot ? { bottom: { style: BorderStyle.DOTTED, size: 6, color: '000000', space: o.dot } } : undefined, pageBreakBefore: !!o.pb, keepNext: !!o.kn });
   const SP = () => new Paragraph({ children: [new TextRun({ text: '', size: 2 })], spacing: { before: 0, after: 0, line: 40, lineRule: 'exact' } });
   const garuda = new Uint8Array(await (await fetch('garuda.png')).arrayBuffer());
@@ -243,7 +266,7 @@ async function buildDocx(m) {
 
   const doc = new Document({
     creator: 'IC KPI System โรงพยาบาลบุรีรัมย์', title: 'บันทึกข้อความ ' + t.subject,
-    styles: { default: { document: { run: { font: F, size: 32 } } } },
+    styles: { default: { document: { run: { font: F, size: 32, sizeComplexScript: 32, language: { value: 'th-TH', bidirectional: 'th-TH', eastAsia: 'th-TH' } } } } },
     sections: [{
       properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, right: 1134, bottom: 1134, left: 1701 } } },
       children: [
@@ -338,8 +361,9 @@ $('useForm').addEventListener('submit', async e => {
     lastName = `บันทึกข้อความ ขออนุญาตใช้ระบบ IC KPI - ${chosen}.docx`;
     download();
     if (saved) { try { await api({ action: 'attachMemo', no, hospital: chosen, docx: await blobB64(lastBlob) }); } catch (x) {} }
+    try { localStorage.setItem('ick_requester', JSON.stringify({ first: m.first, last: m.last, hospital: chosen })); } catch (z) {}
     $('doneNo').textContent = th(no);
-    $('doneMsg').textContent = saved ? 'บันทึกคำขอเข้าระบบแล้ว และดาวน์โหลดไฟล์ Word บันทึกข้อความเรียบร้อย ตรวจในโฟลเดอร์ดาวน์โหลดของเครื่อง' : 'โหมดทดสอบ: ดาวน์โหลดไฟล์ Word แล้ว แต่ยังไม่ได้บันทึกคำขอเข้าระบบ';
+    $('doneMsg').textContent = saved ? 'บันทึกคำขอเข้าระบบแล้ว ✓ แบบฟอร์มครบถ้วน ระบบอนุมัติอัตโนมัติ ดาวน์โหลดระบบที่ขอได้ทันทีที่หน้า “ระบบอื่นๆ” (ไฟล์ Word บันทึกข้อความอยู่ในโฟลเดอร์ดาวน์โหลดของเครื่อง)' : 'โหมดทดสอบ: ดาวน์โหลดไฟล์ Word แล้ว แต่ยังไม่ได้บันทึกคำขอเข้าระบบ';
     $('formView').hidden = true; $('doneView').hidden = false; window.scrollTo(0, 0);
   } catch (x) { fail(x.message === 'Failed to fetch' ? 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง' : x.message); }
   btn.disabled = false; btn.textContent = 'ส่งคำขอ และดาวน์โหลดบันทึกข้อความ (Word)';

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จัดการระบบอื่นๆ</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: หลังบ้านเรียบ ใช้งานคล่อง
+   IDEA: สมุดทะเบียนผลงาน เพิ่ม/แก้ไขทีละระบบ
+   PICTURE: ช่องรูป 5 ช่องเรียงกันพร้อมตัวอย่าง
+   COLOUR and TYPE: teal + ม่วงสำหรับระบบอื่นๆ / Sarabun
+   LAYOUT: ใส่รหัส → รายการระบบ (ตาราง) + แบบฟอร์มเพิ่ม/แก้ไข */
+:root{color-scheme:light dark;--bg:light-dark(#f3f8f7,#0b1715);--card:light-dark(#fff,#12231f);--ink:light-dark(#0f2b27,#e2f1ed);--mute:light-dark(#4a6662,#9dbab4);--line:light-dark(#d5e6e2,#24403b);--teal:#0f766e;--soft:light-dark(#d7f2ec,#173b35);--amber:#f59e0b;--rose:light-dark(#be123c,#fb7185)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Sarabun,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,40px) max(4vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+h1,h2{margin:0;line-height:1.15}h1{font-size:clamp(28px,3.6vw,40px);font-weight:800}h2{font-size:22px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.6vw,26px);margin-top:18px}
+label{font-weight:700;font-size:15px;display:block;margin:12px 0 4px}.req{color:var(--rose)}
+input[type=text],input[type=url],input[type=password],input[type=number],textarea{width:100%;font:16px Sarabun,sans-serif;padding:10px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.g3{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1fr);gap:0 16px}
+@media(max-width:700px){.g2,.g3{grid-template-columns:1fr}}
+.btn{font:700 15px Sarabun,sans-serif;border:0;border-radius:12px;padding:9px 16px;min-height:44px;cursor:pointer;background:var(--teal);color:#fff;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.ghost{background:var(--soft);color:var(--ink)}.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:6px}
+@media(max-width:760px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{border:2px dashed var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:stretch;background:var(--bg)}
+.slot .im{aspect-ratio:16/10;border-radius:10px;background:var(--soft);display:grid;place-items:center;overflow:hidden;color:var(--mute);font-size:13px}
+.slot .im img{width:100%;height:100%;object-fit:cover}
+.slot .row{display:flex;gap:4px;flex-wrap:wrap}.slot .row .btn{flex:1;justify-content:center}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;background:var(--soft)}.tag.off{background:light-dark(#fee2e2,#3b0d17);color:var(--rose)}
+.msg{margin-top:10px;font-weight:700}.msg.ok{color:#059669}.msg.bad{color:var(--rose)}
+.switch{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:700}.switch input{width:22px;height:22px;accent-color:var(--teal)}
+.hint{font-size:14px;color:var(--mute)}
+.gate{max-width:420px;margin:40px auto;text-align:center}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<script src="nav.js"></script>
+<main class="band"><div class="wrap">
+  <section id="gate" class="card gate">
+    <h1 style="font-size:28px">🔒 จัดการระบบอื่นๆ</h1>
+    <p class="hint">สำหรับผู้ดูแลระบบ กรุณาใส่รหัสผู้ดูแล</p>
+    <form id="gateForm"><input id="code" type="password" inputmode="numeric" autocomplete="off" aria-label="รหัสผู้ดูแล" placeholder="รหัสผู้ดูแล" style="text-align:center;font-size:22px;letter-spacing:.3em">
+    <button class="btn" type="submit" style="width:100%;margin-top:12px;justify-content:center">เข้าสู่ระบบ</button></form>
+    <div class="msg bad" id="gateMsg"></div>
+  </section>
+
+  <div id="panel" hidden>
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+      <h1>จัดการระบบอื่นๆ</h1>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="systems.html" target="_blank" rel="noopener">ดูหน้าเว็บจริง</a><button class="btn" type="button" id="newBtn">+ เพิ่มระบบใหม่</button><button class="btn ghost" type="button" id="logout">ออกจากระบบ</button></div>
+    </div>
+    <section class="card"><h2>รายการระบบ</h2>
+      <div style="overflow-x:auto"><table class="stack"><thead><tr><th>ลำดับ</th><th>ชื่อระบบ</th><th>สถานะ</th><th>ดาวน์โหลด</th><th style="text-align:right">หัวใจ</th><th style="text-align:right">ทำสำเนา</th><th style="text-align:right">ดูคลิป</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="8" class="hint">กำลังโหลด…</td></tr></tbody></table></div>
+    </section>
+
+    <section class="card" id="editor" hidden>
+      <h2 id="edTitle">เพิ่มระบบใหม่</h2>
+      <form id="sysForm" novalidate>
+        <div class="g3">
+          <div><label for="sOrder">ลำดับแสดง</label><input id="sOrder" type="number" min="1" max="999" value="1"></div>
+          <div style="grid-column:span 2"><label for="sName">ชื่อระบบ <span class="req">*</span></label><input id="sName" type="text" maxlength="120" placeholder="เช่น ระบบประเมิน 5 Moments"></div>
+        </div>
+        <label for="sDesc">คำอธิบายสั้นๆ</label><textarea id="sDesc" maxlength="600" placeholder="ระบบนี้ใช้ทำอะไร ใครใช้ ได้ผลอะไร"></textarea>
+        <div class="g2">
+          <div><label for="sCopy">ลิงก์ทำสำเนา (Google Sheet /copy)</label><input id="sCopy" type="url" placeholder="https://docs.google.com/spreadsheets/d/…/copy"></div>
+          <div><label for="sClip">ลิงก์คลิป (YouTube หรือ Google Drive)</label><input id="sClip" type="url" placeholder="https://youtu.be/…"></div>
+        </div>
+        <label>รูปตัวอย่าง (สูงสุด 5 รูป)</label>
+        <p class="hint" style="margin:0">เลือกรูปจากเครื่อง (ระบบย่อขนาดและอัปโหลดขึ้น Google Drive ให้) หรือวางลิงก์รูปที่ขึ้นต้นด้วย https://</p>
+        <div class="slots" id="slots"></div>
+        <label class="switch"><input type="checkbox" id="sShow" checked> แสดงบนหน้าเว็บ (ทุกคนดูรูปและคลิปได้)</label>
+        <label class="switch"><input type="checkbox" id="sOpen"> 🔓 เปิดให้ดาวน์โหลด <span class="hint" style="font-weight:400">ผู้ที่กรอกแบบขออนุญาตครบและขอใช้ระบบนี้ ดาวน์โหลดได้อัตโนมัติ (ถ้าไม่ติ๊ก = ล็อก ไม่มีใครดาวน์โหลดได้)</span></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn" type="submit" id="saveBtn">บันทึก</button><button class="btn ghost" type="button" id="cancelBtn">ยกเลิก</button></div>
+        <div class="msg" id="saveMsg" aria-live="polite"></div>
+      </form>
+    </section>
+  </div>
+</div></main>
+<script src="config.js"></script>
+<script>
+{
+const API=((window.IC_CONFIG&&IC_CONFIG.API_URL)||'').trim();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('th-TH');
+let CODE='',LIST=[],editId='',slots=[null,null,null,null,null];
+async function post(p){if(!API)throw new Error('ยังไม่ได้ตั้งค่า API_URL ใน config.js');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({code:CODE},p))});return r.json()}
+try{CODE=sessionStorage.getItem('ick_admin')||''}catch(e){}
+
+$('gateForm').addEventListener('submit',async e=>{
+  e.preventDefault();const c=$('code').value.trim();$('gateMsg').textContent='';
+  if(!c)return;
+  try{CODE=c;const r=await post({action:'checkCode'});if(!r.ok)throw new Error('รหัสไม่ถูกต้อง');
+    try{sessionStorage.setItem('ick_admin',c)}catch(x){}open_()}catch(x){CODE='';$('gateMsg').textContent=x.message}
+});
+$('logout').addEventListener('click',()=>{try{sessionStorage.removeItem('ick_admin')}catch(e){}CODE='';$('panel').hidden=true;$('gate').hidden=false;$('code').value=''});
+function open_(){$('gate').hidden=true;$('panel').hidden=false;load()}
+
+async function load(){
+  try{const r=await post({action:'adminSystems'});if(r.auth){$('logout').click();return}LIST=r.list||[];rows()}
+  catch(x){$('rows').innerHTML=`<tr><td colspan="7" class="msg bad">${esc(x.message)}</td></tr>`}
+}
+function rows(){
+  $('rows').innerHTML=LIST.length?LIST.map((s,i)=>`<tr><td data-l="ลำดับ">${esc(s.order)}</td><td data-l="ชื่อระบบ"><b>${esc(s.name)}</b><div class="hint">${(s.images||[]).length} รูป${s.clipUrl?' · มีคลิป':''}${s.copyUrl?' · มีลิงก์ทำสำเนา':''}</div></td>
+    <td data-l="สถานะ"><span class="tag ${s.visible?'':'off'}">${s.visible?'แสดง':'ซ่อน'}</span></td>
+    <td data-l="ดาวน์โหลด"><button class="btn ${s.open?'':'ghost'} sm" type="button" data-op="${i}" title="กดเพื่อสลับ">${s.open?'🔓 เปิดอยู่':'🔒 ล็อกอยู่'}</button></td>
+    <td class="num" data-l="หัวใจ">${fmt(s.likes)}</td><td class="num" data-l="ทำสำเนา">${fmt(s.copies)}</td><td class="num" data-l="ดูคลิป">${fmt(s.clips)}</td>
+    <td data-l=""><button class="btn sm" type="button" data-ed="${i}">แก้ไข</button> <button class="btn ghost sm" type="button" data-tg="${i}">${s.visible?'ซ่อน':'แสดง'}</button></td></tr>`).join('')
+    :'<tr><td colspan="8" class="hint">ยังไม่มีระบบ กด “+ เพิ่มระบบใหม่”</td></tr>';
+}
+$('rows').addEventListener('click',async e=>{
+  const ed=e.target.closest('[data-ed]'),tg=e.target.closest('[data-tg]'),op=e.target.closest('[data-op]');
+  if(ed)edit(LIST[+ed.dataset.ed]);
+  const b=tg||op;
+  if(b){const s=LIST[+(tg?tg.dataset.tg:op.dataset.op)];b.disabled=true;
+    const r=await post({action:'saveSystem',id:s.id,name:s.name,desc:s.desc,order:s.order,copyUrl:s.copyUrl,clipUrl:s.clipUrl,visible:tg?!s.visible:s.visible,open:op?!s.open:s.open,images:(s.raw||[]).map(k=>({keep:k}))}).catch(x=>({ok:false,error:x.message}));
+    if(!r.ok)alert(r.error);load()}
+});
+
+function drawSlots(){
+  $('slots').innerHTML=slots.map((s,i)=>`<div class="slot"><div class="im">${s?`<img src="${esc(s.src)}" alt="รูปที่ ${i+1}" referrerpolicy="no-referrer">`:`รูปที่ ${i+1}`}</div>
+    <div class="row"><label class="btn ghost sm" style="margin:0;cursor:pointer">เลือกรูป<input type="file" accept="image/*" data-f="${i}" hidden></label><button class="btn ghost sm" type="button" data-u="${i}">ลิงก์</button>${s?`<button class="btn ghost sm" type="button" data-x="${i}" aria-label="ลบรูปที่ ${i+1}">ลบ</button>`:''}</div></div>`).join('');
+}
+$('slots').addEventListener('click',e=>{
+  const u=e.target.closest('[data-u]'),x=e.target.closest('[data-x]');
+  if(u){const v=(prompt('วางลิงก์รูป (https://…)')||'').trim();if(/^https:\/\//.test(v)){slots[+u.dataset.u]={url:v,src:v};drawSlots()}}
+  if(x){slots[+x.dataset.x]=null;drawSlots()}
+});
+$('slots').addEventListener('change',e=>{
+  const inp=e.target.closest('[data-f]');if(!inp||!inp.files[0])return;const i=+inp.dataset.f,f=inp.files[0];
+  if(!/^image\//.test(f.type)||f.size>15*1024*1024){alert('เลือกรูปภาพขนาดไม่เกิน 15 MB');return}
+  const img=new Image();img.onload=()=>{const s=Math.min(1,1280/img.width,1280/img.height),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.82);slots[i]={data:d,src:d};drawSlots();URL.revokeObjectURL(img.src)};
+  img.src=URL.createObjectURL(f);
+});
+function edit(s){
+  editId=s?s.id:'';$('edTitle').textContent=s?'แก้ไข: '+s.name:'เพิ่มระบบใหม่';
+  $('sName').value=s?s.name:'';$('sDesc').value=s?s.desc:'';$('sOrder').value=s?s.order:(LIST.length+1);
+  $('sCopy').value=s?s.copyUrl:'';$('sClip').value=s?s.clipUrl:'';$('sShow').checked=s?s.visible:true;$('sOpen').checked=s?!!s.open:false;
+  slots=[0,1,2,3,4].map(k=>s&&s.raw&&s.raw[k]?{keep:s.raw[k],src:s.images[k]}:null);
+  drawSlots();$('saveMsg').textContent='';$('editor').hidden=false;$('editor').scrollIntoView({behavior:'smooth'});$('sName').focus();
+}
+$('newBtn').addEventListener('click',()=>edit(null));
+$('cancelBtn').addEventListener('click',()=>{$('editor').hidden=true});
+$('sysForm').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('saveMsg');m.className='msg';
+  const name=$('sName').value.trim();if(!name){m.textContent='กรุณากรอกชื่อระบบ';m.className='msg bad';$('sName').focus();return}
+  for(const id of ['sCopy','sClip']){const v=$(id).value.trim();if(v&&!/^https:\/\//.test(v)){m.textContent='ลิงก์ต้องขึ้นต้นด้วย https://';m.className='msg bad';$(id).focus();return}}
+  $('saveBtn').disabled=true;m.textContent='กำลังบันทึกและอัปโหลดรูป…';
+  try{const r=await post({action:'saveSystem',id:editId,name,desc:$('sDesc').value.trim(),order:$('sOrder').value,copyUrl:$('sCopy').value.trim(),clipUrl:$('sClip').value.trim(),visible:$('sShow').checked,open:$('sOpen').checked,
+      images:slots.filter(Boolean).map(s=>s.keep?{keep:s.keep}:s.data?{data:s.data}:{url:s.url})});
+    if(!r.ok)throw new Error(r.error||'บันทึกไม่สำเร็จ');
+    m.textContent='✓ บันทึกแล้ว';m.className='msg ok';$('editor').hidden=true;load();
+  }catch(x){m.textContent=x.message;m.className='msg bad'}
+  $('saveBtn').disabled=false;
+});
+if(CODE)post({action:'checkCode'}).then(r=>{if(r.ok)open_()}).catch(()=>{});
+}
+</script>
+</body>
+</html>

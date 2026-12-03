@@ -65,9 +65,16 @@ footer{color:var(--mute);font-size:14px;text-align:center}
 </style>
 </head>
 <body>
+<script src="nav.js"></script>
+<section id="gate" class="band"><div class="wrap" style="max-width:440px;text-align:center">
+  <div class="card"><h2 style="font-size:26px">🔒 หน้าสรุปผล</h2><p class="note" style="margin-top:6px">สำหรับผู้ดูแลระบบ กรุณาใส่รหัสเพื่อดูหน้านี้</p>
+  <form id="gateForm"><input id="code" type="password" inputmode="numeric" autocomplete="off" aria-label="รหัสผู้ดูแล" placeholder="รหัส" style="width:100%;font:22px Sarabun,sans-serif;letter-spacing:.3em;text-align:center;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px">
+  <button class="btn" type="submit" style="width:100%;margin-top:12px;justify-content:center">ดูสรุปผล</button></form>
+  <p id="gateMsg" style="color:#be123c;font-weight:700;min-height:1.4em;margin:10px 0 0"></p></div>
+</div></section>
+<div id="secure" hidden>
 <header class="hero band"><div class="wrap">
-  <div class="top"><a href="./">← กลับหน้าคู่มือ</a><a href="request.html">แบบขออนุญาตใช้ระบบ</a></div>
-  <h1>สถิติผู้เรียนรู้ระบบ IC KPI</h1>
+    <h1>สถิติผู้เรียนรู้ระบบ IC KPI</h1>
   <p>สรุปเป็นตัวเลขรวมและสัดส่วนเท่านั้น ไม่แสดงชื่อบุคคลหรือชื่อโรงพยาบาล</p>
   <div id="demo" class="demo" hidden>ข้อมูลตัวอย่าง: ยังไม่ได้เชื่อมต่อ Google Sheet</div>
   <div class="kpis">
@@ -109,8 +116,14 @@ footer{color:var(--mute);font-size:14px;text-align:center}
     <h3 style="font-size:17px;margin-bottom:10px">วัตถุประสงค์ในการนำไปใช้ (ร้อยละของคำขอ)</h3>
     <div class="bars" id="purp"></div>
   </section>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn" href="./">เข้าเรียนรู้</a><a class="btn" href="request.html" style="background:var(--blue)">ขออนุญาตใช้ระบบ</a></div>
+  <section class="card">
+    <h2>ระบบอื่นๆ: ยอดหัวใจ ทำสำเนา และดูคลิป</h2>
+    <p class="note">นับจากการกดในหน้า “ระบบอื่นๆ”</p>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:15px" id="sysTable"></table></div>
+  </section>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn" href="admin.html">จัดการระบบอื่นๆ</a><a class="btn" href="request.html" style="background:var(--blue)">ขออนุญาตใช้ระบบ</a><button class="btn" type="button" id="lockBtn" style="background:#475569">ล็อกหน้านี้</button></div>
 </div></main>
+</div>
 <footer class="band" style="padding-top:0">ปรับปรุงข้อมูลล่าสุด <span id="upd">–</span> · งานป้องกันและควบคุมการติดเชื้อ กลุ่มภารกิจด้านการพยาบาล โรงพยาบาลบุรีรัมย์</footer>
 
 <script src="config.js"></script>
@@ -142,11 +155,24 @@ function render(s){
   $('days').innerHTML=(s.daily||[]).map(d=>`<div class="${d.n?'':'z'}" style="height:${Math.max(1,d.n/max*100)}%" title="${esc(d.d)} : ${d.n} คน">${d.n&&d.n===max?`<span>${d.n}</span>`:''}</div>`).join('');
   $('d0').textContent='30 วันก่อน';
   $('rReq').textContent=fmt(s.requests);$('rHos').textContent=fmt(s.reqHospitals);$('rProv').textContent=fmt(s.reqProvinces);$('rAppr').textContent=fmt(s.approved);
+  const sy=s.systems||[];
+  $('sysTable').innerHTML=sy.length?'<tr><th style="text-align:left;padding:8px;border-bottom:1px solid var(--line)">ระบบ</th><th style="text-align:right;padding:8px;border-bottom:1px solid var(--line)">หัวใจ</th><th style="text-align:right;padding:8px;border-bottom:1px solid var(--line)">ทำสำเนา</th><th style="text-align:right;padding:8px;border-bottom:1px solid var(--line)">ดูคลิป</th></tr>'+sy.map(x=>`<tr><td style="padding:8px;border-bottom:1px solid var(--line)">${esc(x.name)}${x.visible===false?' <span class="note">(ซ่อน)</span>':''}</td><td style="text-align:right;padding:8px;border-bottom:1px solid var(--line)">${fmt(x.likes)}</td><td style="text-align:right;padding:8px;border-bottom:1px solid var(--line)">${fmt(x.copies)}</td><td style="text-align:right;padding:8px;border-bottom:1px solid var(--line)">${fmt(x.clips)}</td></tr>`).join(''):'<tr><td class="note">ยังไม่มีระบบอื่นๆ</td></tr>';
   $('upd').textContent=String(s.updated||'–').replace(/(\d{2}\/\d{2}\/)(\d{4})/,(m,a,y)=>a+(+y<2400?+y+543:y));
   requestAnimationFrame(()=>document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%'));
 }
-if(!API){$('demo').hidden=false;render(DEMO)}
-else fetch(API+'?action=stats').then(r=>r.json()).then(s=>{if(!s.ok)throw new Error(s.error);render(s)}).catch(e=>{$('upd').textContent='โหลดข้อมูลไม่สำเร็จ ('+e.message+')'});
+function unlock(code){
+  $('gateMsg').textContent='กำลังตรวจสอบ…';
+  if(!API){$('demo').hidden=false;show(DEMO);return}
+  fetch(API+'?action=stats&code='+encodeURIComponent(code)).then(r=>r.json()).then(s=>{
+    if(s.auth||!s.ok){try{sessionStorage.removeItem('ick_admin')}catch(e){}$('gateMsg').textContent=s.error||'รหัสไม่ถูกต้อง';return}
+    try{sessionStorage.setItem('ick_admin',code)}catch(e){}show(s);
+  }).catch(e=>{$('gateMsg').textContent='เชื่อมต่อไม่ได้ ('+e.message+')'});
+}
+function show(s){$('gate').hidden=true;$('secure').hidden=false;$('gateMsg').textContent='';render(s)}
+$('gateForm').addEventListener('submit',e=>{e.preventDefault();const c=$('code').value.trim();if(c)unlock(c)});
+$('lockBtn').addEventListener('click',()=>{try{sessionStorage.removeItem('ick_admin')}catch(e){}$('secure').hidden=true;$('gate').hidden=false;$('code').value=''});
+let saved='';try{saved=sessionStorage.getItem('ick_admin')||''}catch(e){}
+if(saved)unlock(saved);else $('code').focus();
 }
 </script>
 </body>

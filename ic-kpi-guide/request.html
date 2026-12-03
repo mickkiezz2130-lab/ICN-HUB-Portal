@@ -108,9 +108,9 @@ footer{color:var(--mute);font-size:14px;text-align:center}
 </style>
 </head>
 <body>
+<script src="nav.js"></script>
 <header class="hero band"><div class="wrap">
-  <div class="top"><a href="./">← กลับหน้าคู่มือ</a><a href="stats.html">สถิติผู้เรียนและการนำไปใช้</a></div>
-  <h1>แบบขออนุญาตใช้ระบบ IC KPI System</h1>
+    <h1>แบบขออนุญาตใช้ระบบ IC KPI System</h1>
   <p>กรอกข้อมูลครั้งเดียว ระบบจะจัดทำ <b>บันทึกข้อความ</b> ตามรูปแบบงานสารบรรณให้อัตโนมัติ พร้อมดาวน์โหลดเป็นไฟล์ Word และพิมพ์เพื่อลงนามเสนอผู้บังคับบัญชาได้ทันที</p>
   <div class="notice" role="note"><span aria-hidden="true" style="font-size:26px">⚖️</span><div><b>หมายเหตุ: ระบบนี้เป็นระบบที่ใช้ในงานราชการ และมีลิขสิทธิ์</b>ผู้ประสงค์จะนำข้อมูล โค้ด คู่มือ หรือระบบนี้ไปใช้ จำเป็นต้องกรอกแบบฟอร์มขออนุญาตนี้ก่อนทุกครั้ง เพื่อเป็นหลักฐานการขออนุญาตและการอ้างอิงผู้พัฒนา</div></div>
 </div></header>
@@ -150,8 +150,8 @@ footer{color:var(--mute);font-size:14px;text-align:center}
         <div><label for="fDate">วันที่ <span class="req">*</span></label><input id="fDate" type="date"></div>
       </div>
       <label for="fTo">เรียน <span class="req">*</span></label>
-      <input id="fTo" type="text" maxlength="150" value="ผู้อำนวยการโรงพยาบาลบุรีรัมย์">
-      <p class="hint">ปรับได้ตามสายการบังคับบัญชา เช่น เสนอผู้อำนวยการโรงพยาบาลของท่านก่อน แล้วจึงส่งต่อ</p>
+      <input id="fTo" type="text" maxlength="150" value="กลุ่มภารกิจด้านการพยาบาล โรงพยาบาลบุรีรัมย์">
+      <p class="hint">ค่าเริ่มต้น: กลุ่มภารกิจด้านการพยาบาล โรงพยาบาลบุรีรัมย์ (ปรับได้ตามสายการบังคับบัญชาของท่าน)</p>
     </section>
 
     <section class="card"><h2><i>3</i>ระบบที่ขอใช้และวิธีรับ</h2>
@@ -205,13 +205,14 @@ footer{color:var(--mute);font-size:14px;text-align:center}
   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">
     <button class="btn" id="dlAgain" type="button">ดาวน์โหลด Word อีกครั้ง</button>
     <button class="btn blue" id="printBtn" type="button">พิมพ์ / บันทึกเป็น PDF</button>
+    <a class="btn" href="systems.html" style="background:linear-gradient(180deg,#22c55e,#15803d)">🔓 ไปดาวน์โหลดระบบที่ขอ</a>
     <a class="btn ghost" href="./">ไปหน้าคู่มือการติดตั้ง</a>
   </div>
   <ol class="steps">
     <li>เปิดไฟล์ Word ตรวจทานข้อความ แล้วพิมพ์ลงกระดาษ</li>
     <li>ลงนาม และเสนอผู้บังคับบัญชาตามลำดับชั้นของโรงพยาบาลท่าน</li>
-    <li>ส่งบันทึกข้อความที่ลงนามแล้วถึงงานป้องกันและควบคุมการติดเชื้อ โรงพยาบาลบุรีรัมย์ ผ่านงานสารบรรณ หรือส่งไฟล์สแกนทางอีเมล <b>mickkiezz2130@gmail.com</b> (โทร 044-615002 ต่อ 3558)</li>
-    <li>เมื่อได้รับอนุญาต จะได้รับลิงก์ทำสำเนาระบบและคู่มือตามวิธีรับที่เลือกไว้</li>
+    <li>ส่งบันทึกข้อความฉบับลงนามแล้วเก็บเป็นหลักฐาน ถึงงานป้องกันและควบคุมการติดเชื้อ โรงพยาบาลบุรีรัมย์ ผ่านงานสารบรรณ หรือส่งไฟล์สแกนทางอีเมล <b>mickkiezz2130@gmail.com</b> (โทร 044-615002 ต่อ 3558)</li>
+    <li>ดาวน์โหลดระบบได้ทันทีที่หน้า “ระบบอื่นๆ” กด “ดาวน์โหลด” แล้วกรอกชื่อ นามสกุล โรงพยาบาลเดียวกับในแบบฟอร์มนี้ ระบบจะปลดล็อกให้อัตโนมัติ</li>
   </ol>
 </section></div></main>
 
