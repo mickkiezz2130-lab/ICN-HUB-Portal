@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คู่มือติดตั้ง IC KPI | ลงทะเบียนเรียน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&family=Noto+Sans+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: เป็นกันเอง ใจเย็น เหมือนพี่ ICN สอนน้องข้างเครื่อง
+   IDEA: บัตรขั้นตอนการพยาบาล (procedure card) + หน้าจอจำลองที่วงไว้ว่า "กดตรงนี้"
+   PICTURE: แผนภาพ 3 ชิ้น สมุดข้อมูล → สมองสั่งงาน → ประตูเว็บ และหน้าจอจำลองในทุกขั้น
+   COLOUR and TYPE: เขียวน้ำทะเลแบบห้องพยาบาล + ขาว + เหลืองอำพันเป็นวง "กดตรงนี้" / Sarabun
+   LAYOUT: แถบหัวเต็มจอ, คำศัพท์, เครื่องมือแกะลิงก์, ตัวช่วยกรอก CONFIG, ขั้นตอนทีละขั้น, คำถามพบบ่อย */
+:root{color-scheme:light dark;--bg:light-dark(#f3f8f7,#0b1715);--card:light-dark(#ffffff,#12231f);--ink:light-dark(#0f2b27,#e2f1ed);--mute:light-dark(#4a6662,#9dbab4);--line:light-dark(#d5e6e2,#24403b);--teal:#0f766e;--tealD:#0b4f4a;--soft:light-dark(#d7f2ec,#173b35);--amber:#f59e0b;--amberS:light-dark(#fff4d6,#3a2c0b);--rose:light-dark(#be123c,#fb7185);--code:light-dark(#0f2b27,#06100e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+h3{font-size:20px;font-weight:700}
+p{margin:.4em 0}
+a{color:var(--teal)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{color:var(--mute);max-width:64ch;margin-top:8px}
+code,.mono{font-family:"Noto Sans Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+/* hero */
+.hero{background:linear-gradient(160deg,#0f766e,#0b4f4a);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center}
+.hero h1{font-size:clamp(32px,4.6vw,52px);font-weight:800}
+.hero p{color:#d6f3ee;font-size:18px}
+.pill{display:inline-block;background:rgba(255,255,255,.15);border-radius:99px;padding:4px 14px;font-size:14px;font-weight:700;margin-bottom:14px}
+.prog{margin-top:22px;background:rgba(255,255,255,.18);border-radius:99px;height:14px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--amber);border-radius:99px;transition:width .5s}
+.progt{font-size:14px;font-weight:700;margin-top:6px;color:#fff}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+
+.nav{position:sticky;top:0;z-index:20;background:light-dark(rgba(243,248,247,.92),rgba(11,23,21,.92));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .scroll{display:flex;gap:6px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px;padding:8px 14px;border-radius:99px}
+.nav a:hover,.nav a:focus-visible{background:var(--soft)}
+
+/* glossary */
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;margin-top:24px}
+.term{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.term b{display:block;font-size:20px;color:var(--teal)}
+.term small{display:block;color:var(--mute);font-size:14px;margin-bottom:6px}
+.term .like{background:var(--soft);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:15px}
+
+/* tools */
+.tool{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px);margin-top:24px}
+label{font-weight:700;font-size:15px;display:block;margin:12px 0 4px}
+input[type=text],input[type=url],input[type=number],input[type=password],select{width:100%;font:16px Sarabun,sans-serif;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.anat{font-family:"Noto Sans Mono",monospace;font-size:15px;line-height:2;padding:14px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);overflow-wrap:anywhere;margin-top:12px}
+.anat .id{background:var(--amber);color:#1c1300;border-radius:6px;padding:2px 4px;font-weight:700}
+.anat .end{color:var(--rose);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.verdict{margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--soft);font-weight:600}
+.verdict.warn{background:var(--amberS)}
+.outrow{display:flex;gap:8px;align-items:stretch;margin-top:8px;flex-wrap:wrap}
+.outrow code{flex:1 1 260px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;align-items:center}
+.btn{font:700 16px Sarabun,sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--teal);color:#fff}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 14px}
+@media(max-width:640px){.grid2,.grid4{grid-template-columns:1fr}}
+.hint{font-size:14px;color:var(--mute)}
+pre.cfg{background:var(--code);color:#c9f2e8;border-radius:14px;padding:16px;font:13.5px/1.6 "Noto Sans Mono",monospace;max-height:420px;margin:12px 0 0}
+
+/* steps */
+.paths{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.paths button{font:700 16px Sarabun,sans-serif;border:2px solid var(--teal);background:transparent;color:var(--ink);border-radius:99px;padding:8px 18px;min-height:44px;cursor:pointer}
+.paths button[aria-pressed=true]{background:var(--teal);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 2px 8px}
+.chip{flex:none;scroll-snap-align:start;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 14px;font:700 15px Sarabun,sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+.chip .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);font-size:13px}
+.chip[aria-current=true]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal) inset}
+.chip.done .n{background:var(--teal);color:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px);margin-top:8px}
+@media(max-width:860px){.stage{grid-template-columns:1fr}}
+.stage h3{font-size:clamp(22px,2.6vw,28px)}
+.stage ol{padding-left:1.3em;margin:12px 0}
+.stage li{margin:6px 0}
+.why{background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:15.5px}
+.tip{background:var(--amberS);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:15.5px}
+.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 7px;font-weight:700;background:var(--bg);white-space:nowrap}
+.stnav{display:flex;justify-content:space-between;gap:8px;margin-top:18px;flex-wrap:wrap}
+
+/* mock windows */
+.win{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:light-dark(#fff,#0f1d1a);box-shadow:0 18px 40px -18px rgba(0,40,35,.45);font-size:14px}
+.win .tb{display:flex;align-items:center;gap:6px;padding:8px 12px;background:light-dark(#e9f0ee,#1a2d29)}
+.win .tb i{width:10px;height:10px;border-radius:50%;background:#f87171}.win .tb i+i{background:#fbbf24}.win .tb i+i+i{background:#34d399}
+.win .tb span{margin-left:8px;flex:1;background:light-dark(#fff,#0b1715);border-radius:8px;padding:3px 10px;font:12px "Noto Sans Mono",monospace;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win .bd{padding:14px;position:relative;min-height:200px}
+.menu{display:flex;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;color:var(--mute)}
+.dd{margin-top:6px;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px -12px rgba(0,0,0,.4);padding:6px;width:min(260px,100%);background:var(--card)}
+.dd div{padding:6px 10px;border-radius:6px}
+.hot{outline:3px solid var(--amber);outline-offset:2px;border-radius:8px;position:relative;background:var(--amberS);animation:pulse 1.6s ease-in-out infinite}
+.hot::after{content:"กดตรงนี้";position:absolute;right:-6px;top:-26px;background:var(--amber);color:#1c1300;font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;white-space:nowrap}
+@keyframes pulse{50%{outline-color:transparent}}
+.mbtn{display:inline-block;padding:7px 14px;border-radius:8px;background:#1a73e8;color:#fff;font-weight:700}
+.mbtn.gray{background:light-dark(#eef2f1,#24403b);color:var(--ink)}
+.dlg{border:1px solid var(--line);border-radius:12px;padding:14px;max-width:360px;margin:10px auto;background:var(--card);box-shadow:0 16px 30px -14px rgba(0,0,0,.45)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.row b{color:var(--teal)}
+.sheet{border-collapse:collapse;width:100%;font-size:13.5px}
+.sheet td,.sheet th{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.sheet th{background:light-dark(#334155,#334155);color:#fff}
+.codebox{background:var(--code);color:#c9f2e8;border-radius:10px;padding:12px;font:12.5px/1.7 "Noto Sans Mono",monospace;overflow-x:auto;white-space:pre}
+.codebox .hl{background:rgba(245,158,11,.3);border-radius:4px}
+.warnscr{background:light-dark(#fff,#111);border:1px solid var(--line);border-radius:10px;padding:14px}
+.warnscr h4{margin:0 0 6px;font-size:16px}
+
+/* faq */
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin-top:10px}
+summary{font-weight:700;cursor:pointer;padding:12px 0;min-height:44px;list-style-position:outside}
+details p{margin:0 0 14px}
+footer{color:var(--mute);font-size:14px;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;transition:transform .3s,visibility .3s;z-index:50;visibility:hidden}
+.toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
+
+/* ===== registration gate ===== */
+[hidden]{display:none!important}
+.reg{min-height:100vh;background:linear-gradient(160deg,#0f766e,#0b4f4a);color:#fff;padding:clamp(20px,4vw,56px) max(5vw,16px)}
+.regwrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:900px){.regwrap{grid-template-columns:1fr}}
+.reg h1{font-size:clamp(32px,4.4vw,50px);font-weight:800;margin-top:6px}
+.reg .sub{color:#d6f3ee;font-size:18px;margin:12px 0 18px}
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ticks li{display:flex;gap:10px;align-items:flex-start;color:#e8faf6}
+.ticks b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--amber);color:#1c1300;font-size:14px}
+.regcard{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(18px,3vw,32px);box-shadow:0 30px 60px -24px rgba(0,0,0,.55)}
+.regcard h2{font-size:26px}
+.req{color:var(--rose)}
+.combo{position:relative}
+.combo ul{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);list-style:none;margin:0;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 30px -12px rgba(0,0,0,.4);max-height:300px;overflow:auto}
+.combo li{padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.combo li:hover,.combo li[aria-selected=true]{background:var(--soft)}
+input.ok{border-color:#10b981}input.bad{border-color:var(--rose)}
+.hstat{font-size:14px;margin-top:4px;min-height:1.2em;color:var(--mute)}.hstat.ok{color:#059669;font-weight:700}.hstat.bad{color:var(--rose);font-weight:600}
+.reqbox{margin-top:8px;background:var(--bg);border-radius:12px;padding:4px 14px}
+.reqbox summary{font-size:15px;color:var(--teal)}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin:4px 0 10px}
+.seg button{font:700 15px Sarabun,sans-serif;border:0;background:transparent;color:var(--ink);border-radius:9px;padding:8px 16px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+.padwrap{position:relative;border:2px dashed var(--line);border-radius:14px;background:light-dark(#fff,#f8fafc);height:190px}
+#sigPad{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;border-radius:12px}
+#sigHint{position:absolute;inset:0;display:grid;place-items:center;color:#94a3b8;pointer-events:none;font-size:15px}
+.padline{position:absolute;left:24px;right:24px;bottom:42px;border-bottom:1.5px solid #cbd5e1;pointer-events:none}
+#upPrev{max-width:100%;max-height:160px;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:#fff}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:15px}
+.consent input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--teal)}
+.err{background:light-dark(#ffe4e6,#3b0d17);color:var(--rose);border-radius:12px;padding:10px 14px;font-weight:700;margin-top:14px}
+.warn{background:var(--amberS);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.who{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:rgba(0,0,0,.18);border-radius:14px;padding:10px 14px;margin-bottom:22px;font-size:15px}
+.who button{font:700 14px Sarabun,sans-serif;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:99px;padding:6px 14px;min-height:36px;cursor:pointer}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+</style>
+</head>
+<body>
+
+<section id="reg" class="reg" hidden>
+  <div class="regwrap">
+    <div>
+      <span class="pill">คู่มือสำหรับทีม IC ทุกโรงพยาบาล</span>
+      <h1>ลงทะเบียนก่อนเข้าเรียนรู้การติดตั้งระบบ IC KPI</h1>
+      <p class="sub">ลงทะเบียนครั้งเดียว เข้าเรียนจากเครื่องนี้ได้ตลอด ข้อมูลใช้เพื่อเก็บสถิติผู้เรียนของงาน IC โรงพยาบาลบุรีรัมย์</p>
+      <ul class="ticks">
+        <li><b>1</b><span>กรอกชื่อ ตำแหน่ง โรงพยาบาล และหน่วยงาน</span></li>
+        <li><b>2</b><span>เลือกโรงพยาบาลจากทะเบียนโรงพยาบาลในประเทศไทย <span id="hosCount">1,400+</span> แห่ง</span></li>
+        <li><b>3</b><span>ลงลายมือชื่อ โดยวาดบนจอหรือแนบรูปลายเซ็น</span></li>
+        <li><b>4</b><span>เข้าเรียนทีละขั้น พร้อมเครื่องมือช่วยตั้งค่า</span></li>
+      </ul>
+    </div>
+    <form id="regForm" class="regcard" novalidate>
+      <div class="warn" id="apiWarn" hidden><b>โหมดทดสอบ:</b> ยังไม่ได้เชื่อมต่อ Google Sheet (ใส่ลิงก์ใน config.js) ข้อมูลจะยังไม่ถูกบันทึก</div>
+      <h2>ลงทะเบียนผู้เรียน</h2>
+      <div class="hp" aria-hidden="true"><label for="fWeb">เว็บไซต์</label><input id="fWeb" tabindex="-1" autocomplete="off"></div>
+      <div class="grid2">
+        <div><label for="fFirst">ชื่อ <span class="req">*</span></label><input id="fFirst" type="text" autocomplete="given-name" maxlength="60" required></div>
+        <div><label for="fLast">นามสกุล <span class="req">*</span></label><input id="fLast" type="text" autocomplete="family-name" maxlength="60" required></div>
+      </div>
+      <label for="fPos">ตำแหน่ง <span class="req">*</span></label>
+      <input id="fPos" type="text" list="posList" maxlength="80" placeholder="เช่น พยาบาลวิชาชีพชำนาญการ" required>
+      <datalist id="posList"><option>พยาบาลวิชาชีพ</option><option>พยาบาลวิชาชีพปฏิบัติการ</option><option>พยาบาลวิชาชีพชำนาญการ</option><option>พยาบาลวิชาชีพชำนาญการพิเศษ</option><option>พยาบาลควบคุมการติดเชื้อ (ICN)</option><option>พยาบาลควบคุมการติดเชื้อประจำหอผู้ป่วย (ICWN)</option><option>พยาบาลเทคนิค</option><option>แพทย์</option><option>เภสัชกร</option><option>นักวิชาการสาธารณสุข</option><option>นักวิชาการคอมพิวเตอร์</option><option>นักเทคโนโลยีสารสนเทศ</option><option>เจ้าพนักงานธุรการ</option></datalist>
+      <label for="hosIn">โรงพยาบาล <span class="req">*</span></label>
+      <div class="combo">
+        <input id="hosIn" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hosList" autocomplete="off" placeholder="พิมพ์ชื่อ เช่น บุรีรัมย์, ศิริราช, กรุงเทพ ภูเก็ต" required>
+        <ul id="hosList" role="listbox" hidden></ul>
+      </div>
+      <div class="hstat" id="hosStat" aria-live="polite"></div>
+      <details class="reqbox"><summary>ไม่พบโรงพยาบาลของฉันในรายการ</summary>
+        <p class="hint">ส่งชื่อมาให้ผู้ดูแลตรวจสอบว่ามีอยู่จริง เมื่ออนุมัติแล้วจะเลือกได้ทันที</p>
+        <div class="grid2"><div><label for="reqName">ชื่อโรงพยาบาลเต็ม</label><input id="reqName" type="text" maxlength="120"></div><div><label for="reqProv">จังหวัด</label><select id="reqProv"></select></div></div>
+        <div class="outrow" style="margin:10px 0 12px"><button type="button" class="btn ghost" id="reqSend">ส่งคำขอเพิ่มชื่อ</button></div>
+        <div class="hstat" id="reqMsg" aria-live="polite"></div>
+      </details>
+      <label for="fDept">หน่วยงาน <span class="req">*</span></label>
+      <input id="fDept" type="text" maxlength="120" placeholder="เช่น งานป้องกันและควบคุมการติดเชื้อ, หอผู้ป่วยอายุรกรรมชาย" required>
+      <label>ลายมือชื่อ <span class="req">*</span></label>
+      <div class="seg" role="group" aria-label="วิธีลงลายมือชื่อ"><button type="button" data-sig="draw" aria-pressed="true">วาดลายเซ็น</button><button type="button" data-sig="upload" aria-pressed="false">แนบรูปลายเซ็น</button></div>
+      <div id="sigDraw">
+        <div class="padwrap"><canvas id="sigPad" aria-label="กรอบวาดลายมือชื่อ"></canvas><div class="padline"></div><div id="sigHint">ใช้นิ้วหรือเมาส์เซ็นชื่อในกรอบนี้</div></div>
+        <div class="outrow"><button type="button" class="btn ghost" id="sigClear">ล้างลายเซ็น</button></div>
+      </div>
+      <div id="sigUpload" hidden>
+        <input id="sigFile" type="file" accept="image/*" aria-label="เลือกรูปลายเซ็น">
+        <div class="hstat" id="upMsg">รองรับ JPG, PNG ขนาดไม่เกิน 8 MB (ถ่ายรูปลายเซ็นบนกระดาษขาวได้)</div>
+        <img id="upPrev" alt="ตัวอย่างลายเซ็นที่แนบ" hidden>
+      </div>
+      <label class="consent"><input type="checkbox" id="fConsent"><span>ยินยอมให้งาน IC โรงพยาบาลบุรีรัมย์ เก็บชื่อ ตำแหน่ง หน่วยงาน และลายมือชื่อ เพื่อใช้เป็นหลักฐานการเข้าเรียนและสถิติการเรียนรู้เท่านั้น</span></label>
+      <div class="err" id="regErr" role="alert" hidden></div>
+      <button class="btn" id="regBtn" type="submit" style="width:100%;margin-top:16px;font-size:18px;min-height:52px">ลงทะเบียนและเข้าเรียน</button>
+    </form>
+  </div>
+</section>
+<div id="course" hidden>
+
+<header class="hero band">
+  <div class="wrap">
+    <div class="who" style="grid-column:1/-1"><span>👋 <b id="whoName"></b> · <span id="whoHos"></span> · รหัสผู้เรียน <span id="whoId" class="mono"></span><span id="demoNote" hidden> (โหมดทดสอบ)</span></span><button type="button" id="logout">ไม่ใช่ฉัน / ออกจากระบบ</button></div>
+    <div>
+      <span class="pill">คู่มือสำหรับทีม IC ทุกโรงพยาบาล</span>
+      <h1>ติดตั้งระบบ IC KPI ได้เอง ไม่ต้องเขียนโค้ด</h1>
+      <p>อ่านทีละขั้น ทำตามหน้าจอจำลองที่วงสีเหลืองไว้ว่า “กดตรงนี้” ประมาณ 15 นาทีก็ได้ลิงก์ระบบของโรงพยาบาลตัวเองค่ะ</p>
+      <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+      <div class="progt" id="progText">ยังไม่ได้เริ่ม</div>
+    </div>
+    <svg viewBox="0 0 560 300" role="img" aria-label="ระบบมี 3 ชิ้น: Google Sheet เก็บข้อมูล, Apps Script สั่งงาน, ลิงก์เว็บแอปให้เจ้าหน้าที่ใช้">
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d7f2ec"/></linearGradient></defs>
+      <g fill="rgba(0,0,0,.22)"><rect x="18" y="62" width="150" height="170" rx="18"/><rect x="208" y="62" width="150" height="170" rx="18"/><rect x="398" y="62" width="150" height="170" rx="18"/></g>
+      <g fill="url(#g1)"><rect x="10" y="52" width="150" height="170" rx="18"/><rect x="200" y="52" width="150" height="170" rx="18"/><rect x="390" y="52" width="150" height="170" rx="18"/></g>
+      <!-- sheet -->
+      <rect x="40" y="78" width="90" height="74" rx="6" fill="#0f9d58"/>
+      <g stroke="#fff" stroke-width="2"><line x1="40" y1="100" x2="130" y2="100"/><line x1="40" y1="120" x2="130" y2="120"/><line x1="40" y1="138" x2="130" y2="138"/><line x1="70" y1="78" x2="70" y2="152"/><line x1="100" y1="78" x2="100" y2="152"/></g>
+      <!-- gear -->
+      <g transform="translate(275 115)"><circle r="34" fill="#0f766e"/><g fill="#0f766e"><rect x="-8" y="-46" width="16" height="16" rx="3"/><rect x="-8" y="30" width="16" height="16" rx="3"/><rect x="-46" y="-8" width="16" height="16" rx="3"/><rect x="30" y="-8" width="16" height="16" rx="3"/></g><circle r="13" fill="#d7f2ec"/><text y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#0f766e" font-family="Noto Sans Mono">{ }</text></g>
+      <!-- phone -->
+      <rect x="430" y="70" width="70" height="104" rx="12" fill="#0b4f4a"/><rect x="438" y="82" width="54" height="78" rx="4" fill="#fff"/>
+      <rect x="444" y="90" width="42" height="7" rx="3" fill="#99f6e4"/><rect x="444" y="102" width="30" height="6" rx="3" fill="#cbd5e1"/><rect x="444" y="114" width="42" height="6" rx="3" fill="#cbd5e1"/><rect x="444" y="140" width="42" height="12" rx="4" fill="#f59e0b"/>
+      <g font-family="Sarabun" text-anchor="middle" fill="#0f2b27"><text x="85" y="186" font-size="17" font-weight="800">Google Sheet</text><text x="85" y="208" font-size="14">สมุดเก็บข้อมูล</text>
+      <text x="275" y="186" font-size="17" font-weight="800">Apps Script</text><text x="275" y="208" font-size="14">สมองสั่งงาน</text>
+      <text x="465" y="186" font-size="17" font-weight="800">ลิงก์ /exec</text><text x="465" y="208" font-size="14">ประตูให้คนเข้าใช้</text></g>
+      <g stroke="#f59e0b" stroke-width="5" stroke-linecap="round" fill="none"><path d="M166 137h26"/><path d="M184 129l9 8-9 8"/><path d="M356 137h26"/><path d="M374 129l9 8-9 8"/></g>
+      <text x="280" y="270" text-anchor="middle" fill="#d6f3ee" font-family="Sarabun" font-size="15">ทำสำเนาครั้งเดียว ได้ทั้ง 3 ชิ้นติดมาพร้อมกัน</text>
+    </svg>
+  </div>
+</header>
+
+<nav class="nav" aria-label="สารบัญ"><div class="scroll">
+  <a href="#words">คำศัพท์ที่ต้องรู้</a><a href="#steps">ขั้นตอนติดตั้ง</a><a href="#linktool">เครื่องมือแกะลิงก์</a><a href="#config">ตัวช่วยกรอกตั้งค่า</a><a href="#faq">ปัญหาที่พบบ่อย</a>
+</div></nav>
+
+<section id="words" class="band"><div class="wrap">
+  <h2>คำศัพท์ที่ต้องรู้ อธิบายแบบภาษาคน</h2>
+  <p class="lead">ไม่ต้องจำทั้งหมด เจอคำไหนในขั้นตอนแล้วงง กลับมาดูตรงนี้ได้ค่ะ</p>
+  <div class="gl" id="glossary"></div>
+</div></section>
+
+<section id="steps" class="band" style="padding-top:0"><div class="wrap">
+  <h2>ขั้นตอนติดตั้ง ทีละขั้น</h2>
+  <p class="lead">เลือกก่อนว่าคุณเริ่มจากแบบไหน แล้วกดทำทีละขั้น กด “ทำเสร็จแล้ว” ระบบจะจำความคืบหน้าไว้ให้</p>
+  <div class="paths" role="group" aria-label="เลือกวิธีเริ่ม">
+    <button type="button" data-path="copy" aria-pressed="true">ได้ลิงก์ทำสำเนามา (แนะนำ)</button>
+    <button type="button" data-path="files" aria-pressed="false">มีไฟล์ Code.gs กับ index.html</button>
+  </div>
+  <div class="chips" id="chips" role="tablist" aria-label="ขั้นตอน"></div>
+  <div class="stage" id="stage" role="tabpanel"></div>
+</div></section>
+
+<section id="linktool" class="band" style="padding-top:0"><div class="wrap">
+  <h2>เครื่องมือแกะลิงก์: หา ID ให้อัตโนมัติ</h2>
+  <p class="lead">วางลิงก์อะไรก็ได้ (ลิงก์ชีต ลิงก์รูปโลโก้ใน Drive หรือลิงก์ /exec) เครื่องมือจะบอกว่าเป็นลิงก์อะไร ID อยู่ตรงไหน และสร้างลิงก์ที่ต้องใช้ให้</p>
+  <div class="tool">
+    <label for="urlIn">วางลิงก์ที่นี่</label>
+    <input id="urlIn" type="url" inputmode="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/....../edit">
+    <div class="anat" id="anat" aria-live="polite"></div>
+    <div class="legend"><span style="--c:var(--amber)">ส่วนที่เป็น ID</span><span style="--c:var(--rose)">ส่วนท้ายที่เปลี่ยนได้</span></div>
+    <div id="verdict"></div>
+    <div id="outs"></div>
+  </div>
+</div></section>
+
+<section id="config" class="band" style="padding-top:0"><div class="wrap">
+  <h2>ตัวช่วยกรอกตั้งค่า (CONFIG)</h2>
+  <p class="lead">กรอกข้อมูลโรงพยาบาลด้านล่าง ระบบจะสร้างโค้ดตั้งค่าให้ทั้งก้อน แค่กดคัดลอกไปวางทับของเดิม ไม่ต้องแก้โค้ดเองทีละบรรทัด</p>
+  <div class="tool">
+    <div class="grid2">
+      <div><label for="cHos">ชื่อโรงพยาบาล (ไทย)</label><input id="cHos" type="text" placeholder="โรงพยาบาลสุรินทร์"></div>
+      <div><label for="cHosEn">ชื่อโรงพยาบาล (อังกฤษ)</label><input id="cHosEn" type="text" placeholder="Surin Hospital"></div>
+      <div><label for="cUnit">ชื่อหน่วยงาน IC</label><input id="cUnit" type="text" value="งานป้องกันและควบคุมการติดเชื้อในโรงพยาบาล"></div>
+      <div><label for="cOwner">หน่วยงานเจ้าของระบบ</label><input id="cOwner" type="text" value="กลุ่มงานการพยาบาล"></div>
+      <div><label for="cLogo">ลิงก์รูปโลโก้ใน Google Drive (ไม่บังคับ)</label><input id="cLogo" type="url" placeholder="https://drive.google.com/file/d/..../view"><div class="hint" id="logoHint">แชร์รูปเป็น “ทุกคนที่มีลิงก์” ก่อน แล้ววางลิงก์ได้เลย ระบบแปลงให้เอง</div></div>
+      <div><label for="cAnn">วันที่ประกาศใช้ (ไม่บังคับ)</label><input id="cAnn" type="text" placeholder="ประกาศใช้วันที่ 1 มกราคม 2570"></div>
+      <div><label for="cDev">ชื่อผู้ดูแลระบบ</label><input id="cDev" type="text" placeholder="นางสาว......"></div>
+      <div><label for="cPos">ตำแหน่ง</label><input id="cPos" type="text" placeholder="พยาบาลวิชาชีพชำนาญการ (ICN)"></div>
+      <div><label for="cPw">รหัสผ่านหน้าตั้งค่าระบบ</label><input id="cPw" type="text" autocomplete="off" placeholder="อย่างน้อย 6 ตัว"><div class="hint" id="pwHint">ห้ามใช้ changeme</div></div>
+      <div><label for="cFy">ตัวกรองปีบนแดชบอร์ด</label><select id="cFy"><option value="true">ปีงบประมาณ (ต.ค.–ก.ย.)</option><option value="false">ปีปฏิทิน (ม.ค.–ธ.ค.)</option></select></div>
+    </div>
+    <label>เป้าหมายตัวชี้วัด (%)</label>
+    <div class="grid4">
+      <div><label for="tHH" class="hint">ล้างมือ</label><input id="tHH" type="number" min="0" max="100" value="85"></div>
+      <div><label for="tW" class="hint">ขยะ</label><input id="tW" type="number" min="0" max="100" value="100"></div>
+      <div><label for="tA" class="hint">อบรมประจำปี</label><input id="tA" type="number" min="0" max="100" value="90"></div>
+      <div><label for="tO" class="hint">ปฐมนิเทศ</label><input id="tO" type="number" min="0" max="100" value="100"></div>
+    </div>
+    <div class="outrow" style="margin-top:18px"><button class="btn" id="copyCfg" type="button">คัดลอกโค้ดตั้งค่า</button><span class="hint" style="align-self:center">วางทับตั้งแต่บรรทัด <code>var CONFIG = {</code> จนถึง <code>};</code> ก่อนบรรทัด ORIGINAL_CREDIT</span></div>
+    <pre class="cfg" id="cfgOut"></pre>
+  </div>
+</div></section>
+
+<section id="faq" class="band" style="padding-top:0"><div class="wrap">
+  <h2>ปัญหาที่พบบ่อย</h2>
+  <div id="faqList"></div>
+</div></section>
+
+<footer class="band">ต้นแบบระบบโดย นางสาวมนัสกานต์ ภูมิศักดิ์ศิริกุล พยาบาลวิชาชีพชำนาญการ โรงพยาบาลบุรีรัมย์</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)};
+async function copy(text){try{await navigator.clipboard.writeText(text);toast('คัดลอกแล้ว')}catch(e){toast('คัดลอกไม่ได้ ให้เลือกข้อความแล้วกด Ctrl+C')}}
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- glossary ---------- */
+const words=[
+ ['ID (ไอดี)','รหัสประจำไฟล์','ตัวอักษรยาวๆ ที่ Google ใช้เรียกไฟล์แต่ละไฟล์ ไม่ซ้ำกันเลย อยู่ในลิงก์ของไฟล์อยู่แล้ว ไม่ต้องจำ ไม่ต้องตั้งเอง','เหมือนเลข HN ของผู้ป่วย ชื่ออาจซ้ำได้ แต่ HN ไม่ซ้ำ'],
+ ['Sheet ID (ชีตไอดี)','ID ของ Google Sheet','คือส่วนที่อยู่ระหว่าง /d/ กับ /edit ในลิงก์ชีต ถ้าติดตั้งด้วยวิธีทำสำเนา “ไม่ต้องใช้เลย” ปล่อยว่างไว้ ระบบหาชีตของตัวเองได้','เหมือนเลขห้องพัก บอกสมองว่าให้ไปเก็บข้อมูลห้องไหน'],
+ ['Apps Script','โค้ดที่อยู่หลังชีต','ส่วนที่ทำหน้าที่รับข้อมูลจากฟอร์ม คำนวณคะแนน แล้วเขียนลงชีต เปิดได้จากเมนู ส่วนขยาย > Apps Script','เหมือนพยาบาลประจำวอร์ดที่รับคำสั่งแล้วลงบันทึกให้'],
+ ['CONFIG','กล่องตั้งค่า','ส่วนบนสุดของไฟล์ Code.gs ที่ใส่ชื่อโรงพยาบาล โลโก้ รหัสผ่าน และเป้าหมาย เป็นส่วนเดียวที่ต้องแก้','เหมือนป้ายชื่อหน้าวอร์ด เปลี่ยนป้ายก็กลายเป็นของ รพ.เรา'],
+ ['อนุญาตสิทธิ์ (Authorize)','Google ขออนุญาตก่อน','ครั้งแรกที่กดรัน Google จะถามว่าให้โค้ดนี้อ่านและเขียนชีตของคุณได้ไหม และอาจขึ้นคำเตือนว่า “ไม่ได้ยืนยัน” เป็นเรื่องปกติของโค้ดที่เราสร้างเอง','เหมือนเซ็นใบยินยอมก่อนทำหัตถการ'],
+ ['Deploy (ทำให้ใช้งานได้)','เปิดระบบให้คนอื่นใช้','การเปลี่ยนโค้ดในเครื่องให้กลายเป็นหน้าเว็บที่ทุกคนเปิดได้ ทำเสร็จจะได้ “ลิงก์ /exec” ออกมา ในเมนูภาษาไทยของ Google ใช้คำว่า “ทำให้ใช้งานได้”','เหมือนเปิดประตูร้าน ของพร้อมแล้ว แต่ต้องเปิดประตูลูกค้าถึงเข้าได้'],
+ ['ลิงก์ /exec','ลิงก์ระบบสำหรับเจ้าหน้าที่','ลิงก์ที่ได้จากการ Deploy ลงท้ายด้วย /exec ใช้แจกในไลน์กลุ่ม ทำ QR Code แปะวอร์ด ให้เจ้าหน้าที่กดเข้าไปบันทึกข้อมูล ทำสำเนาจากลิงก์นี้ไม่ได้','เหมือนที่อยู่ร้าน แจกให้ลูกค้ามาใช้บริการ'],
+ ['ลิงก์ /copy','ลิงก์แจกต้นฉบับ','ลิงก์ของ Google Sheet ที่เปลี่ยนท้ายเป็น /copy ใครกดจะได้สำเนาทั้งชีตและโค้ดไปเป็นของตัวเอง ใช้แจกให้โรงพยาบาลอื่น','เหมือนถ่ายเอกสารแบบฟอร์มเปล่าแจก แต่ละที่กรอกของตัวเอง'],
+ ['เวอร์ชันใหม่','อัปเดตหลังแก้โค้ด','แก้ CONFIG หรือโค้ดแล้ว ลิงก์ /exec จะยังเป็นของเก่า จนกว่าจะกด “จัดการการทำให้ใช้งานได้ > แก้ไข > เวอร์ชันใหม่” ลิงก์ยังเหมือนเดิม','เหมือนเปลี่ยนเมนูในร้านแล้วต้องเปลี่ยนป้ายหน้าร้านด้วย']
+];
+$('glossary').innerHTML=words.map(w=>`<article class="term"><b>${w[0]}</b><small>${w[1]}</small><p>${w[2]}</p><div class="like">เปรียบเทียบ: ${w[3]}</div></article>`).join('');
+
+/* ---------- mock screens ---------- */
+const win=(url,body)=>`<div class="win" aria-hidden="true"><div class="tb"><i></i><i></i><i></i><span>${url}</span></div><div class="bd">${body}</div></div>`;
+const M={
+ copyDlg:win('docs.google.com/spreadsheets/d/…/copy',`<div class="dlg"><h4 style="margin:0 0 6px">คัดลอกเอกสาร</h4><p>คุณต้องการทำสำเนา “IC KPI ต้นแบบ” หรือไม่</p><p class="hint">มีไฟล์ Apps Script แนบอยู่กับเอกสารนี้ ซึ่งจะถูกคัดลอกไปด้วย</p><div style="text-align:right;margin-top:12px"><span class="mbtn hot">ทำสำเนา</span></div></div>`),
+ newSheet:win('sheets.new',`<div class="menu"><span>ไฟล์</span><span>แก้ไข</span><span>ดู</span><span>แทรก</span><span>ส่วนขยาย</span></div><p style="margin-top:12px">พิมพ์ <span class="hot mono">sheets.new</span> ในช่องที่อยู่เว็บ แล้วกด Enter</p><p class="hint">จะได้ชีตเปล่าทันที ตั้งชื่อมุมซ้ายบน เช่น “IC KPI โรงพยาบาล…”</p>`),
+ ext:win('docs.google.com/spreadsheets/d/…/edit',`<div class="menu"><span>ไฟล์</span><span>แก้ไข</span><span>ดู</span><span>แทรก</span><span>รูปแบบ</span><span>ข้อมูล</span><span class="hot" style="color:var(--ink);font-weight:700">ส่วนขยาย</span></div><div class="dd"><div>ส่วนเสริม</div><div>มาโคร</div><div class="hot"><b>Apps Script</b></div></div>`),
+ paste:win('script.google.com/…/edit',`<div style="display:grid;grid-template-columns:120px 1fr;gap:10px"><div class="hint"><b style="color:var(--ink)">ไฟล์</b><div class="hot" style="padding:4px 6px;margin-top:8px">Code.gs</div></div><div class="codebox">function myFunction() {
+<span class="hl">  // ลบทิ้งทั้งหมด แล้ววางโค้ดจาก Code.gs</span>
+}</div></div><p class="hint" style="margin-top:10px">กด <span class="kbd">Ctrl</span>+<span class="kbd">A</span> เลือกทั้งหมด → <span class="kbd">Delete</span> → <span class="kbd">Ctrl</span>+<span class="kbd">V</span> วาง → <span class="kbd">Ctrl</span>+<span class="kbd">S</span> บันทึก</p>`),
+ html:win('script.google.com/…/edit',`<div style="display:flex;gap:10px;align-items:center"><b>ไฟล์</b><span class="mbtn gray hot">＋</span></div><div class="dd"><div>สคริปต์</div><div class="hot"><b>HTML</b></div></div><p style="margin-top:12px">ตั้งชื่อ: <span class="hot mono" style="padding:2px 8px">index</span> <span class="hint">(พิมพ์แค่ index ระบบเติม .html ให้เอง)</span></p>`),
+ cfg:win('script.google.com/…/Code.gs',`<div class="codebox">var CONFIG = {
+  SPREADSHEET_ID: <span class="hl">''</span>,   <span style="color:#7dd3c0">// ปล่อยว่าง</span>
+  HOSPITAL_NAME: <span class="hl">'โรงพยาบาลของท่าน'</span>,
+  HOSPITAL_NAME_EN: <span class="hl">'Your Hospital'</span>,
+  LOGO_URL: <span class="hl">''</span>,
+  ADMIN_PASSWORD: <span class="hl">'changeme'</span>,
+  TARGETS: { HH: 85, WASTE: 100, … },
+  …
+};</div><p class="hint" style="margin-top:8px">สีเหลือง = ช่องที่ต้องแก้ ข้อความต้องอยู่ในเครื่องหมาย ' ' เสมอ</p>`),
+ run:win('script.google.com/…/edit',`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px"><span class="mbtn gray">↶</span><span class="mbtn gray">💾</span><span class="mbtn hot">▶ เรียกใช้</span><span class="mbtn gray hot" style="min-width:140px">setupSystem ▾</span></div><div class="codebox" style="margin-top:10px">บันทึกการดำเนินการ
+✅ ตั้งค่าเรียบร้อย: https://docs.google.com/…</div><p class="hint" style="margin-top:8px">เลือก setupSystem ในช่องรายชื่อฟังก์ชันก่อน แล้วค่อยกด ▶ เรียกใช้</p>`),
+ auth:win('accounts.google.com',`<div class="warnscr"><h4>⚠ Google ไม่ได้ยืนยันแอปนี้</h4><p class="hint">แอปขอสิทธิ์เข้าถึงข้อมูลที่ละเอียดอ่อนในบัญชี Google ของคุณ…</p><p style="margin-top:10px"><span class="hot" style="padding:2px 8px;text-decoration:underline">ขั้นสูง</span></p><p style="margin-top:12px"><span class="hot" style="padding:2px 8px;text-decoration:underline">ไปที่ IC KPI (ไม่ปลอดภัย)</span></p><div style="text-align:right;margin-top:14px"><span class="mbtn gray">กลับไปยังที่ปลอดภัย</span></div></div><p style="margin-top:10px">หน้าถัดไปกด <span class="mbtn hot">อนุญาต</span></p>`),
+ depts:win('docs.google.com/spreadsheets/d/…/edit#ตั้งค่า_หน่วยงาน',`<table class="sheet"><tr><th>กลุ่มงาน</th><th>หน่วยงาน</th></tr><tr><td>1. กลุ่มงานอายุรกรรม</td><td>อายุรกรรมชาย</td></tr><tr><td>1. กลุ่มงานอายุรกรรม</td><td>อายุรกรรมหญิง</td></tr><tr><td>2. กลุ่มงานศัลยกรรม</td><td>ศัลยกรรมชาย</td></tr><tr><td class="hot">3. กลุ่มงานผู้ป่วยวิกฤต</td><td class="hot">ICU</td></tr></table><div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;font-size:12px"><span class="mbtn gray">Data_Log</span><span class="mbtn gray">Waste_Log</span><span class="mbtn" style="background:var(--teal)">ตั้งค่า_หน่วยงาน</span></div>`),
+ deploy:win('script.google.com/…/edit',`<div style="text-align:right"><span class="mbtn hot">ทำให้ใช้งานได้ ▾</span></div><div class="dd" style="margin-left:auto"><div class="hot"><b>การทำให้ใช้งานได้รายการใหม่</b></div><div>จัดการการทำให้ใช้งานได้</div><div>ทดสอบการทำให้ใช้งานได้</div></div><div class="dlg"><div class="row"><span>เลือกประเภท ⚙</span><b class="hot">เว็บแอป</b></div><div class="row"><span>ดำเนินการในฐานะ</span><b class="hot">ฉัน</b></div><div class="row"><span>ผู้ที่มีสิทธิ์เข้าถึง</span><b class="hot">ทุกคน</b></div><div style="text-align:right;margin-top:10px"><span class="mbtn">ทำให้ใช้งานได้</span></div></div>`),
+ link:win('script.google.com/…/edit',`<div class="dlg"><h4 style="margin:0 0 8px">✅ อัปเดตการทำให้ใช้งานได้แล้ว</h4><div class="hint">เว็บแอป · URL</div><div class="mono hot" style="padding:6px 8px;margin:6px 0">https://script.google.com/macros/s/AKfyc…/exec</div><div style="display:flex;justify-content:space-between;margin-top:10px"><span class="mbtn gray hot">คัดลอก</span><span class="mbtn">เสร็จสิ้น</span></div></div>`),
+ update:win('script.google.com/…/edit',`<div class="dd" style="margin-left:auto"><div>การทำให้ใช้งานได้รายการใหม่</div><div class="hot"><b>จัดการการทำให้ใช้งานได้</b></div></div><div class="dlg"><div class="row"><span>เว็บแอป</span><b class="hot">✏ แก้ไข</b></div><div class="row"><span>เวอร์ชัน</span><b class="hot">เวอร์ชันใหม่ ▾</b></div><div style="text-align:right;margin-top:10px"><span class="mbtn">ทำให้ใช้งานได้</span></div></div><p class="hint">ลิงก์ /exec ยังเป็นลิงก์เดิม ไม่ต้องแจกใหม่</p>`)
+};
+
+/* ---------- steps ---------- */
+const S={
+ copy1:{t:'เปิดลิงก์ /copy แล้วกด “ทำสำเนา”',d:['เปิดลิงก์ที่ได้รับ (ลงท้ายด้วย <code>/copy</code>) ด้วยบัญชี Google ของงาน IC','กดปุ่มสีน้ำเงิน <b>ทำสำเนา</b>','ตั้งชื่อไฟล์ใหม่ เช่น “IC KPI โรงพยาบาล…”'],why:'ได้ทั้ง Google Sheet และโค้ด Apps Script มาเป็นของโรงพยาบาลเราเอง ข้อมูลไม่ปนกับที่อื่น',tip:'แนะนำให้ใช้บัญชี Google กลางของงาน IC ไม่ใช่บัญชีส่วนตัว เวลาเปลี่ยนคนดูแลจะได้ไม่หาย',m:'copyDlg'},
+ copy2:{t:'เปิดห้องโค้ด: ส่วนขยาย > Apps Script',d:['ในชีตที่ทำสำเนามา กดเมนู <b>ส่วนขยาย</b>','เลือก <b>Apps Script</b> จะเปิดแท็บใหม่','จะเห็นไฟล์ <code>Code.gs</code> และ <code>index.html</code> อยู่แล้ว ไม่ต้องวางโค้ดเพิ่ม'],why:'ต้องเข้ามาที่นี่เพื่อใส่ชื่อโรงพยาบาลและเปิดระบบให้ใช้งาน',m:'ext'},
+ file1:{t:'สร้าง Google Sheet ใหม่',d:['เปิด Chrome พิมพ์ <code>sheets.new</code> แล้วกด Enter','ตั้งชื่อไฟล์มุมซ้ายบน'],why:'ชีตนี้คือสมุดเก็บข้อมูลของระบบ',m:'newSheet'},
+ file2:{t:'เปิด Apps Script แล้ววางโค้ด Code.gs',d:['เมนู <b>ส่วนขยาย > Apps Script</b>','ลบโค้ดเดิมในไฟล์ Code.gs ออกให้หมด','เปิดไฟล์ Code.gs ที่ได้รับ คัดลอกทั้งหมดมาวาง','กด <span class="kbd">Ctrl</span>+<span class="kbd">S</span> บันทึก'],why:'Code.gs คือสมองที่รับข้อมูลแล้วเขียนลงชีต',m:'paste'},
+ file3:{t:'เพิ่มไฟล์หน้าเว็บชื่อ index',d:['กดปุ่ม <b>＋</b> ข้างคำว่า “ไฟล์” แล้วเลือก <b>HTML</b>','ตั้งชื่อว่า <code>index</code> (ตัวเล็กทั้งหมด)','ลบโค้ดเดิม แล้ววางโค้ดจากไฟล์ index.html','กดบันทึก'],why:'ชื่อต้องเป็น index เป๊ะๆ เพราะโค้ดเรียกหน้าเว็บด้วยชื่อนี้',tip:'ถ้าเผลอตั้งชื่อผิด คลิกจุด 3 จุดข้างชื่อไฟล์ > เปลี่ยนชื่อ',m:'html'},
+ cfg:{t:'ใส่ชื่อโรงพยาบาลในกล่อง CONFIG',d:['เปิดไฟล์ <code>Code.gs</code> เลื่อนไปส่วนบนสุด','ใช้ <a href="#config">ตัวช่วยกรอกตั้งค่า</a> ในหน้านี้ กรอกข้อมูลแล้วกด “คัดลอกโค้ดตั้งค่า”','ลากเลือกตั้งแต่ <code>var CONFIG = {</code> จนถึง <code>};</code> แล้ววางทับ','กด <span class="kbd">Ctrl</span>+<span class="kbd">S</span> บันทึก'],why:'ชื่อโรงพยาบาล โลโก้ และเป้าหมายจะไปแสดงบนหน้าเว็บเองทั้งหมด ไม่ต้องแก้ index.html',tip:'SPREADSHEET_ID ให้ปล่อยว่าง <code>\'\'</code> ไว้ ระบบจะใช้ชีตที่โค้ดอยู่ด้วยกันเอง',m:'cfg'},
+ run:{t:'กดรัน setupSystem และอนุญาตสิทธิ์',d:['ที่แถบด้านบน เลือกชื่อฟังก์ชัน <b>setupSystem</b>','กด <b>▶ เรียกใช้</b>','ขึ้นหน้าต่างขอสิทธิ์ กด <b>ตรวจสอบสิทธิ์</b> แล้วเลือกบัญชี','ถ้าเจอ “Google ไม่ได้ยืนยันแอปนี้” กด <b>ขั้นสูง</b> > <b>ไปที่ … (ไม่ปลอดภัย)</b> > <b>อนุญาต</b>','รอจนบันทึกการดำเนินการขึ้น ✅ ตั้งค่าเรียบร้อย'],why:'คำสั่งนี้สร้างชีตเก็บข้อมูลทั้ง 5 แผ่นให้อัตโนมัติ ทำครั้งเดียวพอ',tip:'คำว่า “ไม่ปลอดภัย” ขึ้นเพราะเป็นโค้ดที่เราสร้างเองและไม่ได้ส่งให้ Google ตรวจ โค้ดนี้เขียนได้แค่ชีตของคุณเท่านั้น',m:'run',m2:'auth'},
+ dept:{t:'ใส่รายชื่อกลุ่มงานและหน่วยงาน',d:['กลับไปที่ Google Sheet จะเห็นแผ่นงานใหม่ชื่อ <b>ตั้งค่า_หน่วยงาน</b>','ลบตัวอย่างออก (เก็บแถวหัวตารางไว้)','พิมพ์ <b>1 แถว = 1 หน่วยงาน</b> คอลัมน์ A กลุ่มงาน คอลัมน์ B หน่วยงาน'],why:'รายชื่อนี้จะไปเป็นตัวเลือกในฟอร์มและตัวกรองแดชบอร์ด แก้เมื่อไรก็ได้ ไม่ต้อง Deploy ใหม่',tip:'ใส่เลขนำหน้ากลุ่มงาน (1. 2. 3.) เพื่อให้เรียงลำดับสวย',m:'depts'},
+ deploy:{t:'Deploy: เปิดระบบให้ทุกคนใช้',d:['กลับไปหน้า Apps Script กดปุ่มสีน้ำเงิน <b>ทำให้ใช้งานได้</b> มุมขวาบน','เลือก <b>การทำให้ใช้งานได้รายการใหม่</b>','กดรูปเฟือง ⚙ เลือกประเภท <b>เว็บแอป</b>','ดำเนินการในฐานะ: <b>ฉัน</b> · ผู้ที่มีสิทธิ์เข้าถึง: <b>ทุกคน</b>','กด <b>ทำให้ใช้งานได้</b>'],why:'Deploy คือ “เปิดประตูร้าน” ก่อนหน้านี้ระบบพร้อมแล้วแต่ยังไม่มีทางเข้า หลังจากนี้จะได้ลิงก์ให้คนเข้าใช้',tip:'เลือก “ฉัน” เพื่อให้ข้อมูลทุกคนไปลงชีตของงาน IC โดยเจ้าหน้าที่ไม่ต้องมีสิทธิ์แก้ชีต',m:'deploy'},
+ link:{t:'คัดลอกลิงก์ /exec ไปใช้งาน',d:['กด <b>คัดลอก</b> ลิงก์ เว็บแอป ที่ลงท้ายด้วย <code>/exec</code>','เปิดลิงก์เองก่อน ลองบันทึกการล้างมือ 1 รายการ แล้วดูว่าข้อมูลขึ้นในชีต Data_Log','แจกลิงก์ในไลน์กลุ่มหัวหน้าวอร์ด ทำ QR Code แปะจุดประเมิน หรือบันทึกเป็นบุ๊กมาร์กในเครื่องวอร์ด'],why:'ลิงก์ /exec คือที่อยู่ของระบบ ทุกคนบันทึกจากลิงก์นี้',tip:'อย่าแจกลิงก์ Google Sheet ให้เจ้าหน้าที่ แจกเฉพาะลิงก์ /exec ข้อมูลจะได้ไม่ถูกแก้โดยไม่ตั้งใจ',m:'link'},
+ update:{t:'แก้ไขภายหลัง: กดเวอร์ชันใหม่',d:['แก้ CONFIG หรือโค้ดแล้วกดบันทึก','กด <b>ทำให้ใช้งานได้ > จัดการการทำให้ใช้งานได้</b>','กด <b>✏ แก้ไข</b> แล้วเลือกเวอร์ชัน <b>เวอร์ชันใหม่</b>','กด <b>ทำให้ใช้งานได้</b>'],why:'ถ้าไม่กดเวอร์ชันใหม่ ลิงก์ /exec จะยังเป็นของเก่า',tip:'ห้ามกด “การทำให้ใช้งานได้รายการใหม่” ซ้ำ เพราะจะได้ลิงก์ใหม่ ต้องแจกใหม่ทั้งหมด (แก้แค่ชีตหน่วยงาน ไม่ต้องทำขั้นนี้)',m:'update'}
+};
+const PATHS={copy:['copy1','copy2','cfg','run','dept','deploy','link','update'],files:['file1','file2','file3','cfg','run','dept','deploy','link','update']};
+let path=store.get('ick_path','copy'),cur=store.get('ick_cur_'+path,0),done=new Set(store.get('ick_done',[]));
+
+function renderSteps(){
+  const ids=PATHS[path];cur=Math.max(0,Math.min(cur,ids.length-1));
+  document.querySelectorAll('.paths button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.path===path));
+  $('chips').innerHTML=ids.map((id,i)=>`<button type="button" role="tab" class="chip${done.has(path+id)?' done':''}" aria-current="${i===cur}" data-i="${i}"><span class="n">${done.has(path+id)?'✓':i+1}</span>${S[id].t.split(':')[0].split(' ').slice(0,3).join(' ')}</button>`).join('');
+  const s=S[ids[cur]],key=path+ids[cur];
+  $('stage').innerHTML=`<div><div class="hint" style="font-weight:700">ขั้นที่ ${cur+1} จาก ${ids.length}</div><h3>${s.t}</h3><ol>${s.d.map(x=>`<li>${x}</li>`).join('')}</ol><div class="why"><b>ทำไมต้องทำ:</b> ${s.why}</div>${s.tip?`<div class="tip"><b>เคล็ดลับ:</b> ${s.tip}</div>`:''}
+  <div class="stnav"><button class="btn ghost" type="button" id="prev" ${cur===0?'disabled':''}>← ก่อนหน้า</button><button class="btn" type="button" id="doneBtn">${done.has(key)?'✓ ทำแล้ว · ไปต่อ':'ทำเสร็จแล้ว ไปขั้นต่อไป →'}</button></div></div>
+  <div style="display:grid;gap:16px;align-content:start">${M[s.m]}${s.m2?M[s.m2]:''}</div>`;
+  const a=$('chips').querySelector('[aria-current=true]');if(a)a.scrollIntoView({block:'nearest',inline:'nearest'});
+  const total=ids.length,n=ids.filter(id=>done.has(path+id)).length;
+  $('progBar').style.width=(n/total*100)+'%';$('progText').textContent=n===0?'ยังไม่ได้เริ่ม':n===total?'ติดตั้งครบทุกขั้นแล้ว 🎉':`ทำไปแล้ว ${n} จาก ${total} ขั้น`;
+  store.set('ick_path',path);store.set('ick_cur_'+path,cur);store.set('ick_done',[...done]);
+}
+document.querySelector('.paths').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;path=b.dataset.path;cur=store.get('ick_cur_'+path,0);renderSteps()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=+b.dataset.i;renderSteps()});
+$('chips').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){cur+=e.key==='ArrowRight'?1:-1;renderSteps();$('chips').querySelector('[aria-current=true]')?.focus()}});
+$('stage').addEventListener('click',e=>{const ids=PATHS[path];
+  if(e.target.id==='prev'){cur--;renderSteps()}
+  if(e.target.id==='doneBtn'){done.add(path+ids[cur]);if(window.icTrack)window.icTrack({path,stepNo:String(cur+1),stepTitle:S[ids[cur]].t,doneCount:ids.filter(id=>done.has(path+id)).length});if(cur<ids.length-1)cur++;renderSteps();$('steps').scrollIntoView({block:'start'})}});
+renderSteps();
+
+/* ---------- link tool ---------- */
+const SAMPLE='https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcd/edit#gid=0';
+function analyze(raw){
+  const u=raw.trim()||SAMPLE,sample=!raw.trim();
+  let m,kind='',id='',pre='',post='';
+  if((m=u.match(/^(.*?script\.google\.com\/macros\/s\/)([A-Za-z0-9_-]{20,})(\/.*)?$/))){kind='exec'}
+  else if((m=u.match(/^(.*?docs\.google\.com\/spreadsheets\/d\/)([A-Za-z0-9_-]{20,})(.*)$/))){kind='sheet'}
+  else if((m=u.match(/^(.*?drive\.google\.com\/file\/d\/)([A-Za-z0-9_-]{20,})(.*)$/))||(m=u.match(/^(.*?[?&]id=)([A-Za-z0-9_-]{20,})(.*)$/))){kind='file'}
+  else if((m=u.match(/^(.*?script\.google\.com\/.*?\/d\/)([A-Za-z0-9_-]{20,})(.*)$/))){kind='script'}
+  if(m){pre=m[1];id=m[2];post=m[3]||''}
+  $('anat').innerHTML=(sample?'<span class="hint" style="font-family:Sarabun">ตัวอย่าง: </span>':'')+(m?`${esc(pre)}<span class="id">${esc(id)}</span><span class="end">${esc(post)}</span>`:esc(u));
+  let v='',outs='';
+  if(kind==='sheet'){
+    const copyL=pre+id+'/copy';
+    v=`<div class="verdict">นี่คือลิงก์ <b>Google Sheet</b> · ส่วนสีเหลืองคือ <b>Sheet ID</b> (${id.length} ตัวอักษร)</div>`;
+    outs=row('Sheet ID (ใส่ใน SPREADSHEET_ID เฉพาะกรณีจำเป็น)',id)+row('ลิงก์ /copy สำหรับแจกโรงพยาบาลอื่น',copyL)+`<p class="hint">ก่อนแจกลิงก์ /copy ต้องตั้งแชร์ชีตเป็น “ทุกคนที่มีลิงก์ · ผู้มีสิทธิ์อ่าน” และควรเป็นชีตต้นแบบที่ไม่มีข้อมูลผู้ป่วย</p>`;
+  }else if(kind==='exec'){
+    v=`<div class="verdict warn">นี่คือ <b>ลิงก์ระบบ /exec</b> (ได้จากการ Deploy) ใช้แจกเจ้าหน้าที่บันทึกข้อมูล · <b>ทำสำเนาจากลิงก์นี้ไม่ได้</b> และ ID นี้<b>ไม่ใช่ Sheet ID</b> ถ้าจะแจกให้ รพ.อื่น ให้วางลิงก์ของ Google Sheet แทน</div>`;
+    outs=row('ลิงก์สำหรับแจกเจ้าหน้าที่',pre+id+'/exec');
+  }else if(kind==='file'){
+    const logo='https://lh3.googleusercontent.com/d/'+id;
+    v=`<div class="verdict">นี่คือลิงก์ <b>ไฟล์ใน Google Drive</b> (เช่น รูปโลโก้) · ส่วนสีเหลืองคือ File ID</div>`;
+    outs=row('ลิงก์โลโก้สำหรับใส่ใน LOGO_URL',logo)+`<p class="hint">อย่าลืมแชร์รูปเป็น “ทุกคนที่มีลิงก์” ไม่อย่างนั้นโลโก้จะไม่ขึ้น</p>`;
+  }else if(kind==='script'){
+    v=`<div class="verdict warn">นี่คือลิงก์ <b>หน้าแก้โค้ด Apps Script</b> · ไม่ใช่ Sheet ID และไม่ใช่ลิงก์ให้เจ้าหน้าที่ใช้ ให้กลับไปเปิด Google Sheet แล้วคัดลอกลิงก์จากชีตแทน</div>`;
+  }else v=`<div class="verdict warn">ยังไม่รู้จักลิงก์นี้ ลองวางลิงก์ที่ขึ้นต้นด้วย docs.google.com/spreadsheets, drive.google.com หรือ script.google.com</div>`;
+  $('verdict').innerHTML=sample?'<div class="verdict">ลองวางลิงก์ของคุณในช่องด้านบน เครื่องมือจะแยกส่วนให้ดูแบบนี้</div>':v;
+  $('outs').innerHTML=sample?'':outs;
+}
+const row=(label,val)=>`<label>${label}</label><div class="outrow"><code>${esc(val)}</code><button class="btn" type="button" data-copy="${esc(val)}">คัดลอก</button></div>`;
+$('urlIn').addEventListener('input',e=>analyze(e.target.value));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy(b.dataset.copy)});
+analyze('');
+
+/* ---------- CONFIG builder ---------- */
+const q=s=>"'"+String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
+const fields=['cHos','cHosEn','cUnit','cOwner','cLogo','cAnn','cDev','cPos','cFy','tHH','tW','tA','tO'];
+fields.forEach(f=>{const v=store.get('ick_'+f,null);if(v!==null)$(f).value=v});
+function logoUrl(raw){const m=String(raw).match(/(?:\/d\/|[?&]id=)([A-Za-z0-9_-]{20,})/);return m?'https://lh3.googleusercontent.com/d/'+m[1]:(raw.trim().startsWith('https://lh3.')?raw.trim():'')}
+const clamp=v=>Math.max(0,Math.min(100,parseInt(v,10)||0));
+function buildCfg(){
+  fields.forEach(f=>store.set('ick_'+f,$(f).value));
+  const g=id=>$(id).value.trim(),pw=g('cPw');
+  const lg=logoUrl(g('cLogo'));
+  $('logoHint').textContent=g('cLogo')?(lg?'แปลงเป็นลิงก์โลโก้แล้ว ✓':'อ่านลิงก์นี้ไม่ได้ ใช้ลิงก์แชร์จาก Google Drive'):'แชร์รูปเป็น “ทุกคนที่มีลิงก์” ก่อน แล้ววางลิงก์ได้เลย ระบบแปลงให้เอง';
+  const pwBad=!pw||pw==='changeme'||pw.length<6;
+  $('pwHint').textContent=pwBad?'ตั้งรหัสอย่างน้อย 6 ตัว และห้ามใช้ changeme':'ใช้ได้ ✓ จดรหัสนี้ไว้ด้วย';
+  $('pwHint').style.color=pwBad?'var(--rose)':'';
+  const code=`var CONFIG = {
+  SPREADSHEET_ID: '',
+  HOSPITAL_NAME: ${q(g('cHos')||'โรงพยาบาลของท่าน')},
+  HOSPITAL_NAME_EN: ${q(g('cHosEn')||'Your Hospital')},
+  UNIT_NAME: ${q(g('cUnit'))},
+  OWNER_DEPT: ${q(g('cOwner'))},
+  APP_TITLE: 'IC KPI SYSTEM',
+  LOGO_URL: ${q(lg)},
+  ANNOUNCE_DATE: ${q(g('cAnn'))},
+  DEVELOPER_NAME: ${q(g('cDev'))},
+  DEVELOPER_POSITION: ${q(g('cPos'))},
+  ADMIN_PASSWORD: ${q(pw||'changeme')},
+  TARGETS: { HH: ${clamp($('tHH').value)}, WASTE: ${clamp($('tW').value)}, TRAIN_ANNUAL: ${clamp($('tA').value)}, TRAIN_ORIENT: ${clamp($('tO').value)} },
+  FISCAL_YEAR: ${$('cFy').value},
+  TIMEZONE: 'Asia/Bangkok',
+  PROFESSIONS: ['แพทย์', 'นักศึกษาแพทย์', 'RN', 'PN', 'AID', 'เวรเปล', 'อื่นๆ'],
+  BCP_TOPICS: [
+    'ทบทวนแผน BCP โรคอุบัติใหม่/อุบัติซ้ำ',
+    'SOP: ด้าน Surveillance (การเฝ้าระวัง)',
+    'SOP: ด้าน Isolation (การแยกกัก)',
+    'SOP: ด้าน Communication (การสื่อสาร)',
+    'SOP: ด้าน Staff Protection (การป้องกันบุคลากร)'
+  ],
+  SHEETS: { HH: 'Data_Log', WASTE: 'Waste_Log', TRAINING: 'Training_Log', BCP: 'BCP_Log', DEPARTMENTS: 'ตั้งค่า_หน่วยงาน' },
+  SAMPLE_DEPARTMENTS: [
+    ['1. กลุ่มงานอายุรกรรม', ['อายุรกรรมชาย', 'อายุรกรรมหญิง']],
+    ['2. กลุ่มงานศัลยกรรม', ['ศัลยกรรมชาย', 'ศัลยกรรมหญิง']],
+    ['3. กลุ่มงานผู้ป่วยวิกฤต', ['ICU อายุรกรรม', 'ICU ศัลยกรรม', 'NICU']]
+  ]
+};`;
+  $('cfgOut').textContent=code;$('copyCfg').dataset.code=code;$('copyCfg').disabled=pwBad;
+  $('copyCfg').textContent=pwBad?'ตั้งรหัสผ่านก่อนคัดลอก':'คัดลอกโค้ดตั้งค่า';
+}
+fields.concat('cPw').forEach(f=>$(f).addEventListener('input',buildCfg));
+$('copyCfg').addEventListener('click',()=>copy($('copyCfg').dataset.code));
+buildCfg();
+
+/* ---------- FAQ ---------- */
+const faq=[
+ ['เปลี่ยนท้ายลิงก์ /exec เป็น /copy แล้วใช้ไม่ได้','ลิงก์ /exec เป็นลิงก์ระบบ ทำสำเนาไม่ได้ ต้องใช้ลิงก์ของ Google Sheet แล้วเปลี่ยน /edit… เป็น /copy ลองวางลิงก์ชีตใน “เครื่องมือแกะลิงก์” จะสร้างให้อัตโนมัติ'],
+ ['ต้องใส่ Sheet ID ไหม','ถ้าทำตามวิธีทำสำเนา หรือเปิด Apps Script จากเมนูของชีต ไม่ต้องใส่ ปล่อย SPREADSHEET_ID เป็น \'\' ไว้ ใส่เฉพาะกรณีโค้ดกับชีตอยู่แยกไฟล์กัน'],
+ ['ขึ้นคำว่า “ไม่ปลอดภัย” ตอนอนุญาตสิทธิ์ กดต่อได้ไหม','กดได้ค่ะ ขึ้นเพราะเป็นโค้ดที่ไม่ได้ส่งให้ Google ตรวจรับรอง โค้ดนี้เข้าถึงได้เฉพาะชีตของคุณเอง กด ขั้นสูง > ไปที่ … (ไม่ปลอดภัย) > อนุญาต'],
+ ['หน้าเว็บขึ้น “โหมดตัวอย่าง (Demo)”','แปลว่ากำลังเปิดไฟล์ index.html ตรงๆ ในเครื่อง ให้เปิดผ่านลิงก์ /exec ที่ได้จากการ Deploy แทน'],
+ ['แก้ชื่อโรงพยาบาลแล้ว หน้าเว็บยังเป็นชื่อเดิม','ต้องกดเวอร์ชันใหม่ (ขั้นตอนสุดท้าย) ทุกครั้งที่แก้โค้ดหรือ CONFIG แล้วรีเฟรชหน้าเว็บ'],
+ ['เจ้าหน้าที่เปิดลิงก์แล้วขึ้นว่าไม่มีสิทธิ์','ตอน Deploy ตรวจว่าเลือก “ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน” ถ้าไม่ใช่ ให้เข้า จัดการการทำให้ใช้งานได้ > แก้ไข แล้วเปลี่ยน'],
+ ['ช่องเลือกกลุ่มงานว่างเปล่า','ตรวจชีต ตั้งค่า_หน่วยงาน ว่ามีข้อมูล คอลัมน์ A = กลุ่มงาน คอลัมน์ B = หน่วยงาน และชื่อแผ่นงานสะกดตรง'],
+ ['ลืมรหัสผ่านหน้าตั้งค่าระบบ','เปิด Apps Script ดูที่ ADMIN_PASSWORD ใน CONFIG หรือที่ การตั้งค่าโปรเจกต์ > พร็อพเพอร์ตี้ของสคริปต์ (ถ้าตั้งไว้ ค่านี้ใช้ก่อน)'],
+ ['ไฟล์ HTML ต้องชื่ออะไร','ต้องชื่อ index ตัวเล็กทั้งหมด ถ้าชื่อผิดจะเปิดหน้าเว็บไม่ขึ้น']
+];
+$('faqList').innerHTML=faq.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+}
+</script>
+<script src="config.js"></script>
+<script src="reg.js"></script>
+</body>
+</html>
