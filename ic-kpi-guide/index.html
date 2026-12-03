@@ -74,6 +74,17 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 14px}
 @media(max-width:640px){.grid2,.grid4{grid-template-columns:1fr}}
 .hint{font-size:14px;color:var(--mute)}
+.gen{position:relative}
+.genstat{display:inline-flex;align-items:center;gap:8px;font-weight:700;border-radius:99px;padding:6px 14px;background:var(--soft);font-size:15px}
+.genstat.ok{background:#dcfce7;color:#15803d}.genstat.bad{background:#fee2e2;color:#b91c1c}
+.gentabs{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.gentabs button{font:700 16px Sarabun,sans-serif;border:1px solid var(--line);color:var(--ink);padding:10px 18px;min-height:46px;border-radius:14px;cursor:pointer;background:var(--card);box-shadow:0 4px 0 var(--line);transform:translateY(-2px);transition:transform .15s}
+.gentabs button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.gentabs button[aria-selected=true]{background:linear-gradient(180deg,#14b8a6,#0f766e);color:#fff;border-color:#0b4f4a;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 4px 0 #0b4f4a}
+.gentabs small{font-weight:600;opacity:.8;margin-left:4px}
+.genhint{margin-top:10px;font-size:15px;color:var(--mute)}
+pre.gencode{max-height:360px;overflow:auto;white-space:pre;font-size:12.5px}
+.gensteps{margin:16px 0 0;padding-left:1.4em;display:grid;gap:8px;line-height:1.6}
 pre.cfg{background:var(--code);color:#c9f2e8;border-radius:14px;padding:16px;font:13.5px/1.6 "Noto Sans Mono",monospace;max-height:420px;margin:12px 0 0}
 
 /* steps */
@@ -264,7 +275,7 @@ input.ok{border-color:#10b981}input.bad{border-color:var(--rose)}
 </header>
 
 <nav class="nav" aria-label="สารบัญ"><div class="scroll">
-  <a href="#words">คำศัพท์ที่ต้องรู้</a><a href="#steps">ขั้นตอนติดตั้ง</a><a href="#linktool">เครื่องมือแกะลิงก์</a><a href="#config">ตัวช่วยกรอกตั้งค่า</a><a href="#faq">ปัญหาที่พบบ่อย</a>
+  <a href="#words">คำศัพท์ที่ต้องรู้</a><a href="#steps">ขั้นตอนติดตั้ง</a><a href="#linktool">เครื่องมือแกะลิงก์</a><a href="#config">ตัวช่วยกรอกตั้งค่า</a><a href="#codegen">สร้างโค้ดพร้อมใช้ ⚡</a><a href="#faq">ปัญหาที่พบบ่อย</a>
 </div></nav>
 
 <section id="words" class="band"><div class="wrap">
@@ -322,6 +333,33 @@ input.ok{border-color:#10b981}input.bad{border-color:var(--rose)}
     </div>
     <div class="outrow" style="margin-top:18px"><button class="btn" id="copyCfg" type="button">คัดลอกโค้ดตั้งค่า</button><span class="hint" style="align-self:center">วางทับตั้งแต่บรรทัด <code>var CONFIG = {</code> จนถึง <code>};</code> ก่อนบรรทัด ORIGINAL_CREDIT</span></div>
     <pre class="cfg" id="cfgOut"></pre>
+  </div>
+</div></section>
+
+<section id="codegen" class="band" style="padding-top:0"><div class="wrap">
+  <h2>สร้างโค้ดพร้อมใช้ (อัตโนมัติ)</h2>
+  <p class="lead">ระบบนำข้อมูลที่กรอกด้านบนใส่ลงโค้ดให้ทั้งไฟล์ ได้ 2 ไฟล์คือ <code>Code.gs</code> และ <code>index.html</code> คัดลอกไปวางใน Apps Script แล้ว Deploy ได้เลย ไม่ต้องแก้โค้ดเอง</p>
+  <div class="tool gen">
+    <div class="genstat" id="genStat" role="status">กำลังเตรียมโค้ด…</div>
+    <div class="gentabs" role="tablist" aria-label="เลือกไฟล์">
+      <button type="button" role="tab" aria-selected="true" data-f="gs" id="tabGs">📜 Code.gs <small id="lnGs"></small></button>
+      <button type="button" role="tab" aria-selected="false" data-f="html" id="tabHtml">🌐 index.html <small id="lnHtml"></small></button>
+    </div>
+    <div class="genhint" id="genHint"></div>
+    <div class="outrow" style="margin:12px 0 0">
+      <button class="btn" type="button" id="genCopy">📋 คัดลอกโค้ดไฟล์นี้ทั้งหมด</button>
+      <button class="btn ghost" type="button" id="genDl">⬇ ดาวน์โหลดไฟล์นี้</button>
+      <button class="btn ghost" type="button" id="genDlAll">⬇ ดาวน์โหลดทั้ง 2 ไฟล์</button>
+    </div>
+    <pre class="cfg gencode" id="genOut" tabindex="0" aria-label="โค้ดที่สร้างแล้ว"></pre>
+    <ol class="gensteps">
+      <li><b>สร้างชีตใหม่</b> พิมพ์ <code>sheets.new</code> ในช่องที่อยู่ของ Chrome แล้วไปที่เมนู <b>ส่วนขยาย &gt; Apps Script</b></li>
+      <li><b>Code.gs:</b> ลบโค้ดเดิมทั้งหมด แล้วกด “คัดลอกโค้ดไฟล์นี้ทั้งหมด” ที่แท็บ Code.gs มาวาง กด <span class="kbd">Ctrl</span>+<span class="kbd">S</span></li>
+      <li><b>index.html:</b> กด <b>＋</b> ข้างคำว่า “ไฟล์” เลือก <b>HTML</b> ตั้งชื่อ <code>index</code> ลบโค้ดเดิม แล้วคัดลอกจากแท็บ index.html มาวาง กดบันทึก</li>
+      <li>เลือกฟังก์ชัน <code>setupSystem</code> ด้านบน แล้วกด <b>▶ เรียกใช้</b> กดอนุญาตสิทธิ์ (ครั้งแรกครั้งเดียว)</li>
+      <li><b>Deploy:</b> กด <b>ทำให้ใช้งานได้ &gt; การทำให้ใช้งานได้รายการใหม่</b> เลือกประเภท <b>เว็บแอป</b> · ดำเนินการในฐานะ <b>ฉัน</b> · ผู้ที่มีสิทธิ์เข้าถึง <b>ทุกคน</b> แล้วกด <b>ทำให้ใช้งานได้</b> ได้ลิงก์ <code>/exec</code> ไปใช้งาน</li>
+      <li><b>ถ้าเคย Deploy แล้ว</b> และแค่เปลี่ยนข้อมูล: วางโค้ดใหม่ทับ แล้วกด <b>จัดการการทำให้ใช้งานได้ &gt; ✏ แก้ไข &gt; เวอร์ชันใหม่</b> ลิงก์เดิมใช้ต่อได้</li>
+    </ol>
   </div>
 </div></section>
 
@@ -389,8 +427,8 @@ const S={
  copy1:{t:'เปิดลิงก์ /copy แล้วกด “ทำสำเนา”',d:['เปิดลิงก์ที่ได้รับ (ลงท้ายด้วย <code>/copy</code>) ด้วยบัญชี Google ของงาน IC','กดปุ่มสีน้ำเงิน <b>ทำสำเนา</b>','ตั้งชื่อไฟล์ใหม่ เช่น “IC KPI โรงพยาบาล…”'],why:'ได้ทั้ง Google Sheet และโค้ด Apps Script มาเป็นของโรงพยาบาลเราเอง ข้อมูลไม่ปนกับที่อื่น',tip:'แนะนำให้ใช้บัญชี Google กลางของงาน IC ไม่ใช่บัญชีส่วนตัว เวลาเปลี่ยนคนดูแลจะได้ไม่หาย',m:'copyDlg'},
  copy2:{t:'เปิดห้องโค้ด: ส่วนขยาย > Apps Script',d:['ในชีตที่ทำสำเนามา กดเมนู <b>ส่วนขยาย</b>','เลือก <b>Apps Script</b> จะเปิดแท็บใหม่','จะเห็นไฟล์ <code>Code.gs</code> และ <code>index.html</code> อยู่แล้ว ไม่ต้องวางโค้ดเพิ่ม'],why:'ต้องเข้ามาที่นี่เพื่อใส่ชื่อโรงพยาบาลและเปิดระบบให้ใช้งาน',m:'ext'},
  file1:{t:'สร้าง Google Sheet ใหม่',d:['เปิด Chrome พิมพ์ <code>sheets.new</code> แล้วกด Enter','ตั้งชื่อไฟล์มุมซ้ายบน'],why:'ชีตนี้คือสมุดเก็บข้อมูลของระบบ',m:'newSheet'},
- file2:{t:'เปิด Apps Script แล้ววางโค้ด Code.gs',d:['เมนู <b>ส่วนขยาย > Apps Script</b>','ลบโค้ดเดิมในไฟล์ Code.gs ออกให้หมด','เปิดไฟล์ Code.gs ที่ได้รับ คัดลอกทั้งหมดมาวาง','กด <span class="kbd">Ctrl</span>+<span class="kbd">S</span> บันทึก'],why:'Code.gs คือสมองที่รับข้อมูลแล้วเขียนลงชีต',m:'paste'},
- file3:{t:'เพิ่มไฟล์หน้าเว็บชื่อ index',d:['กดปุ่ม <b>＋</b> ข้างคำว่า “ไฟล์” แล้วเลือก <b>HTML</b>','ตั้งชื่อว่า <code>index</code> (ตัวเล็กทั้งหมด)','ลบโค้ดเดิม แล้ววางโค้ดจากไฟล์ index.html','กดบันทึก'],why:'ชื่อต้องเป็น index เป๊ะๆ เพราะโค้ดเรียกหน้าเว็บด้วยชื่อนี้',tip:'ถ้าเผลอตั้งชื่อผิด คลิกจุด 3 จุดข้างชื่อไฟล์ > เปลี่ยนชื่อ',m:'html'},
+ file2:{t:'เปิด Apps Script แล้ววางโค้ด Code.gs',d:['เมนู <b>ส่วนขยาย > Apps Script</b>','ลบโค้ดเดิมในไฟล์ Code.gs ออกให้หมด','ไปที่ <a href="#codegen">สร้างโค้ดพร้อมใช้</a> ในหน้านี้ กด “คัดลอกโค้ดไฟล์นี้ทั้งหมด” ที่แท็บ Code.gs แล้วมาวาง','กด <span class="kbd">Ctrl</span>+<span class="kbd">S</span> บันทึก'],why:'Code.gs คือสมองที่รับข้อมูลแล้วเขียนลงชีต',m:'paste'},
+ file3:{t:'เพิ่มไฟล์หน้าเว็บชื่อ index',d:['กดปุ่ม <b>＋</b> ข้างคำว่า “ไฟล์” แล้วเลือก <b>HTML</b>','ตั้งชื่อว่า <code>index</code> (ตัวเล็กทั้งหมด)','ลบโค้ดเดิม แล้วไปที่ <a href="#codegen">สร้างโค้ดพร้อมใช้</a> แท็บ index.html กดคัดลอกมาวาง','กดบันทึก'],why:'ชื่อต้องเป็น index เป๊ะๆ เพราะโค้ดเรียกหน้าเว็บด้วยชื่อนี้',tip:'ถ้าเผลอตั้งชื่อผิด คลิกจุด 3 จุดข้างชื่อไฟล์ > เปลี่ยนชื่อ',m:'html'},
  cfg:{t:'ใส่ชื่อโรงพยาบาลในกล่อง CONFIG',d:['เปิดไฟล์ <code>Code.gs</code> เลื่อนไปส่วนบนสุด','ใช้ <a href="#config">ตัวช่วยกรอกตั้งค่า</a> ในหน้านี้ กรอกข้อมูลแล้วกด “คัดลอกโค้ดตั้งค่า”','ลากเลือกตั้งแต่ <code>var CONFIG = {</code> จนถึง <code>};</code> แล้ววางทับ','กด <span class="kbd">Ctrl</span>+<span class="kbd">S</span> บันทึก'],why:'ชื่อโรงพยาบาล โลโก้ และเป้าหมายจะไปแสดงบนหน้าเว็บเองทั้งหมด ไม่ต้องแก้ index.html',tip:'SPREADSHEET_ID ให้ปล่อยว่าง <code>\'\'</code> ไว้ ระบบจะใช้ชีตที่โค้ดอยู่ด้วยกันเอง',m:'cfg'},
  run:{t:'กดรัน setupSystem และอนุญาตสิทธิ์',d:['ที่แถบด้านบน เลือกชื่อฟังก์ชัน <b>setupSystem</b>','กด <b>▶ เรียกใช้</b>','ขึ้นหน้าต่างขอสิทธิ์ กด <b>ตรวจสอบสิทธิ์</b> แล้วเลือกบัญชี','ถ้าเจอ “Google ไม่ได้ยืนยันแอปนี้” กด <b>ขั้นสูง</b> > <b>ไปที่ … (ไม่ปลอดภัย)</b> > <b>อนุญาต</b>','รอจนบันทึกการดำเนินการขึ้น ✅ ตั้งค่าเรียบร้อย'],why:'คำสั่งนี้สร้างชีตเก็บข้อมูลทั้ง 5 แผ่นให้อัตโนมัติ ทำครั้งเดียวพอ',tip:'คำว่า “ไม่ปลอดภัย” ขึ้นเพราะเป็นโค้ดที่เราสร้างเองและไม่ได้ส่งให้ Google ตรวจ โค้ดนี้เขียนได้แค่ชีตของคุณเท่านั้น',m:'run',m2:'auth'},
  dept:{t:'ใส่รายชื่อกลุ่มงานและหน่วยงาน',d:['กลับไปที่ Google Sheet จะเห็นแผ่นงานใหม่ชื่อ <b>ตั้งค่า_หน่วยงาน</b>','ลบตัวอย่างออก (เก็บแถวหัวตารางไว้)','พิมพ์ <b>1 แถว = 1 หน่วยงาน</b> คอลัมน์ A กลุ่มงาน คอลัมน์ B หน่วยงาน'],why:'รายชื่อนี้จะไปเป็นตัวเลือกในฟอร์มและตัวกรองแดชบอร์ด แก้เมื่อไรก็ได้ ไม่ต้อง Deploy ใหม่',tip:'ใส่เลขนำหน้ากลุ่มงาน (1. 2. 3.) เพื่อให้เรียงลำดับสวย',m:'depts'},
@@ -506,6 +544,43 @@ function buildCfg(){
 fields.concat('cPw').forEach(f=>$(f).addEventListener('input',buildCfg));
 $('copyCfg').addEventListener('click',()=>copy($('copyCfg').dataset.code));
 buildCfg();
+
+/* ---------- สร้างโค้ดเต็มไฟล์ (Code.gs + index.html) ---------- */
+const TPL={gs:'',html:''};let FILE='gs';
+const NAMES={gs:'Code.gs',html:'index.html'};
+function fullGs(){
+  const cfg=$('copyCfg').dataset.code||'',t=TPL.gs,a=t.indexOf('var CONFIG = {'),b=t.indexOf('\n};',a);
+  return a<0||b<0?t:t.slice(0,a)+cfg+t.slice(b+3);
+}
+const lines=t=>t?t.split('\n').length.toLocaleString('th-TH')+' บรรทัด':'';
+function renderGen(){
+  if(!TPL.gs)return;
+  const pwBad=$('copyCfg').disabled,code=FILE==='gs'?fullGs():TPL.html;
+  $('genOut').textContent=code;
+  $('lnGs').textContent=lines(fullGs());$('lnHtml').textContent=lines(TPL.html);
+  $('genHint').innerHTML=FILE==='gs'
+    ?`ใส่ชื่อ <b>${esc($('cHos').value.trim()||'โรงพยาบาลของท่าน')}</b> เป้าหมาย และรหัสผ่านไว้ในส่วน CONFIG แล้ว · วางในไฟล์ <code>Code.gs</code>`
+    :'ไฟล์หน้าเว็บ ไม่ต้องแก้อะไร ชื่อโรงพยาบาลและโลโก้ดึงจาก Code.gs เอง · วางในไฟล์ HTML ชื่อ <code>index</code>';
+  const st=$('genStat');
+  st.className='genstat '+(pwBad?'bad':'ok');
+  st.textContent=pwBad?'⚠ ตั้งรหัสผ่านหน้าตั้งค่าระบบด้านบนก่อน (อย่างน้อย 6 ตัว) จึงคัดลอก Code.gs ได้':'✓ โค้ดพร้อมใช้ อัปเดตตามที่กรอกด้านบนทันที';
+  $('genCopy').disabled=$('genDl').disabled=$('genDlAll').disabled=pwBad&&FILE==='gs';
+  if(pwBad)$('genDlAll').disabled=true;
+}
+function save(name,text){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+document.querySelectorAll('.gentabs button').forEach(b=>b.addEventListener('click',()=>{
+  FILE=b.dataset.f;document.querySelectorAll('.gentabs button').forEach(x=>x.setAttribute('aria-selected',x===b));renderGen();
+}));
+$('genCopy').addEventListener('click',()=>{copy(FILE==='gs'?fullGs():TPL.html)});
+$('genDl').addEventListener('click',()=>save(NAMES[FILE],FILE==='gs'?fullGs():TPL.html));
+$('genDlAll').addEventListener('click',()=>{save('Code.gs',fullGs());setTimeout(()=>save('index.html',TPL.html),400)});
+fields.concat('cPw').forEach(f=>$(f).addEventListener('input',renderGen));
+Promise.all(['template/Code.gs.txt','template/index.html.txt'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()})))
+  .then(([g,h])=>{TPL.gs=g;TPL.html=h;renderGen()})
+  .catch(()=>{$('genStat').className='genstat bad';$('genStat').textContent='โหลดโค้ดต้นแบบไม่สำเร็จ ลองรีเฟรชหน้า';});
 
 /* ---------- FAQ ---------- */
 const faq=[

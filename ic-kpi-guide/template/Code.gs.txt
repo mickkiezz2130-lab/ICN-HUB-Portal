@@ -1,0 +1,387 @@
+/******************************************************************************
+ *  IC KPI SYSTEM — Template สำหรับโรงพยาบาลทั่วไป (Backend: Code.gs)
+ *  ระบบบันทึกตัวชี้วัดงาน IC 4 หมวด : Hand Hygiene / Audit ขยะ / อบรม-ปฐมนิเทศ / ทบทวนแผน BCP
+ *
+ *  ต้นแบบระบบ : นางสาวมนัสกานต์ ภูมิศักดิ์ศิริกุล พยาบาลวิชาชีพชำนาญการ โรงพยาบาลบุรีรัมย์
+ *
+ *  ┌──────────────────────────────────────────────────────────────────────────┐
+ *  │  โรงพยาบาลที่นำไปใช้ : แก้เฉพาะ "ส่วนที่ 1 : CONFIG" ด้านล่างเท่านั้น          │
+ *  │  รายชื่อกลุ่มงาน/หน่วยงาน : แก้ใน Google Sheet ชีต "ตั้งค่า_หน่วยงาน"          │
+ *  │  (ไม่ต้องแก้ไฟล์ index.html เลย ชื่อโรงพยาบาล โลโก้ เป้าหมาย จะดึงไปแสดงเอง)     │
+ *  └──────────────────────────────────────────────────────────────────────────┘
+ ******************************************************************************/
+
+// =============================================================================
+// ส่วนที่ 1 : CONFIG  ★ แก้ไขตรงนี้ ★
+// =============================================================================
+var CONFIG = {
+
+  // [1] ID ของ Google Sheet ที่ใช้เก็บข้อมูล
+  //     - ว่างไว้ ''  = ใช้ Google Sheet ที่สคริปต์นี้ผูกอยู่ (สร้างจาก ส่วนขยาย > Apps Script) ← แนะนำ
+  //     - หรือใส่ ID จาก URL : https://docs.google.com/spreadsheets/d/<<ID ตรงนี้>>/edit
+  SPREADSHEET_ID: '',
+
+  // [2] ข้อมูลโรงพยาบาล (แสดงที่เมนูด้านซ้าย หัวเว็บ และท้ายหน้า)
+  HOSPITAL_NAME: 'โรงพยาบาลของท่าน',          // ชื่อภาษาไทย
+  HOSPITAL_NAME_EN: 'Your Hospital',          // ชื่อภาษาอังกฤษ (ตัวพิมพ์ใหญ่จะแปลงให้เอง)
+  UNIT_NAME: 'งานป้องกันและควบคุมการติดเชื้อในโรงพยาบาล',
+  OWNER_DEPT: 'กลุ่มงานการพยาบาล',             // หน่วยงานเจ้าของระบบ
+  APP_TITLE: 'IC KPI SYSTEM',
+
+  // [3] โลโก้โรงพยาบาล (ว่างไว้ = ใช้ไอคอนโล่แทน)
+  //     อัปโหลดรูปขึ้น Google Drive > แชร์ "ทุกคนที่มีลิงก์" > คัดลอก FILE_ID มาใส่ในรูปแบบ
+  //     'https://lh3.googleusercontent.com/d/FILE_ID'
+  LOGO_URL: '',
+
+  // [4] วันที่ประกาศใช้ (ว่างไว้ = ไม่แสดง)
+  ANNOUNCE_DATE: '',                          // เช่น 'ประกาศใช้วันที่ 1 มกราคม 2570'
+
+  // [5] ผู้ดูแลระบบของโรงพยาบาลนี้ (แสดงท้ายหน้า, ว่างไว้ = ไม่แสดง)
+  DEVELOPER_NAME: '',                         // เช่น 'นางสาว..........'
+  DEVELOPER_POSITION: '',                     // เช่น 'พยาบาลวิชาชีพชำนาญการ (ICN)'
+
+  // [6] รหัสผ่านเข้าหน้า "ตั้งค่าระบบ"  ★ ต้องเปลี่ยนก่อนใช้งานจริง ★
+  //     (ปลอดภัยกว่า: ไปที่ การตั้งค่าโปรเจกต์ > Script Properties เพิ่ม ADMIN_PASSWORD
+  //      ระบบจะใช้ค่าจาก Script Properties ก่อนค่านี้)
+  ADMIN_PASSWORD: 'changeme',
+
+  // [7] เป้าหมายตัวชี้วัด (ร้อยละ)
+  TARGETS: {
+    HH: 85,             // Hand Hygiene ผ่านเกณฑ์เมื่อคะแนน >= ค่านี้
+    WASTE: 100,         // Audit ขยะ
+    TRAIN_ANNUAL: 90,   // อบรมประจำปี
+    TRAIN_ORIENT: 100   // ปฐมนิเทศบุคลากรใหม่
+  },
+
+  // [8] ตัวกรองปีบนแดชบอร์ด : true = ปีงบประมาณ (ต.ค.–ก.ย.) , false = ปีปฏิทิน (ม.ค.–ธ.ค.)
+  FISCAL_YEAR: true,
+
+  // [9] เขตเวลา
+  TIMEZONE: 'Asia/Bangkok',
+
+  // [10] วิชาชีพที่สังเกต (แก้/เพิ่ม/ลดได้ แต่ให้ 'อื่นๆ' อยู่ท้ายสุดเสมอ)
+  PROFESSIONS: ['แพทย์', 'นักศึกษาแพทย์', 'RN', 'PN', 'AID', 'เวรเปล', 'อื่นๆ'],
+
+  // [11] หัวข้อการทบทวน BCP/SOP (KPI 4 คิด % จากจำนวนหัวข้อที่ทบทวนแล้ว / ทั้งหมด)
+  BCP_TOPICS: [
+    'ทบทวนแผน BCP โรคอุบัติใหม่/อุบัติซ้ำ',
+    'SOP: ด้าน Surveillance (การเฝ้าระวัง)',
+    'SOP: ด้าน Isolation (การแยกกัก)',
+    'SOP: ด้าน Communication (การสื่อสาร)',
+    'SOP: ด้าน Staff Protection (การป้องกันบุคลากร)'
+  ],
+
+  // [12] ชื่อชีตเก็บข้อมูล (ปกติไม่ต้องแก้)
+  SHEETS: {
+    HH: 'Data_Log',
+    WASTE: 'Waste_Log',
+    TRAINING: 'Training_Log',
+    BCP: 'BCP_Log',
+    DEPARTMENTS: 'ตั้งค่า_หน่วยงาน'
+  },
+
+  // [13] ตัวอย่างกลุ่มงาน/หน่วยงาน — ใช้ "สร้างชีต ตั้งค่า_หน่วยงาน ครั้งแรกเท่านั้น"
+  //      หลังจากนั้นให้แก้รายชื่อในชีต ไม่ต้องแก้ตรงนี้
+  SAMPLE_DEPARTMENTS: [
+    ['1. กลุ่มงานอายุรกรรม', ['อายุรกรรมชาย', 'อายุรกรรมหญิง']],
+    ['2. กลุ่มงานศัลยกรรม', ['ศัลยกรรมชาย', 'ศัลยกรรมหญิง']],
+    ['3. กลุ่มงานผู้ป่วยวิกฤต', ['ICU อายุรกรรม', 'ICU ศัลยกรรม', 'NICU']],
+    ['4. กลุ่มงานกุมารเวชกรรม', ['กุมารเวชกรรม']],
+    ['5. กลุ่มงานสูติ-นรีเวชกรรม', ['หลังคลอด', 'ห้องคลอด']],
+    ['6. กลุ่มงานอุบัติเหตุและฉุกเฉิน', ['ER']],
+    ['7. กลุ่มงานผู้ป่วยนอก', ['OPD']]
+  ]
+};
+
+// เครดิตผู้พัฒนาต้นแบบ — ขอความกรุณาคงไว้เพื่อให้เกียรติผู้พัฒนา
+var ORIGINAL_CREDIT = 'ต้นแบบระบบโดย นางสาวมนัสกานต์ ภูมิศักดิ์ศิริกุล พยาบาลวิชาชีพชำนาญการ โรงพยาบาลบุรีรัมย์';
+
+
+// =============================================================================
+// ส่วนที่ 2 : ตัวระบบ (ไม่ต้องแก้ไข)
+// =============================================================================
+var THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+var HEADERS = {
+  HH: ['วันเวลา', 'ชื่อผู้ประเมิน', 'กลุ่มงาน', 'หน่วยงาน', 'วิชาชีพ', 'ตำแหน่งอื่นๆ', 'กิจกรรม', 'M1', 'M2', 'M3', 'M4', 'M5', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'คะแนนรวม', 'ผลการประเมิน', 'วันที่ประเมิน'],
+  WASTE: ['วันเวลา', 'ชื่อผู้ประเมิน', 'กลุ่มงาน', 'หน่วยงาน', 'ถังขยะติดเชื้อ', 'ถังขยะทั่วไป', 'ภาชนะทิ้งของมีคม', 'จุดพักขยะ', 'คะแนนรวม', 'ผลการประเมิน', 'วันที่ประเมิน'],
+  TRAINING: ['วันเวลา', 'ประเภท', 'กลุ่มงาน', 'หน่วยงาน', 'จำนวนเป้าหมาย', 'จำนวนที่ผ่าน', 'ร้อยละ', 'ผลประเมิน', 'วันที่ประเมิน'],
+  BCP: ['วันเวลาบันทึก', 'หัวข้อการทบทวน', 'หน่วยงานที่ร่วม', 'วันที่ดำเนินการทบทวน', 'ลิงก์เอกสารอ้างอิง']
+};
+
+var VERTICAL_LABELS = {
+  HH: ['วันเวลา', 'ผู้ประเมิน', 'กลุ่มงาน', 'หน่วยงาน', 'วิชาชีพ', 'คะแนนรวม', 'ผลประเมิน', '1.ก่อนสัมผัสผู้ป่วย', '2.ก่อนทำหัตถการ', '3.หลังสัมผัสสารคัดหลั่ง', '4.หลังสัมผัสผู้ป่วย', '5.หลังสัมผัสสิ่งแวดล้อม', 'S1.ฝ่ามือถูฝ่ามือ', 'S2.ฝ่ามือถูหลังมือ', 'S3.ประกบซอกนิ้ว', 'S4.หลังนิ้วถูฝ่ามือ', 'S5.ถูหัวแม่มือ', 'S6.ปลายนิ้วถูขวาง', 'S7.ถูรอบข้อมือ'],
+  WASTE: ['วันเวลา', 'ผู้ประเมิน', 'กลุ่มงาน', 'หน่วยงาน', 'คะแนนรวม', 'ผลประเมิน', '1. ถังขยะติดเชื้อ', '2. ถังขยะทั่วไป', '3. ของมีคม', '4. จุดพักขยะ'],
+  TRAINING: ['วันเวลา', 'ประเภท', 'กลุ่มงาน', 'หน่วยงาน', 'ผู้เข้าอบรมทั้งหมด', 'ผู้สอบผ่าน', 'ร้อยละความสำเร็จ', 'ผลประเมิน'],
+  BCP: ['วันเวลาบันทึก', 'หัวข้อการทบทวน', 'หน่วยงานที่ร่วม', 'วันที่ดำเนินการ', 'เอกสารอ้างอิง']
+};
+
+/** เปิดหน้าเว็บ */
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('index')
+    .setTitle(CONFIG.APP_TITLE + ' | ' + CONFIG.HOSPITAL_NAME)
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/** รันครั้งแรกครั้งเดียว (เลือกฟังก์ชันนี้แล้วกด ▶ เรียกใช้) เพื่อสร้างชีตทั้งหมดและขอสิทธิ์ */
+function setupSystem() {
+  var ss = getSS_();
+  getOrCreateSheet_(ss, CONFIG.SHEETS.HH, HEADERS.HH, '#0f766e');
+  getOrCreateSheet_(ss, CONFIG.SHEETS.WASTE, HEADERS.WASTE, '#be123c');
+  getOrCreateSheet_(ss, CONFIG.SHEETS.TRAINING, HEADERS.TRAINING, '#1d4ed8');
+  getOrCreateSheet_(ss, CONFIG.SHEETS.BCP, HEADERS.BCP, '#b45309');
+  readDepartments_(ss);
+  Logger.log('✅ ตั้งค่าเรียบร้อย: ' + ss.getUrl());
+  Logger.log('ขั้นต่อไป: แก้รายชื่อหน่วยงานในชีต "' + CONFIG.SHEETS.DEPARTMENTS + '" แล้ว Deploy เป็น Web app');
+}
+
+// ---------------------------------------------------------------- helpers
+function getSS_() {
+  if (CONFIG.SPREADSHEET_ID) return SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error('ไม่พบ Google Sheet: กรุณาใส่ SPREADSHEET_ID ใน CONFIG หรือสร้างสคริปต์จากเมนู ส่วนขยาย > Apps Script ของ Google Sheet');
+  return ss;
+}
+
+function now_() {
+  var d = new Date(), tz = CONFIG.TIMEZONE;
+  var m = parseInt(Utilities.formatDate(d, tz, 'M'), 10) - 1;
+  var y = parseInt(Utilities.formatDate(d, tz, 'yyyy'), 10) + 543;
+  return {
+    full: Utilities.formatDate(d, tz, 'dd/MM/yyyy HH:mm:ss'),
+    simple: Utilities.formatDate(d, tz, 'dd/MM/yyyy'),
+    monthLabel: THAI_MONTHS[m] + ' ' + y
+  };
+}
+
+function withLock_(fn) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);           // กันข้อมูลชนกันเมื่อบันทึกพร้อมกันหลายคน
+    return fn();
+  } catch (e) {
+    return { success: false, error: e.toString() };
+  } finally {
+    try { lock.releaseLock(); } catch (ignore) {}
+  }
+}
+
+function getOrCreateSheet_(ss, name, headers, color) {
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.appendRow(headers);
+    sh.getRange(1, 1, 1, headers.length).setBackground(color).setFontColor('white').setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function styleResult_(sh, scoreCol, resultCol, isPass) {
+  var r = sh.getLastRow();
+  if (scoreCol) sh.getRange(r, scoreCol).setFontColor(isPass ? '#166534' : '#dc2626').setFontWeight('bold');
+  sh.getRange(r, resultCol).setBackground(isPass ? '#22c55e' : '#f43f5e').setFontColor('white').setFontWeight('bold');
+}
+
+/** บันทึกชีตรายเดือนแบบแนวตั้ง (1 การประเมิน = 1 คอลัมน์) */
+function appendVertical_(ss, sheetName, labels, values, color, resultRow, isPass, passBg, passText) {
+  var sh = ss.getSheetByName(sheetName);
+  if (!sh) {
+    sh = ss.insertSheet(sheetName);
+    sh.getRange(1, 1, labels.length, 1).setValues(labels.map(function (l) { return [l]; }))
+      .setBackground(color).setFontColor('white').setFontWeight('bold');
+    sh.setColumnWidth(1, 180);
+    sh.setFrozenColumns(1);
+  }
+  var col = sh.getLastColumn() + 1;
+  sh.getRange(1, col, values.length, 1).setValues(values.map(function (v) { return [v]; }))
+    .setHorizontalAlignment('center').setBorder(true, true, true, true, true, true);
+  if (resultRow) {
+    sh.getRange(resultRow, col).setBackground(isPass ? (passBg || '#dcfce7') : '#ffe4e6')
+      .setFontColor(isPass ? (passText || '#166534') : '#991b1b');
+  }
+}
+
+// ---------------------------------------------------------------- 1. Hand Hygiene
+function submitEvaluation(data) {
+  return withLock_(function () {
+    var ss = getSS_(), t = now_();
+    var mKeys = ['m1', 'm2', 'm3', 'm4', 'm5'], sKeys = ['s1', 's2', 's3', 's4', 's5', 's6', 's7'];
+    var applicable = 0, done = 0;
+    mKeys.concat(sKeys).forEach(function (k) {
+      var v = String(data[k] || '');
+      if (v === '1' || v === '0') { applicable++; if (v === '1') done++; }   // N/A ไม่นำมาคิด
+    });
+    var pct = applicable ? Math.round(done / applicable * 10000) / 100 : 0;   // คำนวณซ้ำฝั่ง server
+    var isPass = pct >= CONFIG.TARGETS.HH;
+    var resultText = isPass ? 'ผ่าน' : 'ไม่ผ่าน';
+
+    var sh = getOrCreateSheet_(ss, CONFIG.SHEETS.HH, HEADERS.HH, '#0f766e');
+    sh.appendRow([t.full, data.evaluatorName, data.workGroup, data.department, data.staffType, data.otherStaffType || '-', '-',
+      data.m1, data.m2, data.m3, data.m4, data.m5, data.s1, data.s2, data.s3, data.s4, data.s5, data.s6, data.s7,
+      pct + '%', resultText, t.simple]);
+    styleResult_(sh, 20, 21, isPass);
+
+    appendVertical_(ss, 'HH ' + t.monthLabel, VERTICAL_LABELS.HH,
+      [t.simple, data.evaluatorName, data.workGroup, data.department, data.staffType, pct + '%', resultText,
+        data.m1, data.m2, data.m3, data.m4, data.m5, data.s1, data.s2, data.s3, data.s4, data.s5, data.s6, data.s7],
+      '#0f766e', 7, isPass);
+
+    return { success: true, percentage: pct, pass: isPass };
+  });
+}
+
+// ---------------------------------------------------------------- 2. Audit ขยะ
+function submitWasteAudit(data) {
+  return withLock_(function () {
+    var ss = getSS_(), t = now_();
+    var applicable = 0, done = 0;
+    ['w1', 'w2', 'w3', 'w4'].forEach(function (k) {
+      var v = String(data[k] || '');
+      if (v === 'ผ่าน' || v === 'ไม่ผ่าน') { applicable++; if (v === 'ผ่าน') done++; }
+    });
+    var pct = applicable ? Math.round(done / applicable * 100) : 0;
+    var isPass = pct >= CONFIG.TARGETS.WASTE;
+    var resultText = isPass ? 'ผ่าน' : 'ไม่ผ่าน';
+
+    var sh = getOrCreateSheet_(ss, CONFIG.SHEETS.WASTE, HEADERS.WASTE, '#be123c');
+    sh.appendRow([t.full, data.wEvaluatorName, data.wGroup, data.wDept, data.w1, data.w2, data.w3, data.w4, pct + '%', resultText, t.simple]);
+    styleResult_(sh, 9, 10, isPass);
+
+    appendVertical_(ss, 'Waste ' + t.monthLabel, VERTICAL_LABELS.WASTE,
+      [t.simple, data.wEvaluatorName, data.wGroup, data.wDept, pct + '%', resultText, data.w1, data.w2, data.w3, data.w4],
+      '#9f1239', 6, isPass);
+
+    return { success: true, percentage: pct, pass: isPass };
+  });
+}
+
+// ---------------------------------------------------------------- 3. อบรม / ปฐมนิเทศ
+function submitTraining(data) {
+  return withLock_(function () {
+    var ss = getSS_(), t = now_();
+    var isOrientation = data.trainType === 'orientation';
+    var total = parseInt(data.tTotal, 10) || 0, passed = parseInt(data.tPass, 10) || 0;
+    if (total <= 0) throw new Error('จำนวนเป้าหมายต้องมากกว่า 0');
+    var pct = Math.min(100, Math.round(passed / total * 100));
+    var target = isOrientation ? CONFIG.TARGETS.TRAIN_ORIENT : CONFIG.TARGETS.TRAIN_ANNUAL;
+    var isPass = pct >= target;
+    var typeText = isOrientation ? 'ปฐมนิเทศ' : 'อบรมประจำปี';
+    var resultText = isPass ? 'ผ่านเป้า' : 'ไม่ผ่าน';
+
+    var sh = getOrCreateSheet_(ss, CONFIG.SHEETS.TRAINING, HEADERS.TRAINING, '#1d4ed8');
+    sh.appendRow([t.full, typeText, data.tGroup, data.tDept, total, passed, pct + '%', resultText, t.simple]);
+    styleResult_(sh, null, 8, isPass);
+
+    appendVertical_(ss, 'Train ' + t.monthLabel, VERTICAL_LABELS.TRAINING,
+      [t.simple, typeText, data.tGroup, data.tDept, total, passed, pct + '%', resultText],
+      '#1e40af', 8, isPass, '#dbeafe', '#1e40af');
+
+    return { success: true, percentage: pct, pass: isPass };
+  });
+}
+
+// ---------------------------------------------------------------- 4. BCP
+function submitBCP(data) {
+  return withLock_(function () {
+    var ss = getSS_(), t = now_();
+    var sh = getOrCreateSheet_(ss, CONFIG.SHEETS.BCP, HEADERS.BCP, '#b45309');
+    sh.appendRow([t.full, data.bcpTopic, data.bcpDept, data.bcpDate, data.bcpLink || '']);
+
+    appendVertical_(ss, 'BCP ' + t.monthLabel, VERTICAL_LABELS.BCP,
+      [t.simple, data.bcpTopic, data.bcpDept, data.bcpDate, data.bcpLink ? 'มีเอกสารแนบ' : 'ไม่มี'],
+      '#92400e', null);
+
+    return { success: true };
+  });
+}
+
+// ---------------------------------------------------------------- ตั้งค่า / ข้อมูลสำหรับหน้าเว็บ
+/** อ่านรายชื่อกลุ่มงาน/หน่วยงานจากชีต (ถ้ายังไม่มีจะสร้างพร้อมตัวอย่าง) */
+function readDepartments_(ss) {
+  var name = CONFIG.SHEETS.DEPARTMENTS;
+  var sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    var rows = [['กลุ่มงาน', 'หน่วยงาน']];
+    CONFIG.SAMPLE_DEPARTMENTS.forEach(function (g) { g[1].forEach(function (d) { rows.push([g[0], d]); }); });
+    sh.getRange(1, 1, rows.length, 2).setValues(rows);
+    sh.getRange(1, 1, 1, 2).setBackground('#334155').setFontColor('white').setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.setColumnWidths(1, 2, 260);
+  }
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var vals = sh.getRange(2, 1, last - 1, 2).getDisplayValues();
+  var order = [], map = {};
+  vals.forEach(function (r) {
+    var g = String(r[0]).trim(), d = String(r[1]).trim();
+    if (!g || !d) return;
+    if (!map[g]) { map[g] = []; order.push(g); }
+    if (map[g].indexOf(d) === -1) map[g].push(d);
+  });
+  return order.map(function (g) { return { group: g, depts: map[g] }; });
+}
+
+/** ส่งค่าตั้งค่าให้หน้าเว็บ (ไม่ส่งรหัสผ่าน) */
+function getAppConfig() {
+  var cfg = {
+    hospitalName: CONFIG.HOSPITAL_NAME,
+    hospitalNameEn: CONFIG.HOSPITAL_NAME_EN,
+    unitName: CONFIG.UNIT_NAME,
+    ownerDept: CONFIG.OWNER_DEPT,
+    appTitle: CONFIG.APP_TITLE,
+    logoUrl: CONFIG.LOGO_URL,
+    announceDate: CONFIG.ANNOUNCE_DATE,
+    developerName: CONFIG.DEVELOPER_NAME,
+    developerPosition: CONFIG.DEVELOPER_POSITION,
+    targets: CONFIG.TARGETS,
+    fiscalYear: CONFIG.FISCAL_YEAR,
+    professions: CONFIG.PROFESSIONS,
+    bcpTopics: CONFIG.BCP_TOPICS,
+    originalCredit: ORIGINAL_CREDIT,
+    groups: []
+  };
+  try { cfg.groups = readDepartments_(getSS_()); }
+  catch (e) { cfg.error = e.toString(); }
+  return cfg;
+}
+
+/** ตรวจรหัสผ่านฝั่ง server (รหัสไม่ถูกส่งไปที่หน้าเว็บ) */
+function verifyAdmin(password) {
+  var real = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD') || CONFIG.ADMIN_PASSWORD;
+  if (String(password) === String(real)) {
+    var url = '';
+    try { url = getSS_().getUrl(); } catch (e) {}
+    return { ok: true, sheetUrl: url };
+  }
+  return { ok: false };
+}
+
+/** แปลงชีตเป็น Object */
+function getSheetDataAsObjects(sheet) {
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  var data = sheet.getDataRange().getDisplayValues();
+  var headers = data[0];
+  return data.slice(1).map(function (row) {
+    var obj = {};
+    headers.forEach(function (h, i) { var k = String(h).trim(); if (k) obj[k] = row[i]; });
+    return obj;
+  });
+}
+
+/** ดึงข้อมูลทั้ง 4 โมดูลสำหรับ Dashboard */
+function getData() {
+  try {
+    var ss = getSS_();
+    return {
+      handHygiene: getSheetDataAsObjects(ss.getSheetByName(CONFIG.SHEETS.HH)),
+      waste: getSheetDataAsObjects(ss.getSheetByName(CONFIG.SHEETS.WASTE)),
+      training: getSheetDataAsObjects(ss.getSheetByName(CONFIG.SHEETS.TRAINING)),
+      bcp: getSheetDataAsObjects(ss.getSheetByName(CONFIG.SHEETS.BCP))
+    };
+  } catch (e) {
+    return { handHygiene: [], waste: [], training: [], bcp: [], error: e.toString() };
+  }
+}
