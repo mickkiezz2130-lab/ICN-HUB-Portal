@@ -43,6 +43,18 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .switch{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:700}.switch input{width:22px;height:22px;accent-color:var(--teal)}
 .hint{font-size:14px;color:var(--mute)}
 .gate{max-width:420px;margin:40px auto;text-align:center}
+.sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:18px}
+@media(max-width:900px){.sum{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 10px 22px -16px rgba(0,40,35,.5)}
+.sum b{display:block;font-size:28px;font-weight:800;color:var(--teal);font-variant-numeric:tabular-nums;line-height:1.2}.sum span{font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:6px;margin-top:20px;border-bottom:2px solid var(--line);overflow-x:auto}
+.tabs button{font:700 16px Sarabun,sans-serif;border:0;background:none;color:var(--mute);padding:10px 16px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--teal);border-bottom-color:var(--teal)}
+.tabs .cnt{background:var(--soft);border-radius:99px;padding:0 8px;font-size:13px;margin-left:6px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tools input{max-width:360px}
+select.st{font:14px Sarabun,sans-serif;padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:36px}
+.small{font-size:13px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 </head>
@@ -62,8 +74,15 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <h1>จัดการระบบอื่นๆ</h1>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="systems.html" target="_blank" rel="noopener">ดูหน้าเว็บจริง</a><button class="btn" type="button" id="newBtn">+ เพิ่มระบบใหม่</button><button class="btn ghost" type="button" id="logout">ออกจากระบบ</button></div>
     </div>
+    <div class="sum" id="sum"></div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-tab="tabSys">ระบบอื่นๆ <span class="cnt" id="cSys">0</span></button>
+      <button type="button" role="tab" aria-selected="false" data-tab="tabReq">รายชื่อผู้ขอใช้ระบบ <span class="cnt" id="cReq">–</span></button>
+      <button type="button" role="tab" aria-selected="false" data-tab="tabDl">ประวัติดาวน์โหลด <span class="cnt" id="cDl">–</span></button>
+    </div>
+    <div id="tabSys">
     <section class="card"><h2>รายการระบบ</h2>
-      <div style="overflow-x:auto"><table class="stack"><thead><tr><th>ลำดับ</th><th>ชื่อระบบ</th><th>สถานะ</th><th>ดาวน์โหลด</th><th style="text-align:right">หัวใจ</th><th style="text-align:right">ทำสำเนา</th><th style="text-align:right">ดูคลิป</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="8" class="hint">กำลังโหลด…</td></tr></tbody></table></div>
+      <div style="overflow-x:auto"><table class="stack"><thead><tr><th>ลำดับ</th><th>ชื่อระบบ</th><th>สถานะ</th><th>ดาวน์โหลด</th><th style="text-align:right">หัวใจ</th><th style="text-align:right">ดูคลิป</th><th style="text-align:right">กดดาวน์โหลด</th><th style="text-align:right">ดาวน์โหลดสำเร็จ</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="9" class="hint">กำลังโหลด…</td></tr></tbody></table></div>
     </section>
 
     <section class="card" id="editor" hidden>
@@ -87,6 +106,16 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
         <div class="msg" id="saveMsg" aria-live="polite"></div>
       </form>
     </section>
+    </div>
+    <div id="tabReq" hidden><section class="card">
+      <div class="tools"><h2 style="margin-right:auto">รายชื่อผู้ขอใช้ระบบ</h2><input id="qReq" type="text" placeholder="ค้นหา ชื่อ โรงพยาบาล จังหวัด เลขที่คำขอ" aria-label="ค้นหาผู้ขอใช้ระบบ"></div>
+      <p class="small" style="margin:0 0 8px">แบบฟอร์มที่ส่งครบ ระบบอนุมัติอัตโนมัติ เปลี่ยนเป็น “ไม่อนุมัติ” เพื่อยกเลิกสิทธิ์ดาวน์โหลดได้</p>
+      <div style="overflow-x:auto"><table class="stack"><thead><tr><th>เลขที่ / วันที่</th><th>ผู้ขอ</th><th>โรงพยาบาล</th><th>ระบบที่ขอ / วัตถุประสงค์</th><th>สถานะ</th><th>เอกสาร</th></tr></thead><tbody id="reqRows"><tr><td colspan="6" class="hint">กำลังโหลด…</td></tr></tbody></table></div>
+    </section></div>
+    <div id="tabDl" hidden><section class="card">
+      <div class="tools"><h2 style="margin-right:auto">ประวัติดาวน์โหลดสำเร็จ</h2><input id="qDl" type="text" placeholder="ค้นหา ชื่อ โรงพยาบาล ระบบ" aria-label="ค้นหาประวัติดาวน์โหลด"></div>
+      <div style="overflow-x:auto"><table class="stack"><thead><tr><th>วันเวลา</th><th>ระบบ</th><th>ผู้ดาวน์โหลด</th><th>โรงพยาบาล</th><th>เลขที่คำขอ</th></tr></thead><tbody id="dlRows"><tr><td colspan="5" class="hint">กำลังโหลด…</td></tr></tbody></table></div>
+    </section></div>
   </div>
 </div></main>
 <script src="config.js"></script>
@@ -107,7 +136,7 @@ $('gateForm').addEventListener('submit',async e=>{
     try{sessionStorage.setItem('ick_admin',c)}catch(x){}open_()}catch(x){CODE='';$('gateMsg').textContent=x.message}
 });
 $('logout').addEventListener('click',()=>{try{sessionStorage.removeItem('ick_admin')}catch(e){}CODE='';$('panel').hidden=true;$('gate').hidden=false;$('code').value=''});
-function open_(){$('gate').hidden=true;$('panel').hidden=false;load()}
+function open_(){$('gate').hidden=true;$('panel').hidden=false;load();loadReq()}
 
 async function load(){
   try{const r=await post({action:'adminSystems'});if(r.auth){$('logout').click();return}LIST=r.list||[];rows()}
@@ -117,9 +146,10 @@ function rows(){
   $('rows').innerHTML=LIST.length?LIST.map((s,i)=>`<tr><td data-l="ลำดับ">${esc(s.order)}</td><td data-l="ชื่อระบบ"><b>${esc(s.name)}</b><div class="hint">${(s.images||[]).length} รูป${s.clipUrl?' · มีคลิป':''}${s.copyUrl?' · มีลิงก์ทำสำเนา':''}</div></td>
     <td data-l="สถานะ"><span class="tag ${s.visible?'':'off'}">${s.visible?'แสดง':'ซ่อน'}</span></td>
     <td data-l="ดาวน์โหลด"><button class="btn ${s.open?'':'ghost'} sm" type="button" data-op="${i}" title="กดเพื่อสลับ">${s.open?'🔓 เปิดอยู่':'🔒 ล็อกอยู่'}</button></td>
-    <td class="num" data-l="หัวใจ">${fmt(s.likes)}</td><td class="num" data-l="ทำสำเนา">${fmt(s.copies)}</td><td class="num" data-l="ดูคลิป">${fmt(s.clips)}</td>
+    <td class="num" data-l="หัวใจ">${fmt(s.likes)}</td><td class="num" data-l="ดูคลิป">${fmt(s.clips)}</td><td class="num" data-l="กดดาวน์โหลด">${fmt(s.dlClicks)}</td><td class="num" data-l="ดาวน์โหลดสำเร็จ">${fmt(s.copies)}</td>
     <td data-l=""><button class="btn sm" type="button" data-ed="${i}">แก้ไข</button> <button class="btn ghost sm" type="button" data-tg="${i}">${s.visible?'ซ่อน':'แสดง'}</button></td></tr>`).join('')
-    :'<tr><td colspan="8" class="hint">ยังไม่มีระบบ กด “+ เพิ่มระบบใหม่”</td></tr>';
+    :'<tr><td colspan="9" class="hint">ยังไม่มีระบบ กด “+ เพิ่มระบบใหม่” เพิ่มได้ไม่จำกัด</td></tr>';
+  $('cSys').textContent=LIST.length;summary();
 }
 $('rows').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-ed]'),tg=e.target.closest('[data-tg]'),op=e.target.closest('[data-op]');
@@ -166,6 +196,50 @@ $('sysForm').addEventListener('submit',async e=>{
     m.textContent='✓ บันทึกแล้ว';m.className='msg ok';$('editor').hidden=true;load();
   }catch(x){m.textContent=x.message;m.className='msg bad'}
   $('saveBtn').disabled=false;
+});
+/* ---------- แท็บ ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['tabSys','tabReq','tabDl'].forEach(id=>$(id).hidden=id!==b.dataset.tab);
+  if(b.dataset.tab!=='tabSys')loadReq();
+}));
+/* ---------- สรุปยอด ---------- */
+let REQ=[],DL=[],LEARN=0;
+const sumUp=k=>LIST.reduce((a,s)=>a+(Number(s[k])||0),0);
+function summary(){
+  $('sum').innerHTML=[[LIST.length,'ระบบทั้งหมด'],[REQ.length,'คำขอใช้ระบบ'],[sumUp('clips'),'ยอดดูคลิป'],[sumUp('dlClicks'),'ยอดกดดาวน์โหลด'],[sumUp('copies'),'ดาวน์โหลดสำเร็จ'],[sumUp('likes'),'ยอดหัวใจ']]
+    .map(([n,t])=>`<div><b>${fmt(n)}</b><span>${t}</span></div>`).join('');
+}
+/* ---------- รายชื่อผู้ขอ / ประวัติดาวน์โหลด ---------- */
+const STATUS=['อนุมัติอัตโนมัติ','อนุมัติ','รอพิจารณา','ไม่อนุมัติ'];
+const has=(o,q)=>!q||Object.values(o).join(' ').toLowerCase().includes(q.toLowerCase());
+const link=(u,t)=>/^https:\/\//.test(String(u||''))?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';
+async function loadReq(){
+  try{const r=await post({action:'adminRequests'});if(r.auth){$('logout').click();return}if(!r.ok)throw new Error(r.error);
+    REQ=r.requests||[];DL=r.downloads||[];LEARN=r.learners||0;$('cReq').textContent=REQ.length;$('cDl').textContent=DL.length;drawReq();drawDl();summary()}
+  catch(x){$('reqRows').innerHTML=`<tr><td colspan="6" class="msg bad">${esc(x.message)}</td></tr>`}
+}
+function drawReq(){
+  const q=$('qReq').value.trim(),rows=REQ.filter(r=>has(r,q));
+  $('reqRows').innerHTML=rows.length?rows.map(r=>`<tr>
+    <td data-l="เลขที่"><b>${esc(r.no)}</b><div class="small">${esc(r.time)}</div></td>
+    <td data-l="ผู้ขอ"><b>${esc(r.name)}</b><div class="small">${esc(r.position)}<br>${esc(r.dept)}<br>โทร ${esc(r.phone)}${r.email?' · '+esc(r.email):''}</div></td>
+    <td data-l="โรงพยาบาล">${esc(r.hospital)}<div class="small">จ.${esc(r.province)}</div></td>
+    <td data-l="ระบบที่ขอ">${esc(r.systems)}<div class="small">${esc(String(r.purposes).split(' | ').join(' · '))}</div></td>
+    <td data-l="สถานะ"><select class="st" data-no="${esc(r.no)}" aria-label="สถานะคำขอ ${esc(r.no)}">${STATUS.map(s=>`<option${s===r.status?' selected':''}>${s}</option>`).join('')}</select></td>
+    <td data-l="เอกสาร">${link(r.memo,'บันทึกข้อความ')}${r.memo&&r.sign?'<br>':''}${link(r.sign,'ลายเซ็น')}</td></tr>`).join('')
+    :`<tr><td colspan="6" class="hint">${REQ.length?'ไม่พบตามคำค้น':'ยังไม่มีผู้ขอใช้ระบบ'}</td></tr>`;
+}
+function drawDl(){
+  const q=$('qDl').value.trim(),rows=DL.filter(r=>has(r,q));
+  $('dlRows').innerHTML=rows.length?rows.map(r=>`<tr><td data-l="วันเวลา">${esc(r.time)}</td><td data-l="ระบบ">${esc(r.system)}</td><td data-l="ผู้ดาวน์โหลด">${esc(r.name)}</td><td data-l="โรงพยาบาล">${esc(r.hospital)}</td><td data-l="เลขที่คำขอ">${esc(r.no)}</td></tr>`).join('')
+    :`<tr><td colspan="5" class="hint">${DL.length?'ไม่พบตามคำค้น':'ยังไม่มีการดาวน์โหลด'}</td></tr>`;
+}
+$('qReq').addEventListener('input',drawReq);$('qDl').addEventListener('input',drawDl);
+$('reqRows').addEventListener('change',async e=>{
+  const s=e.target.closest('select.st');if(!s)return;s.disabled=true;
+  const r=await post({action:'setRequestStatus',no:s.dataset.no,status:s.value}).catch(x=>({ok:false,error:x.message}));
+  s.disabled=false;if(!r.ok){alert(r.error);loadReq()}else{const x=REQ.find(q=>q.no===s.dataset.no);if(x)x.status=s.value;s.style.borderColor=s.value==='ไม่อนุมัติ'?'#be123c':'#059669'}
 });
 if(CODE)post({action:'checkCode'}).then(r=>{if(r.ok)open_()}).catch(()=>{});
 }

@@ -48,6 +48,8 @@ h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
 .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
 .body h3{font-size:21px;font-weight:800}
 .body p{margin:0;color:var(--mute);font-size:15.5px;flex:1}
+.vlink{background:none;border:0;padding:0;font:600 14px Sarabun,sans-serif;color:var(--teal);text-decoration:underline;cursor:pointer;align-self:flex-start;min-height:32px}
+.vlink:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .btn{font:700 15px Sarabun,sans-serif;border:0;border-radius:12px;padding:9px 14px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--teal);color:#fff;position:relative;overflow:hidden}
 .btn.ghost{background:var(--soft);color:var(--ink)}
@@ -108,7 +110,7 @@ footer{color:var(--mute);font-size:14px;text-align:center}
   <p>ดูรูปตัวอย่างและคลิปแนะนำได้ทุกระบบ ส่วนการดาวน์โหลด/ทำสำเนา ต้องกรอกแบบขออนุญาตใช้ระบบให้ครบก่อน ระบบจะตรวจสอบและปลดล็อกให้อัตโนมัติ</p>
   <div class="steps">
     <div class="step"><b>1</b><span><a href="request.html">กรอกแบบขออนุญาตใช้ระบบ</a> เลือกระบบที่ต้องการ ลงลายมือชื่อ แล้วกดส่ง</span></div>
-    <div class="step"><b>2</b><span>กลับมาที่หน้านี้ กด “ดาวน์โหลด” แล้วกรอกชื่อ นามสกุล โรงพยาบาลเดียวกับในแบบฟอร์ม</span></div>
+    <div class="step"><b>2</b><span>กลับมาที่หน้านี้ กด “ดาวน์โหลด” ถ้ายังไม่เคยกรอกแบบฟอร์ม ระบบจะพาไปหน้าแบบฟอร์มให้อัตโนมัติ</span></div>
     <div class="step"><b>3</b><span>ระบบตรวจพบแบบฟอร์มครบถ้วน ปลดล็อกลิงก์ทำสำเนาให้ทันที 🔓</span></div>
   </div>
 </div></header>
@@ -179,7 +181,7 @@ function render(){
         <div class="acts">${dlBtn(s)}
           ${safeUrl(s.clipUrl)?`<button class="btn ghost" type="button" data-act="clip">▶ ดูคลิป <span class="n">${fmt(s.clips)}</span></button>`:''}
           <button class="btn heart${liked.has(s.id)?' on':''}" type="button" data-act="like" aria-pressed="${liked.has(s.id)}" aria-label="ถูกใจ ${esc(s.name)}">${heartSvg}<span class="n">${fmt(s.likes)}</span></button>
-        </div></div></article>`}).join('');
+        </div>${s.hasCopy&&s.open&&!unlocked[s.id]?'<button class="vlink" type="button" data-act="verify">เคยกรอกแบบขออนุญาตแล้ว (จากเครื่องอื่น)? ยืนยันชื่อเพื่อดาวน์โหลด</button>':''}</div></article>`}).join('');
   g.querySelectorAll('.track').forEach(t=>t.addEventListener('scroll',()=>{const k=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j===k))},{passive:true}));
   const io=new IntersectionObserver(es=>es.forEach((e,k)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('in'),k*90);io.unobserve(e.target)}}),{threshold:.12});
   g.querySelectorAll('.card').forEach(c=>io.observe(c));
@@ -227,6 +229,20 @@ function success(s,url,no){
     <p style="font-size:14px;color:var(--mute);margin-top:10px">กด “ทำสำเนา” ในหน้าที่เปิดขึ้น ระบบจะคัดลอกไปไว้ใน Google Drive ของท่าน</p></div>`;
   confetti();render();
 }
+function goRequest(s){
+  toast('📝 ต้องกรอกแบบขออนุญาตใช้ระบบก่อน กำลังพาไปหน้าแบบฟอร์ม…');
+  setTimeout(()=>{location.href='request.html?sys='+encodeURIComponent(s.name)},1500);
+}
+async function autoVerify(s,me,b){
+  const old=b.innerHTML;b.disabled=true;b.innerHTML='<span class="spin"></span> กำลังตรวจแบบฟอร์มของคุณ…';
+  try{
+    const r=await post({action:'unlock',id:s.id,first:me.first,last:me.last,hospital:me.hospital});
+    if(r.ok){cur=s;$('ulName').textContent=s.name;$('ulModal').hidden=false;success(s,r.url,r.no)}
+    else if(r.reason==='noform'||r.reason==='notincluded'||r.reason==='input')goRequest(s);
+    else toast('⛔ '+(r.error||'ตรวจสอบไม่สำเร็จ'));
+  }catch(x){toast('เชื่อมต่อไม่ได้ ลองอีกครั้ง')}
+  b.disabled=false;b.innerHTML=old;
+}
 $('ulForm').addEventListener('submit',async e=>{
   e.preventDefault();hosState();
   const first=$('uFirst').value.trim(),last=$('uLast').value.trim(),btn=$('ulBtn');
@@ -256,9 +272,13 @@ $('grid').addEventListener('click',async e=>{
     if(API)post({action:'like',id:s.id}).then(r=>{if(r.ok){s.likes=r.n;b.querySelector('.n').textContent=fmt(r.n)}}).catch(()=>{});
   }
   if(b.dataset.act==='closed')toast('🔒 ผู้ดูแลยังไม่เปิดให้ดาวน์โหลดระบบนี้ ดูรูปและคลิปได้ตามปกติ');
+  if(b.dataset.act==='verify')openUnlock(s);
   if(b.dataset.act==='dl'){
+    if(API)post({action:'dlClick',id:s.id}).catch(()=>{});
     if(unlocked[s.id]&&safeUrl(unlocked[s.id])){window.open(unlocked[s.id],'_blank','noopener');return}
-    openUnlock(s);
+    const me=ls.get('ick_requester',null);
+    if(API&&me&&me.first&&me.last&&me.hospital){autoVerify(s,me,b);return}
+    goRequest(s);
   }
   if(b.dataset.act==='clip'){
     const id=ytId(s.clipUrl);s.clips++;b.querySelector('.n').textContent=fmt(s.clips);
