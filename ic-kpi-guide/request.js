@@ -137,10 +137,26 @@ $('sigFile').addEventListener('change', e => {
     const s = Math.min(1, 900 / img.width, 400 / img.height), c = document.createElement('canvas');
     c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
-    uploaded = c.toDataURL('image/jpeg', 0.88); $('upPrev').src = uploaded; $('upPrev').hidden = false; msg.textContent = '✓ แนบลายเซ็นแล้ว'; queue();
+    uploaded = trimSig(c).toDataURL('image/jpeg', 0.88); $('upPrev').src = uploaded; $('upPrev').hidden = false; msg.textContent = '✓ แนบลายเซ็นแล้ว'; queue();
   };
   img.src = URL.createObjectURL(f);
 });
+/* ตัดขอบว่างรอบลายเซ็นออก ให้ลายเซ็นอยู่กึ่งกลางและชิดชื่อ ไม่ลอย */
+function trimSig(c) {
+  const x = c.getContext('2d'), w = c.width, h = c.height, d = x.getImageData(0, 0, w, h).data;
+  const lum = i => d[i] * .299 + d[i + 1] * .587 + d[i + 2] * .114;
+  const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + w - 1) * 4].map(lum).sort((a, b) => a - b);
+  const cut = (corners[1] + corners[2]) / 2 - 60;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y += 2) for (let xx = 0; xx < w; xx += 2) {
+    if (lum((y * w + xx) * 4) < cut) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  if (x1 < 0 || x1 - x0 < 10) return c;
+  const p = 10; x0 = Math.max(0, x0 - p); y0 = Math.max(0, y0 - p); x1 = Math.min(w, x1 + p); y1 = Math.min(h, y1 + p);
+  const o = document.createElement('canvas'); o.width = x1 - x0; o.height = y1 - y0;
+  o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  return o;
+}
 function signature() {
   if (mode === 'upload') return uploaded;
   if (!inked) return '';
@@ -148,7 +164,7 @@ function signature() {
   const c = document.createElement('canvas'), s = Math.min(1, 900 / pad.width);
   c.width = Math.round(pad.width * s); c.height = Math.round(pad.height * s);
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(pad, 0, 0, c.width, c.height);
-  return (sigCache = c.toDataURL('image/png'));
+  return (sigCache = trimSig(c).toDataURL('image/png'));
 }
 
 /* ---------- รวบรวมข้อมูล ---------- */
@@ -185,7 +201,7 @@ function texts(m) {
     p2: `ในการนี้ ข้าพเจ้าจึงขออนุญาตนำ${sys} ไปใช้ โดยมีวัตถุประสงค์${purp} ขอบเขตการใช้งาน ได้แก่ ${th(m.scope) || DOTS} กำหนดเริ่มใช้งานประมาณวันที่ ${thaiDate(m.start)} ทั้งนี้ ข้าพเจ้าขอรับรองว่าจะปฏิบัติตามเงื่อนไขการใช้ระบบตามรายละเอียดที่ส่งมาพร้อมนี้ทุกประการ`,
     p3: 'จึงเรียนมาเพื่อโปรดพิจารณาอนุญาต',
     signName: `(${fullName(m) || '                                        '})`, signPos: `ตำแหน่ง ${m.pos || DOTS}`,
-    coord: `ผู้ประสานงาน ${m.coord || fullName(m) || DOTS}  โทร ${th(m.coordPhone || m.phone) || '..................'}`,
+    coord: `ผู้ประสานงาน ${m.coord || fullName(m) || DOTS}  โทร ${th(m.coordPhone || m.phone) || '..................'}${m.email ? '  อีเมล ' + m.email : ''}`,
     email: m.email ? `อีเมล ${m.email}` : '',
     reqLine: m.no ? `เลขที่คำขอในระบบ ${th(m.no)}` : '',
     head2: 'รายละเอียดการขออนุญาตใช้ระบบสารสนเทศ IC KPI System',
@@ -215,7 +231,7 @@ function preview() {
     <p class="ind">${esc(t.p2)}</p>
     <p class="ind">${esc(t.p3)}</p>
     <div class="sig">${sigHtml}<p>${esc(t.signName)}</p><p>${esc(t.signPos)}</p></div>
-    <div class="coord"><p>${esc(t.coord)}</p>${t.email ? `<p>${esc(t.email)}</p>` : ''}${t.reqLine ? `<p>${esc(t.reqLine)}</p>` : ''}</div>
+    <div class="coord">${esc(t.coord)}</div>
   </div>
   <div class="page">
     <h3>${esc(t.head2)}</h3>
@@ -266,13 +282,13 @@ async function buildDocx(m) {
   const t = texts(m), FONT = 'TH SarabunIT๙', F = { ascii: FONT, hAnsi: FONT, cs: FONT, eastAsia: FONT };
   const LANG = { value: 'th-TH', bidirectional: 'th-TH', eastAsia: 'th-TH' };
   const R = (text, o = {}) => new TextRun({ text: brk(text), font: F, size: o.size || 32, sizeComplexScript: o.size || 32, bold: !!o.bold, boldComplexScript: !!o.bold, language: LANG });
-  const P = (kids, o = {}) => new Paragraph({ children: [].concat(kids), alignment: o.al, indent: o.ind, spacing: { before: o.b || 0, after: o.a || 0 }, tabStops: o.tabs, border: o.dot ? { bottom: { style: BorderStyle.DOTTED, size: 6, color: '000000', space: o.dot } } : undefined, pageBreakBefore: !!o.pb, keepNext: !!o.kn });
+  const P = (kids, o = {}) => new Paragraph({ children: [].concat(kids), alignment: o.al, indent: o.ind, spacing: { before: o.b || 0, after: o.a || 0 }, tabStops: o.tabs, border: o.dot ? { bottom: { style: BorderStyle.DOTTED, size: 6, color: '000000', space: o.dot } } : o.border ? { top: { style: BorderStyle.SINGLE, size: 4, color: '999999', space: 2 } } : undefined, pageBreakBefore: !!o.pb, keepNext: !!o.kn });
   const SP = () => new Paragraph({ children: [new TextRun({ text: '', size: 2 })], spacing: { before: 0, after: 0, line: 40, lineRule: 'exact' } });
   const garuda = new Uint8Array(await (await fetch('garuda.png')).arrayBuffer());
   let sigRun = R(' ');
-  if (m.sig) { const [w, h] = await imgSize(m.sig); const s = Math.min(170 / w, 56 / h); sigRun = new ImageRun({ type: m.sig.startsWith('data:image/png') ? 'png' : 'jpg', data: dataUrlBytes(m.sig), transformation: { width: Math.round(w * s), height: Math.round(h * s) } }); }
+  if (m.sig) { const [w, h] = await imgSize(m.sig); const s = Math.min(150 / w, 48 / h); sigRun = new ImageRun({ type: m.sig.startsWith('data:image/png') ? 'png' : 'jpg', data: dataUrlBytes(m.sig), transformation: { width: Math.round(w * s), height: Math.round(h * s) } }); }
   const SIG = 3969, body = { firstLine: 1418 };
-  const sigBlock = () => [P(sigRun, { al: AlignmentType.CENTER, ind: { left: SIG }, b: 360 }), P(R(t.signName), { al: AlignmentType.CENTER, ind: { left: SIG } }), P(R(t.signPos), { al: AlignmentType.CENTER, ind: { left: SIG } })];
+  const sigBlock = () => [P(sigRun, { al: AlignmentType.CENTER, ind: { left: SIG }, b: 480, kn: true }), P(R(t.signName), { al: AlignmentType.CENTER, ind: { left: SIG }, kn: true }), P(R(t.signPos), { al: AlignmentType.CENTER, ind: { left: SIG } })];
   const W = [700, 3971, 850, 850, 850, 850, 1000];
   const cell = (text, w, o = {}) => new TableCell({ width: { size: w, type: WidthType.DXA }, columnSpan: o.cs, rowSpan: o.rs, verticalAlign: VerticalAlign.CENTER, children: [P(R(text, { size: o.size || 28, bold: o.bold }), { al: o.al ?? AlignmentType.CENTER })] });
   const sysRows = (m.systems.length ? m.systems : ['']).concat(['']).map((s, i) => new TableRow({ children: [cell(s ? th(i + 1) : '', W[0]), cell(s, W[1], { al: AlignmentType.LEFT }), ...METHODS.map((_, j) => cell(s && m.methods.includes(j) ? '✓' : '', W[2 + j])), cell('', W[6])] }));
@@ -286,7 +302,9 @@ async function buildDocx(m) {
     creator: 'IC KPI System โรงพยาบาลบุรีรัมย์', title: 'บันทึกข้อความ ' + t.subject,
     styles: { default: { document: { run: { font: F, size: 32, sizeComplexScript: 32, language: { value: 'th-TH', bidirectional: 'th-TH', eastAsia: 'th-TH' } } } } },
     sections: [{
-      properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, right: 1134, bottom: 1134, left: 1701 } } },
+      properties: { titlePage: true, page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, right: 1134, bottom: 1134, left: 1701, footer: 567 } } },
+      // ผู้ประสานงาน = ท้ายกระดาษหน้าแรก บรรทัดเดียว ตัวเล็ก ไม่ทับลายเซ็น
+      footers: { first: new D.Footer({ children: [P(R(t.coord, { size: 22 }), { border: true, al: AlignmentType.CENTER, ind: { left: -567, right: -567 } })] }), default: new D.Footer({ children: [P(R(''))] }) },
       children: [
         P([new ImageRun({ type: 'png', data: garuda, transformation: { width: 57, height: 64 }, floating: { horizontalPosition: { relative: HorizontalPositionRelativeFrom.MARGIN, offset: 0 }, verticalPosition: { relative: VerticalPositionRelativeFrom.PARAGRAPH, offset: 0 }, wrap: { type: TextWrappingType.NONE }, allowOverlap: true } }), R('บันทึกข้อความ', { size: 58, bold: true })], { al: AlignmentType.CENTER, b: 160, a: 160 }),
         P([R('ส่วนราชการ', { size: 40, bold: true }), R('  ' + t.part)], { dot: 1 }),
@@ -300,9 +318,6 @@ async function buildDocx(m) {
         P(R(t.p2), { al: AlignmentType.THAI_DISTRIBUTE, ind: body, b: 120 }),
         P(R(t.p3), { ind: body, b: 120 }),
         ...sigBlock(),
-        P(R(t.coord, { size: 28 }), { b: 600 }),
-        ...(t.email ? [P(R(t.email, { size: 28 }))] : []),
-        ...(t.reqLine ? [P(R(t.reqLine, { size: 28 }))] : []),
 
         P(R(t.head2, { size: 36, bold: true }), { al: AlignmentType.CENTER, pb: true }),
         P(R(t.sub2), { al: AlignmentType.CENTER, a: 120 }),
