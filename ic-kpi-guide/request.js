@@ -126,7 +126,10 @@ function signature() {
 $('fTitle').addEventListener('change', e => { $('fTitleOther').hidden = e.target.value !== 'อื่นๆ'; });
 document.querySelectorAll('input[name=sys]').forEach(i => i.addEventListener('change', () => { $('sysOther').hidden = !sel('sys').includes(SYSTEMS.length - 1); }));
 document.querySelectorAll('input[name=purp]').forEach(i => i.addEventListener('change', () => { $('purpOther').hidden = !sel('purp').includes(PURPOSES.length - 1); }));
-let reqNo = '';
+let reqNo = '', partDirty = false;
+const autoPart = () => [$('fDept').value.trim(), chosen || $('hosIn').value.trim(), $('fProv').value ? 'จังหวัด' + $('fProv').value : ''].filter(Boolean).join(' ');
+$('fPart').addEventListener('input', () => { partDirty = $('fPart').value.trim() !== ''; });
+function syncPart() { if (!partDirty) $('fPart').value = autoPart(); }
 function model() {
   const v = id => $(id).value.trim();
   const tSel = v('fTitle'), title = tSel === 'อื่นๆ' ? v('fTitleOther') : tSel;
@@ -134,7 +137,7 @@ function model() {
   const purposes = sel('purp').map(i => i === PURPOSES.length - 1 ? (v('purpOther') ? (/^เพื่อ/.test(v('purpOther')) ? v('purpOther') : 'เพื่อ' + v('purpOther')) : '') : PURPOSES[i]).filter(Boolean);
   return {
     title, first: v('fFirst'), last: v('fLast'), pos: v('fPos'), dept: v('fDept'), hospital: chosen || v('hosIn'), province: v('fProv'),
-    phone: v('fPhone'), email: v('fEmail'), docNo: v('fNo'), date: v('fDate'), to: v('fTo'), systems, methods: sel('meth'),
+    part: v('fPart'), phone: v('fPhone'), email: v('fEmail'), docNo: v('fNo'), date: v('fDate'), to: v('fTo'), systems, methods: sel('meth'),
     purpIdx: sel('purp'), purpOther: v('purpOther'), purposes, scope: v('fScope'), start: v('fStart'), coord: v('fCoord'), coordPhone: v('fCoordPhone'),
     sig: signature(), no: reqNo
   };
@@ -145,7 +148,7 @@ function texts(m) {
   const sys = m.systems.length ? m.systems.join(' และ') : DOTS;
   const purp = !m.purposes.length ? 'เพื่อ' + DOTS : m.purposes.length === 1 ? m.purposes[0] : m.purposes.map((p, i) => `(${th(i + 1)}) ${p}`).join(' ');
   return {
-    part: `${m.dept || DOTS} ${hosp} ${prov} โทร ${m.phone ? th(m.phone) : '..................'}`,
+    part: `${m.part || DOTS} โทร ${m.phone ? th(m.phone) : '..................'}`,
     no: m.docNo ? th(m.docNo) : '......................................', date: thaiDate(m.date),
     subject: 'ขออนุญาตใช้ระบบสารสนเทศ IC KPI System ของโรงพยาบาลบุรีรัมย์',
     to: m.to || DOTS,
@@ -167,6 +170,7 @@ function texts(m) {
 
 /* ---------- ตัวอย่างบนหน้าจอ ---------- */
 function preview() {
+  syncPart();
   const m = model(), t = texts(m);
   const rows = (m.systems.length ? m.systems : ['']).concat(['']).map((s, i) => `<tr><td class="c">${s ? th(i + 1) : ''}</td><td>${esc(s)}</td>${METHODS.map((_, j) => `<td class="c">${s && m.methods.includes(j) ? '✓' : ''}</td>`).join('')}<td></td></tr>`).join('');
   const purpList = PURPOSES.map((p, i) => `<li>${m.purpIdx.includes(i) ? '☑' : '☐'} ${esc(i === PURPOSES.length - 1 ? 'อื่นๆ ' + (m.purpOther || '......................................') : p)}</li>`).join('');
@@ -305,6 +309,7 @@ $('useForm').addEventListener('submit', async e => {
   if (!m.first || !m.last) return fail('กรุณากรอกชื่อและนามสกุล', m.first ? $('fLast') : $('fFirst'));
   if (!m.pos) return fail('กรุณากรอกตำแหน่ง', $('fPos'));
   if (!m.dept) return fail('กรุณากรอกกลุ่มงาน / หน่วยงาน', $('fDept'));
+  if (!m.part) return fail('กรุณากรอกส่วนราชการ', $('fPart'));
   if (!chosen) return fail('กรุณาเลือกโรงพยาบาลจากรายการ (ต้องเป็นโรงพยาบาลที่มีอยู่จริงในประเทศไทย)', hosIn);
   if (!m.province) return fail('กรุณาเลือกจังหวัด', $('fProv'));
   if (!m.phone) return fail('กรุณากรอกโทรศัพท์', $('fPhone'));
