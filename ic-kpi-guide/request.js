@@ -23,7 +23,7 @@ const TERMS = [
   'ผู้พัฒนาสงวนสิทธิ์ในการยกเลิกการอนุญาต หากพบว่าไม่ปฏิบัติตามเงื่อนไข'
 ];
 const NOTE = 'ระบบ IC KPI System เป็นระบบที่ใช้ในงานราชการ และมีลิขสิทธิ์ของงานป้องกันและควบคุมการติดเชื้อ กลุ่มภารกิจด้านการพยาบาล โรงพยาบาลบุรีรัมย์ การนำข้อมูลหรือระบบไปใช้ทุกกรณี จำเป็นต้องกรอกแบบฟอร์มขออนุญาตและได้รับอนุญาตก่อน';
-const PROVINCES = 'กรุงเทพมหานคร กระบี่ กาญจนบุรี กาฬสินธุ์ กำแพงเพชร ขอนแก่น จันทบุรี ฉะเชิงเทรา ชลบุรี ชัยนาท ชัยภูมิ ชุมพร เชียงราย เชียงใหม่ ตรัง ตราด ตาก นครนายก นครปฐม นครพนม นครราชสีมา นครศรีธรรมราช นครสวรรค์ นนทบุรี นราธิวาส น่าน บึงกาฬ บุรีรัมย์ ปทุมธานี ประจวบคีรีขันธ์ ปราจีนบุรี ปัตตานี พระนครศรีอยุธยา พะเยา พังงา พัทลุง พิจิตร พิษณุโลก เพชรบุรี เพชรบูรณ์ แพร่ ภูเก็ต มหาสารคาม มุกดาหาร แม่ฮ่องสอน ยะลา ยโสธร ร้อยเอ็ด ระนอง ระยอง ราชบุรี ลพบุรี ลำปาง ลำพูน เลย ศรีสะเกษ สกลนคร สงขลา สตูล สมุทรปราการ สมุทรสงคราม สมุทรสาคร สระแก้ว สระบุรี สิงห์บุรี สุโขทัย สุพรรณบุรี สุราษฎร์ธานี สุรินทร์ หนองคาย หนองบัวลำภู อ่างทอง อุดรธานี อุตรดิตถ์ อุทัยธานี อำนาจเจริญ'.split(' ');
+const PROVINCES = 'กรุงเทพมหานคร กระบี่ กาญจนบุรี กาฬสินธุ์ กำแพงเพชร ขอนแก่น จันทบุรี ฉะเชิงเทรา ชลบุรี ชัยนาท ชัยภูมิ ชุมพร เชียงราย เชียงใหม่ ตรัง ตราด ตาก นครนายก นครปฐม นครพนม นครราชสีมา นครศรีธรรมราช นครสวรรค์ นนทบุรี นราธิวาส น่าน บึงกาฬ บุรีรัมย์ ปทุมธานี ประจวบคีรีขันธ์ ปราจีนบุรี ปัตตานี พระนครศรีอยุธยา พะเยา พังงา พัทลุง พิจิตร พิษณุโลก เพชรบุรี เพชรบูรณ์ แพร่ ภูเก็ต มหาสารคาม มุกดาหาร แม่ฮ่องสอน ยะลา ยโสธร ร้อยเอ็ด ระนอง ระยอง ราชบุรี ลพบุรี ลำปาง ลำพูน เลย ศรีสะเกษ สกลนคร สงขลา สตูล สมุทรปราการ สมุทรสงคราม สมุทรสาคร สระแก้ว สระบุรี สิงห์บุรี สุโขทัย สุพรรณบุรี สุราษฎร์ธานี สุรินทร์ หนองคาย หนองบัวลำภู อ่างทอง อุดรธานี อุตรดิตถ์ อุทัยธานี อุบลราชธานี อำนาจเจริญ'.split(' ');
 
 /* ---------- สร้างตัวเลือก ---------- */
 const checks = (box, items, name, checked = []) => { $(box).innerHTML = items.map((t, i) => { const label = Array.isArray(t) ? t[0] : t; return `<label><input type="checkbox" name="${name}" value="${i}" ${checked.includes(i) ? 'checked' : ''}><span>${esc(label)}</span></label>`; }).join(''); };
@@ -54,7 +54,25 @@ let HOS = [], HOSKEY = new Map(), chosen = '', results = [], active = -1;
   try { HOS = await (await fetch('hospitals.json')).json(); } catch (e) {}
   if (API) { try { const x = await (await fetch(API + '?action=extraHospitals')).json(); if (x.ok) HOS = HOS.concat(x.list); } catch (e) {} }
   HOSKEY = new Map(HOS.map(h => [keyOf(h), h]));
+  prefill();
 })();
+/* ---------- ดึงข้อมูลจากการลงทะเบียน (เครื่องเดียวกัน) ---------- */
+let me = null; try { me = JSON.parse(localStorage.getItem('ick_learner')); } catch (e) {}
+function prefill() {
+  if (!me || !me.first) return;
+  const set = (id, v) => { if (v && !$(id).value.trim()) $(id).value = v; };
+  if (me.title && !$('fTitle').value) {
+    if ([...$('fTitle').options].some(o => o.value === me.title)) $('fTitle').value = me.title;
+    else { $('fTitle').value = 'อื่นๆ'; $('fTitleOther').hidden = false; set('fTitleOther', me.title); }
+  }
+  set('fFirst', me.first); set('fLast', me.last); set('fPos', me.position); set('fDept', me.dept);
+  if (me.hospital && !hosIn.value.trim()) { hosIn.value = me.hospital; hosState(); }
+  const b = $('regBox'); b.className = 'regbox ok';
+  b.innerHTML = `<span class="ic" aria-hidden="true">✅</span><div><b>ลงทะเบียนแล้ว: ${esc((me.title || '') + me.first + ' ' + me.last)}</b> · ${esc(me.hospital)}${me.dept ? ' · ' + esc(me.dept) : ''}<br>กรอกข้อมูลให้แล้ว ถ้าข้อมูลตรงกับที่ลงทะเบียนครบ ระบบ<b>อนุมัติอัตโนมัติ</b> <button type="button" id="notMe">ไม่ใช่ฉัน</button></div>`;
+  $('notMe').addEventListener('click', () => { ['fFirst', 'fLast', 'fPos', 'fDept'].forEach(i => $(i).value = ''); hosIn.value = ''; hosState(); me = null;
+    b.className = 'regbox need'; b.innerHTML = '<span class="ic" aria-hidden="true">🪪</span><div><b>กรอกชื่อให้ตรงกับที่ลงทะเบียนไว้</b> <a href="./?back=request.html#register">ยังไม่ได้ลงทะเบียน? ลงทะเบียนที่นี่</a></div>'; queue(); $('fFirst').focus(); });
+  if (typeof queue === 'function') queue();
+}
 const hosIn = $('hosIn'), list = $('hosList');
 function search(q) {
   const t = q.replace(/^(โรงพยาบาล|รพ\.?)/, '').trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -344,16 +362,37 @@ $('useForm').addEventListener('submit', async e => {
   if (!$('fAgree').checked) return fail('กรุณาติ๊กยอมรับเงื่อนไขการใช้ระบบ', $('fAgree'));
   if (!m.sig) return fail('กรุณาลงลายมือชื่อ', mode === 'draw' ? pad : $('sigFile'));
 
-  btn.disabled = true; btn.textContent = 'กำลังส่งคำขอ…';
+  await send(m, false);
+});
+async function send(m, allowPending) {
+  const err = $('err'), btn = $('submitBtn');
+  const fail = msg => { err.textContent = msg; err.hidden = false; };
+  btn.disabled = true; btn.textContent = 'กำลังตรวจสอบกับข้อมูลลงทะเบียน…';
+  let status = 'อนุมัติอัตโนมัติ';
   try {
     let no, saved = false;
     if (API) {
       const r = await api({ action: 'useRequest', website: $('fWeb').value, title: m.title, first: m.first, last: m.last, position: m.pos, dept: m.dept,
         hospital: chosen, province: m.province, phone: m.phone, email: m.email, to: m.to, systems: m.systems.join(' / '),
         methods: m.methods.map(i => METHODS[i][0]).join(', '), purposes: m.purposes.join(' | '), scope: m.scope, start: thaiDate(m.start),
-        coord: m.coord || fullName(m), coordPhone: m.coordPhone || m.phone, signature: m.sig, agree: true });
+        coord: m.coord || fullName(m), coordPhone: m.coordPhone || m.phone, signature: m.sig, agree: true, allowPending });
+      if (!r.ok && r.reason === 'notregistered') {
+        resetBtn();
+        await icAlert.notRegistered({ first: m.first, last: m.last, hospital: chosen, dept: m.dept }, 'request.html' + location.search);
+        return;
+      }
+      if (!r.ok && r.reason === 'deptmismatch') {
+        resetBtn();
+        const a = await icAlert.fire({ icon: 'warning', title: 'หน่วยงานไม่ตรงกับที่ลงทะเบียนไว้',
+          html: `<div class="icrow"><span>ที่ลงทะเบียนไว้</span><b>${esc(r.regDept)}</b><span>ที่กรอกตอนนี้</span><b style="color:#b45309">${esc(m.dept)}</b></div>
+            ชื่อ นามสกุล และโรงพยาบาลตรงแล้ว<br>• ใช้หน่วยงานที่ลงทะเบียนไว้ → <span class="stp ok">อนุมัติอัตโนมัติ</span><br>• ส่งตามที่กรอก → <span class="stp wait">รอการอนุมัติ</span> จากผู้ดูแล`,
+          okColor: 'g', confirmButtonText: '✓ ใช้หน่วยงานที่ลงทะเบียนไว้', showDenyButton: true, denyButtonText: 'ส่งตามที่กรอก (รออนุมัติ)', showCancelButton: true, cancelButtonText: 'ยกเลิก' });
+        if (a.isConfirmed) { $('fDept').value = r.regDept; partDirty = false; syncPart(); queue(); return send(model(), false); }
+        if (a.isDenied) return send(m, true);
+        return;
+      }
       if (!r.ok) throw new Error(r.error || 'ส่งคำขอไม่สำเร็จ');
-      no = r.no; saved = true;
+      no = r.no; saved = true; status = r.status || status;
     } else no = `ICKPI ${new Date().getFullYear() + 543}/ทดสอบ`;
     reqNo = no; m.no = no; preview();
     btn.textContent = 'กำลังจัดทำบันทึกข้อความ…';
@@ -362,12 +401,21 @@ $('useForm').addEventListener('submit', async e => {
     download();
     if (saved) { try { await api({ action: 'attachMemo', no, hospital: chosen, docx: await blobB64(lastBlob) }); } catch (x) {} }
     try { localStorage.setItem('ick_requester', JSON.stringify({ first: m.first, last: m.last, hospital: chosen })); } catch (z) {}
+    const ok = icStatus.kind(status) === 'ok';
     $('doneNo').textContent = th(no);
-    $('doneMsg').textContent = saved ? 'บันทึกคำขอเข้าระบบแล้ว ✓ แบบฟอร์มครบถ้วน ระบบอนุมัติอัตโนมัติ ดาวน์โหลดระบบที่ขอได้ทันทีที่หน้า “ระบบอื่นๆ” (ไฟล์ Word บันทึกข้อความอยู่ในโฟลเดอร์ดาวน์โหลดของเครื่อง)' : 'โหมดทดสอบ: ดาวน์โหลดไฟล์ Word แล้ว แต่ยังไม่ได้บันทึกคำขอเข้าระบบ';
+    $('doneIcon').textContent = ok ? '✅' : '⏳';
+    $('doneSt').innerHTML = icStatus.pill(status, ok ? 'อนุมัติอัตโนมัติ · ดาวน์โหลดได้ทันที' : 'รอการอนุมัติจากผู้ดูแล');
+    $('doneMsg').textContent = !saved ? 'โหมดทดสอบ: ดาวน์โหลดไฟล์ Word แล้ว แต่ยังไม่ได้บันทึกคำขอเข้าระบบ'
+      : ok ? 'ข้อมูลตรงกับที่ลงทะเบียนไว้ครบถ้วน ระบบอนุมัติอัตโนมัติ ดาวน์โหลดระบบที่ขอได้ทันทีที่หน้า “ระบบอื่นๆ” (ไฟล์ Word บันทึกข้อความอยู่ในโฟลเดอร์ดาวน์โหลดของเครื่อง)'
+      : 'บันทึกคำขอแล้ว แต่หน่วยงานไม่ตรงกับที่ลงทะเบียนไว้ ผู้ดูแลจะตรวจสอบก่อน เมื่ออนุมัติแล้วกด “ดาวน์โหลด” ที่หน้า “ระบบอื่นๆ” ได้เลย';
     $('formView').hidden = true; $('doneView').hidden = false; window.scrollTo(0, 0);
+    if (saved) icAlert.fire(ok ? { icon: 'success', title: 'อนุมัติอัตโนมัติ', html: `เลขที่คำขอ <b>${esc(no)}</b><br>ข้อมูลตรงกับที่ลงทะเบียนครบ ${icStatus.pill(status)}<br>ไปดาวน์โหลดระบบที่ขอได้ทันที`, okColor: 'g', confirmButtonText: '🔓 ไปดาวน์โหลดระบบ', showCancelButton: true, cancelButtonText: 'อยู่หน้านี้' }
+      : { icon: 'info', iconColor: '#ca8a04', title: 'ส่งคำขอแล้ว รอการอนุมัติ', html: `เลขที่คำขอ <b>${esc(no)}</b> ${icStatus.pill(status)}<br>ผู้ดูแลจะตรวจสอบหน่วยงานก่อน แล้วกดดาวน์โหลดได้เมื่ออนุมัติ`, okColor: 'y', confirmButtonText: 'รับทราบ' })
+      .then(r => { if (ok && r.isConfirmed) location.href = 'systems.html'; });
   } catch (x) { fail(x.message === 'Failed to fetch' ? 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง' : x.message); }
-  btn.disabled = false; btn.textContent = 'ส่งคำขอ และดาวน์โหลดบันทึกข้อความ (Word)';
-});
+  resetBtn();
+}
+function resetBtn() { const btn = $('submitBtn'); btn.disabled = false; btn.textContent = 'ส่งคำขอ และดาวน์โหลดบันทึกข้อความ (Word)'; }
 $('dlAgain').addEventListener('click', download);
 $('printBtn').addEventListener('click', () => { $('printArea').innerHTML = $('paper').innerHTML; try { window.print(); } catch (e) {} });
 

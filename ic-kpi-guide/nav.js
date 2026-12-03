@@ -5,7 +5,8 @@ const items = [
   ['./', 'index.html', 'คู่มือติดตั้ง', ''],
   ['request.html', 'request.html', 'ขออนุญาตใช้ระบบ', 'hot'],
   ['systems.html', 'systems.html', 'ระบบอื่นๆ', ''],
-  ['stats.html', 'stats.html', 'สรุปผล 🔒', '']
+  ['stats.html', 'stats.html', 'สรุปผล 🔒', ''],
+  ['admin.html', 'admin.html', 'แอดมิน ⚙', '']
 ];
 const css = `
 .icbar{background:#0a3a36;color:#fff;font-family:Sarabun,system-ui,sans-serif;position:relative;z-index:60;box-shadow:0 2px 10px rgba(0,0,0,.25)}
