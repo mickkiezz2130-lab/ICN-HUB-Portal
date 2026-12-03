@@ -1,4 +1,4 @@
-/* แบบขออนุญาตใช้ระบบ IC KPI: กรอกแบบฟอร์ม → บันทึกข้อความ (ตัวอย่างสด + ไฟล์ Word) → ส่งเก็บที่ Google Sheet/Drive */
+/* แบบขออนุญาตใช้ระบบ IC KPI: กรอกแบบฟอร์ม → บันทึกข้อความ (ตัวอย่างสด + PDF ฟอนต์ TH Sarabun New) → ส่งเก็บที่ Google Sheet/Drive ผู้ดูแล */
 {
 const API = ((window.IC_CONFIG && window.IC_CONFIG.API_URL) || '').trim();
 const $ = id => document.getElementById(id);
@@ -216,7 +216,7 @@ function texts(m) {
 function preview() {
   syncPart();
   const m = model(), t = texts(m);
-  const rows = (m.systems.length ? m.systems : ['']).concat(['']).map((s, i) => `<tr><td class="c">${s ? th(i + 1) : ''}</td><td>${esc(s)}</td>${METHODS.map((_, j) => `<td class="c">${s && m.methods.includes(j) ? '✓' : ''}</td>`).join('')}<td></td></tr>`).join('');
+  const rows = (m.systems.length ? m.systems : ['']).concat(['']).map((s, i) => `<tr><td class="c">${s ? th(i + 1) : '&nbsp;'}</td><td>${esc(s)}</td>${METHODS.map((_, j) => `<td class="c">${s && m.methods.includes(j) ? '✓' : ''}</td>`).join('')}<td></td></tr>`).join('');
   const purpList = PURPOSES.map((p, i) => `<li>${m.purpIdx.includes(i) ? '☑' : '☐'} ${esc(i === PURPOSES.length - 1 ? 'อื่นๆ ' + (m.purpOther || '......................................') : p)}</li>`).join('');
   const sigHtml = m.sig ? `<img src="${m.sig}" alt="">` : '<div class="blank"></div>';
   $('paper').innerHTML = `
@@ -237,18 +237,19 @@ function preview() {
     <h3>${esc(t.head2)}</h3>
     <p style="text-align:center">${esc(t.sub2)}</p>
     <p style="margin-top:10px">${esc(t.who2)}</p><p>${esc(t.org2)}</p>
-    <p style="margin-top:8px"><b>๑. รายการที่ขอใช้และวิธีรับระบบ</b></p>
+    <p class="kh" style="margin-top:8px"><b>๑. รายการที่ขอใช้และวิธีรับระบบ</b></p>
     <table><thead><tr><th rowspan="2" style="width:7%">ลำดับ</th><th rowspan="2">รายการระบบ / เอกสารที่ขอใช้</th><th colspan="4">วิธีรับระบบ</th><th rowspan="2" style="width:11%">หมายเหตุ</th></tr>
     <tr>${METHODS.map(x => `<th style="width:9%;font-size:16px">${esc(x[1])}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
-    <p style="margin-top:8px"><b>๒. วัตถุประสงค์ในการนำไปใช้</b></p><ul class="ul">${purpList}</ul>
-    <p style="margin-top:8px"><b>๓. ขอบเขตและระยะเวลา</b></p><p>${esc(t.scope2)}</p><p>${esc(t.start2)}</p>
-    <p style="margin-top:8px"><b>๔. เงื่อนไขการใช้ระบบ</b></p>
+    <p class="kh" style="margin-top:8px"><b>๒. วัตถุประสงค์ในการนำไปใช้</b></p><ul class="ul">${purpList}</ul>
+    <p class="kh" style="margin-top:8px"><b>๓. ขอบเขตและระยะเวลา</b></p><p>${esc(t.scope2)}</p><p>${esc(t.start2)}</p>
+    <p class="kh" style="margin-top:8px"><b>๔. เงื่อนไขการใช้ระบบ</b></p>
     <ol style="margin:2px 0;padding-left:1.6em">${TERMS.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
     <p>☑ ข้าพเจ้ารับทราบและยินยอมปฏิบัติตามเงื่อนไขข้างต้นทุกประการ</p>
     <div class="box"><b>หมายเหตุ</b> ${esc(NOTE)}</div>
     <div class="sig" style="margin-top:14px">${sigHtml}<p>${esc(t.signName)}</p><p>${esc(t.signPos)}</p></div>
     <div class="box"><b>สำหรับผู้พัฒนาระบบ / ผู้อนุญาต (โรงพยาบาลบุรีรัมย์)</b><p>☐ อนุญาต &nbsp;&nbsp; ☐ ไม่อนุญาต เนื่องจาก ............................................................</p><p style="margin-top:10px">ลงชื่อ ...................................................... ผู้อนุญาต &nbsp; วันที่ .............................</p></div>
   </div>`;
+  paginate($('paper'));
   fit();
 }
 function fit() {
@@ -260,94 +261,69 @@ let raf = 0; function queue() { cancelAnimationFrame(raf); raf = requestAnimatio
 $('useForm').addEventListener('input', queue); $('useForm').addEventListener('change', queue);
 window.addEventListener('resize', () => { fit(); if (!inked) sizePad(); });
 
-/* ---------- ไฟล์ Word (บันทึกข้อความ) ---------- */
-/* ใส่จุดตัดคำที่มองไม่เห็น (U+200B) ระหว่างคำไทย เพื่อให้ Word ตัดบรรทัดตรงคำ ไม่ยืดตัวอักษรจนห่าง */
-const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'word' }) : null;
-const THAI = /[\u0E00-\u0E7F]/;
-function brk(text) {
-  if (!SEG || !text || !THAI.test(text)) return text;
-  let out = '', prev = '';
-  for (const { segment } of SEG.segment(text)) {
-    if (prev && THAI.test(prev.slice(-1)) && THAI.test(segment[0])) out += '\u200B';
-    out += segment; prev = segment;
+/* ---------- แบ่งหน้า A4: ถ้าเนื้อหาล้นหน้า ย้ายย่อหน้าท้ายไปหน้าถัดไป ---------- */
+function paginate(root) {
+  const pages = [...root.querySelectorAll('.page')];
+  for (let i = 0; i < pages.length; i++) {
+    const pg = pages[i]; let guard = 0;
+    while (pg.scrollHeight > pg.clientHeight + 1 && guard++ < 60) {
+      const kids = [...pg.children].filter(k => !k.matches('.coord,.hd,.more,.pno'));
+      if (kids.length < 2) break;
+      let next = pages[i + 1];
+      if (!next || !next.dataset.cont) {
+        const n = (+pg.dataset.n || 1) + 1;   // เลขหน้าต่อเนื่องในเอกสารเดียวกัน กลางบน "- ๒ -"
+        next = document.createElement('div'); next.className = 'page'; next.dataset.cont = '1'; next.dataset.n = n;
+        next.innerHTML = `<div class="pno">- ${th(n)} -</div>`;
+        pg.after(next); pages.splice(i + 1, 0, next);
+      }
+      const pno = next.querySelector('.pno');
+      let mv = kids.length - 1;
+      while (mv > 1 && kids[mv - 1].matches('.kh')) mv--;   // หัวข้อไม่อยู่ท้ายหน้าเดี่ยวๆ
+      kids.slice(mv).reverse().forEach(k => pno ? pno.after(k) : next.prepend(k));
+    }
   }
-  return out;
 }
-const dataUrlBytes = u => { const b = atob(u.split(',')[1]); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
-const imgSize = u => new Promise(r => { const i = new Image(); i.onload = () => r([i.width, i.height]); i.onerror = () => r([300, 100]); i.src = u; });
-async function buildDocx(m) {
-  const D = window.docx; if (!D) throw new Error('โหลดตัวสร้างไฟล์ Word ไม่สำเร็จ กรุณารีเฟรชหน้า');
-  const { Document, Packer, Paragraph, TextRun, ImageRun, AlignmentType, Table, TableRow, TableCell, WidthType, BorderStyle, PageBreak, Tab, TabStopType,
-    HorizontalPositionRelativeFrom, VerticalPositionRelativeFrom, TextWrappingType, VerticalAlign } = D;
-  const t = texts(m), FONT = 'TH SarabunIT๙', F = { ascii: FONT, hAnsi: FONT, cs: FONT, eastAsia: FONT };
-  const LANG = { value: 'th-TH', bidirectional: 'th-TH', eastAsia: 'th-TH' };
-  const R = (text, o = {}) => new TextRun({ text: brk(text), font: F, size: o.size || 32, sizeComplexScript: o.size || 32, bold: !!o.bold, boldComplexScript: !!o.bold, language: LANG });
-  const P = (kids, o = {}) => new Paragraph({ children: [].concat(kids), alignment: o.al, indent: o.ind, spacing: { before: o.b || 0, after: o.a || 0 }, tabStops: o.tabs, border: o.dot ? { bottom: { style: BorderStyle.DOTTED, size: 6, color: '000000', space: o.dot } } : o.border ? { top: { style: BorderStyle.SINGLE, size: 4, color: '999999', space: 2 } } : undefined, pageBreakBefore: !!o.pb, keepNext: !!o.kn });
-  const SP = () => new Paragraph({ children: [new TextRun({ text: '', size: 2 })], spacing: { before: 0, after: 0, line: 40, lineRule: 'exact' } });
-  const garuda = new Uint8Array(await (await fetch('garuda.png')).arrayBuffer());
-  let sigRun = R(' ');
-  if (m.sig) { const [w, h] = await imgSize(m.sig); const s = Math.min(150 / w, 48 / h); sigRun = new ImageRun({ type: m.sig.startsWith('data:image/png') ? 'png' : 'jpg', data: dataUrlBytes(m.sig), transformation: { width: Math.round(w * s), height: Math.round(h * s) } }); }
-  const SIG = 3969, body = { firstLine: 1418 };
-  const sigBlock = () => [P(sigRun, { al: AlignmentType.CENTER, ind: { left: SIG }, b: 480, kn: true }), P(R(t.signName), { al: AlignmentType.CENTER, ind: { left: SIG }, kn: true }), P(R(t.signPos), { al: AlignmentType.CENTER, ind: { left: SIG } })];
-  const W = [700, 3971, 850, 850, 850, 850, 1000];
-  const cell = (text, w, o = {}) => new TableCell({ width: { size: w, type: WidthType.DXA }, columnSpan: o.cs, rowSpan: o.rs, verticalAlign: VerticalAlign.CENTER, children: [P(R(text, { size: o.size || 28, bold: o.bold }), { al: o.al ?? AlignmentType.CENTER })] });
-  const sysRows = (m.systems.length ? m.systems : ['']).concat(['']).map((s, i) => new TableRow({ children: [cell(s ? th(i + 1) : '', W[0]), cell(s, W[1], { al: AlignmentType.LEFT }), ...METHODS.map((_, j) => cell(s && m.methods.includes(j) ? '✓' : '', W[2 + j])), cell('', W[6])] }));
-  const table = new Table({ width: { size: 9071, type: WidthType.DXA }, columnWidths: W, rows: [
-    new TableRow({ tableHeader: true, children: [cell('ลำดับ', W[0], { rs: 2, bold: true }), cell('รายการระบบ / เอกสารที่ขอใช้', W[1], { rs: 2, bold: true }), cell('วิธีรับระบบ', 3400, { cs: 4, bold: true }), cell('หมายเหตุ', W[6], { rs: 2, bold: true })] }),
-    new TableRow({ tableHeader: true, children: METHODS.map((x, j) => cell(x[1], W[2 + j], { bold: true, size: 24 })) }),
-    ...sysRows] });
-  const box = paras => new Table({ width: { size: 9071, type: WidthType.DXA }, columnWidths: [9071], rows: [new TableRow({ children: [new TableCell({ width: { size: 9071, type: WidthType.DXA }, margins: { top: 80, bottom: 80, left: 140, right: 140 }, children: paras })] })] });
 
-  const doc = new Document({
-    creator: 'IC KPI System โรงพยาบาลบุรีรัมย์', title: 'บันทึกข้อความ ' + t.subject,
-    styles: { default: { document: { run: { font: F, size: 32, sizeComplexScript: 32, language: { value: 'th-TH', bidirectional: 'th-TH', eastAsia: 'th-TH' } } } } },
-    sections: [{
-      properties: { titlePage: true, page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, right: 1134, bottom: 1134, left: 1701, footer: 567 } } },
-      // ผู้ประสานงาน = ท้ายกระดาษหน้าแรก บรรทัดเดียว ตัวเล็ก ไม่ทับลายเซ็น
-      footers: { first: new D.Footer({ children: [P(R(t.coord, { size: 22 }), { border: true, al: AlignmentType.CENTER, ind: { left: -567, right: -567 } })] }), default: new D.Footer({ children: [P(R(''))] }) },
-      children: [
-        P([new ImageRun({ type: 'png', data: garuda, transformation: { width: 57, height: 64 }, floating: { horizontalPosition: { relative: HorizontalPositionRelativeFrom.MARGIN, offset: 0 }, verticalPosition: { relative: VerticalPositionRelativeFrom.PARAGRAPH, offset: 0 }, wrap: { type: TextWrappingType.NONE }, allowOverlap: true } }), R('บันทึกข้อความ', { size: 58, bold: true })], { al: AlignmentType.CENTER, b: 160, a: 160 }),
-        P([R('ส่วนราชการ', { size: 40, bold: true }), R('  ' + t.part)], { dot: 1 }),
-        SP(),
-        P([R('ที่', { size: 40, bold: true }), R('  ' + t.no), new TextRun({ children: [new Tab()] }), R('วันที่', { size: 40, bold: true }), R('  ' + t.date)], { dot: 2, tabs: [{ type: TabStopType.LEFT, position: 4535 }] }),
-        SP(),
-        P([R('เรื่อง', { size: 40, bold: true }), R('  ' + t.subject)], { dot: 1 }),
-        P(R('เรียน  ' + t.to), { b: 240 }),
-        P(R('สิ่งที่ส่งมาด้วย  ' + t.attach), { b: 120 }),
-        P(R(t.p1), { al: AlignmentType.THAI_DISTRIBUTE, ind: body, b: 120 }),
-        P(R(t.p2), { al: AlignmentType.THAI_DISTRIBUTE, ind: body, b: 120 }),
-        P(R(t.p3), { ind: body, b: 120 }),
-        ...sigBlock(),
-
-        P(R(t.head2, { size: 36, bold: true }), { al: AlignmentType.CENTER, pb: true }),
-        P(R(t.sub2), { al: AlignmentType.CENTER, a: 120 }),
-        P(R(t.who2)), P(R(t.org2), { a: 120 }),
-        P(R('๑. รายการที่ขอใช้และวิธีรับระบบ', { bold: true }), { a: 60, kn: true }),
-        table,
-        P(R('๒. วัตถุประสงค์ในการนำไปใช้', { bold: true }), { b: 160 }),
-        ...PURPOSES.map((p, i) => P(R(`${m.purpIdx.includes(i) ? '☑' : '☐'} ${i === PURPOSES.length - 1 ? 'อื่นๆ ' + (m.purpOther || '......................................') : p}`), { ind: { left: 360 } })),
-        P(R('๓. ขอบเขตและระยะเวลา', { bold: true }), { b: 160 }),
-        P(R(t.scope2), { ind: { left: 360 } }), P(R(t.start2), { ind: { left: 360 } }),
-        P(R('๔. เงื่อนไขการใช้ระบบ', { bold: true }), { b: 160 }),
-        ...TERMS.map((x, i) => P(R(`${th(i + 1)}. ${x}`), { ind: { left: 720, hanging: 360 }, al: AlignmentType.THAI_DISTRIBUTE })),
-        P(R('☑ ข้าพเจ้ารับทราบและยินยอมปฏิบัติตามเงื่อนไขข้างต้นทุกประการ'), { ind: { left: 360 }, a: 120 }),
-        box([P([R('หมายเหตุ ', { bold: true }), R(NOTE, { size: 28 })], { al: AlignmentType.THAI_DISTRIBUTE })]),
-        ...sigBlock(),
-        P(R(' '), { a: 120 }),
-        box([P(R('สำหรับผู้พัฒนาระบบ / ผู้อนุญาต (โรงพยาบาลบุรีรัมย์)', { bold: true })),
-          P(R('☐ อนุญาต      ☐ ไม่อนุญาต เนื่องจาก ............................................................')),
-          P(R('ลงชื่อ ...................................................... ผู้อนุญาต    วันที่ .............................'), { b: 240 })])
-      ]
-    }]
-  });
-  return Packer.toBlob(doc);
+/* ---------- PDF บันทึกข้อความ (ฝังฟอนต์ TH Sarabun New ตามที่แสดงบนจอ) ---------- */
+const SAFARI = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+async function buildPdf(m) {
+  if (!window.htmlToImage || !window.jspdf) throw new Error('โหลดตัวสร้าง PDF ไม่สำเร็จ กรุณารีเฟรชหน้า');
+  const area = $('pdfArea'); area.innerHTML = $('paper').innerHTML;
+  await Promise.all([document.fonts.load('400 21px THSarabunNew'), document.fonts.load('700 21px THSarabunNew')]).catch(() => {});
+  await document.fonts.ready;
+  await Promise.all([...area.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  const pages = [...area.querySelectorAll('.page')];
+  const fontEmbedCSS = await htmlToImage.getFontEmbedCSS(pages[0]).catch(() => undefined);
+  const opt = { pixelRatio: 2.5, backgroundColor: '#ffffff', width: 794, height: 1123, fontEmbedCSS, style: { margin: '0', boxShadow: 'none' } };
+  const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
+  for (let i = 0; i < pages.length; i++) {
+    if (SAFARI) await htmlToImage.toCanvas(pages[i], opt).catch(() => {}); // Safari ต้องวาดรอบแรกทิ้ง 1 ครั้ง
+    const c = await htmlToImage.toCanvas(pages[i], opt);
+    if (i) pdf.addPage('a4', 'portrait');
+    pdf.addImage(c.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+  }
+  pdf.setProperties({ title: 'บันทึกข้อความ ' + texts(m).subject, subject: m.no || '', creator: 'IC KPI System โรงพยาบาลบุรีรัมย์' });
+  area.innerHTML = '';
+  return pdf.output('blob');
 }
 const blobB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b); });
-let lastBlob = null, lastName = '';
+let lastBlob = null, lastName = '', memoNo = '', memoHosp = '';
 function download() {
   if (!lastBlob) return;
   const a = document.createElement('a'); a.href = URL.createObjectURL(lastBlob); a.download = lastName;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function memoState(kind, text) { const e = $('memoSt'); e.className = 'memost ' + kind; e.textContent = text; $('retryMemo').hidden = kind !== 'bad'; }
+/** ส่ง PDF เข้าไดรฟ์ผู้ดูแล (ลองซ้ำ 2 ครั้ง) */
+async function storeMemo() {
+  memoState('wait', '⏳ กำลังจัดเก็บบันทึกข้อความ (PDF) เข้าระบบ…');
+  const pdf = await blobB64(lastBlob);
+  for (let k = 0; k < 2; k++) {
+    try { const r = await api({ action: 'attachMemo', no: memoNo, hospital: memoHosp, pdf }); if (r.ok) { memoState('ok', '✓ จัดเก็บบันทึกข้อความ (PDF) เข้าระบบแล้ว'); return true; } } catch (x) {}
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  memoState('bad', '⚠ จัดเก็บ PDF เข้าระบบไม่สำเร็จ กด “บันทึก PDF เข้าระบบอีกครั้ง”');
+  return false;
 }
 async function api(payload) {
   const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
@@ -410,18 +386,19 @@ async function send(m, allowPending) {
       no = r.no; saved = true; status = r.status || status;
     } else no = `ICKPI ${new Date().getFullYear() + 543}/ทดสอบ`;
     reqNo = no; m.no = no; preview();
-    btn.textContent = 'กำลังจัดทำบันทึกข้อความ…';
-    lastBlob = await buildDocx(m);
-    lastName = `บันทึกข้อความ ขออนุญาตใช้ระบบ IC KPI - ${chosen}.docx`;
-    download();
-    if (saved) { try { await api({ action: 'attachMemo', no, hospital: chosen, docx: await blobB64(lastBlob) }); } catch (x) {} }
+    btn.textContent = 'กำลังจัดทำบันทึกข้อความ (PDF)…';
+    lastBlob = await buildPdf(m);
+    lastName = `บันทึกข้อความ ${String(no).replace(/\//g, '-')} ${chosen}.pdf`;
+    memoNo = no; memoHosp = chosen;
+    btn.textContent = 'กำลังจัดเก็บเข้าระบบ…';
+    if (saved) await storeMemo(); else memoState('wait', 'โหมดทดสอบ: ยังไม่ได้จัดเก็บเข้าระบบ');
     try { localStorage.setItem('ick_requester', JSON.stringify({ first: m.first, last: m.last, hospital: chosen })); } catch (z) {}
     const ok = icStatus.kind(status) === 'ok';
     $('doneNo').textContent = th(no);
     $('doneIcon').textContent = ok ? '✅' : '⏳';
     $('doneSt').innerHTML = icStatus.pill(status, ok ? 'อนุมัติอัตโนมัติ · ดาวน์โหลดได้ทันที' : 'รอการอนุมัติจากผู้ดูแล');
-    $('doneMsg').textContent = !saved ? 'โหมดทดสอบ: ดาวน์โหลดไฟล์ Word แล้ว แต่ยังไม่ได้บันทึกคำขอเข้าระบบ'
-      : ok ? 'ข้อมูลตรงกับที่ลงทะเบียนไว้ครบถ้วน ระบบอนุมัติอัตโนมัติ ดาวน์โหลดระบบที่ขอได้ทันทีที่หน้า “ระบบอื่นๆ” (ไฟล์ Word บันทึกข้อความอยู่ในโฟลเดอร์ดาวน์โหลดของเครื่อง)'
+    $('doneMsg').textContent = !saved ? 'โหมดทดสอบ: สร้าง PDF แล้ว แต่ยังไม่ได้บันทึกคำขอเข้าระบบ'
+      : ok ? 'ข้อมูลตรงกับที่ลงทะเบียนไว้ครบถ้วน ระบบอนุมัติอัตโนมัติ ดาวน์โหลดระบบที่ขอได้ทันทีที่หน้า “ระบบอื่นๆ”'
       : 'บันทึกคำขอแล้ว แต่หน่วยงานไม่ตรงกับที่ลงทะเบียนไว้ ผู้ดูแลจะตรวจสอบก่อน เมื่ออนุมัติแล้วกด “ดาวน์โหลด” ที่หน้า “ระบบอื่นๆ” ได้เลย';
     $('formView').hidden = true; $('doneView').hidden = false; window.scrollTo(0, 0);
     if (saved) icAlert.fire(ok ? { icon: 'success', title: 'อนุมัติอัตโนมัติ', html: `เลขที่คำขอ <b>${esc(no)}</b><br>ข้อมูลตรงกับที่ลงทะเบียนครบ ${icStatus.pill(status)}<br>ไปดาวน์โหลดระบบที่ขอได้ทันที`, okColor: 'g', confirmButtonText: '🔓 ไปดาวน์โหลดระบบ', showCancelButton: true, cancelButtonText: 'อยู่หน้านี้' }
@@ -430,9 +407,9 @@ async function send(m, allowPending) {
   } catch (x) { fail(x.message === 'Failed to fetch' ? 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง' : x.message); }
   resetBtn();
 }
-function resetBtn() { const btn = $('submitBtn'); btn.disabled = false; btn.textContent = 'ส่งคำขอ และดาวน์โหลดบันทึกข้อความ (Word)'; }
-$('dlAgain').addEventListener('click', download);
-$('printBtn').addEventListener('click', () => { $('printArea').innerHTML = $('paper').innerHTML; try { window.print(); } catch (e) {} });
+function resetBtn() { const btn = $('submitBtn'); btn.disabled = false; btn.textContent = 'ส่งคำขอ และบันทึกบันทึกข้อความ (PDF)'; }
+$('dlPdf').addEventListener('click', download);
+$('retryMemo').addEventListener('click', storeMemo);
 
 requestAnimationFrame(() => { sizePad(); preview(); });
 }
