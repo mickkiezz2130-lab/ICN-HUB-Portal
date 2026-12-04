@@ -11,7 +11,8 @@ const items = [
 ];
 const css = `
 .icbar{background:#0a3a36;color:#fff;font-family:Sarabun,system-ui,sans-serif;position:relative;z-index:60;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-.icbar .in{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px max(4vw,12px);overflow-x:auto;scrollbar-width:none}
+.icbar .in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 8px;padding:8px max(4vw,12px)}
+@media(max-width:760px){.icbar .brand{flex-basis:100%;margin-right:0}.icbar a.it{font-size:14px;padding:7px 12px;min-height:38px}}
 .icbar .in::-webkit-scrollbar{display:none}
 .icbar .brand{flex:none;font-weight:800;font-size:15px;white-space:nowrap;margin-right:auto;color:#99f6e4;text-decoration:none;padding-right:8px}
 .icbar{background:linear-gradient(180deg,#0f4c46,#0a3a36 60%,#072b28)}
@@ -29,6 +30,7 @@ const css = `
   text-shadow:0 1px 0 #7f1d1d,0 2px 3px rgba(0,0,0,.35);transform:translateY(-2px);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 4px 0 #7f1d1d,0 8px 16px rgba(220,38,38,.55);animation:icblink 1.1s ease-in-out infinite}
 .icbar a.hot::before{content:"!";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#dc2626;font-weight:900;margin-right:8px;font-size:13px;box-shadow:0 1px 0 #7f1d1d}
+.icbar a.hot::after{content:none!important;display:none!important}
 .icbar a.hot:hover{background:linear-gradient(180deg,#fca5a5 0%,#ef4444 55%,#b91c1c 100%)}
 .icbar a.hot:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 1px 0 #7f1d1d}
 .icbar a.hot[aria-current=page]{animation-duration:2.2s;background:linear-gradient(180deg,#f87171 0%,#dc2626 55%,#b91c1c 100%);outline:2px solid #fde68a;outline-offset:2px}
