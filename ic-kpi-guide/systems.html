@@ -175,6 +175,10 @@ const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const liked=new Set(ls.get('ick_liked',[]));
 const unlocked=ls.get('ick_unlocked',{});
+/* คู่มือติดตั้งของแต่ละระบบ (kits/index.json) จับคู่จากชื่อระบบ */
+let KITS=[];
+const guideFor=s=>{const n=String(s.name||'').toLowerCase();const k=KITS.find(k=>(k.match||[]).some(m=>n.includes(m)));return k?(k.url||'kit.html?k='+k.slug):''};
+const kitsReady=fetch('kits/index.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{KITS=l}).catch(()=>{});
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3200)};
 const DEMO=[{id:'D1',name:'ระบบประเมิน 5 Moments',desc:'ประเมินการล้างมือตาม 5 Moments ผ่านมือถือ พร้อมแดชบอร์ดรายหน่วยงาน',hasCopy:true,open:true,clipUrl:'https://youtu.be/dQw4w9WgXcQ',images:[],likes:24,copies:9,clips:31},
   {id:'D2',name:'ระบบ IC Round',desc:'บันทึกผลการเยี่ยมสำรวจหน่วยงาน (IC Round) และติดตามประเด็นแก้ไข',hasCopy:true,open:false,clipUrl:'',images:[],likes:11,copies:4,clips:0}];
@@ -206,6 +210,7 @@ function render(){
         ${imgs.length>1?`<button class="nv pv" type="button" aria-label="รูปก่อนหน้า">‹</button><button class="nv nx" type="button" aria-label="รูปถัดไป">›</button><div class="dots">${imgs.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}`:'<div class="ph">ยังไม่มีรูปตัวอย่าง</div>'}</div>
       <div class="body"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p>
         <div class="acts">${dlBtn(s)}
+          ${guideFor(s)?`<a class="btn ghost" href="${esc(guideFor(s))}">📘 คู่มือติดตั้ง</a>`:''}
           ${safeUrl(s.clipUrl)?`<button class="btn ghost" type="button" data-act="clip">▶ ดูคลิป <span class="n">${fmt(s.clips)}</span></button>`:''}
           <button class="btn heart${liked.has(s.id)?' on':''}" type="button" data-act="like" aria-pressed="${liked.has(s.id)}" aria-label="ถูกใจ ${esc(s.name)}">${heartSvg}<span class="n">${fmt(s.likes)}</span></button>
         </div>${s.hasCopy&&s.open&&!unlocked[s.id]?'<button class="vlink" type="button" data-act="verify">เคยกรอกแบบขออนุญาตแล้ว (จากเครื่องอื่น)? ยืนยันชื่อเพื่อดาวน์โหลด</button>':''}</div></article>`}).join('');
@@ -362,8 +367,8 @@ document.addEventListener('keydown',e=>{
   if(!$('lb').hidden){if(e.key==='Escape')closeLB();else if(e.key==='ArrowRight'){LB.i++;showLB()}else if(e.key==='ArrowLeft'){LB.i--;showLB()}else if(e.key==='f'||e.key==='F')toggleFS($('lb'));return}
   if(e.key==='Escape')closeAll()});
 $('grid').innerHTML='<div class="empty">กำลังโหลดรายการระบบ…</div>';
-if(!API){LIST=DEMO;render()}
-else fetch(API+'?action=systems').then(r=>r.json()).then(x=>{LIST=x.ok?x.list:[];render()}).catch(()=>{$('grid').innerHTML='<div class="empty">โหลดรายการระบบไม่สำเร็จ ลองรีเฟรชอีกครั้ง</div>'});
+if(!API){LIST=DEMO;kitsReady.then(render)}
+else Promise.all([fetch(API+'?action=systems').then(r=>r.json()),kitsReady]).then(([x])=>{LIST=x.ok?x.list:[];render()}).catch(()=>{$('grid').innerHTML='<div class="empty">โหลดรายการระบบไม่สำเร็จ ลองรีเฟรชอีกครั้ง</div>'});
 }
 </script>
 </body>

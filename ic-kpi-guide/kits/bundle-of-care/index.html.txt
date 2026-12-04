@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+
+<html lang="th">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Bundle of Care - {{html:HOSPITAL_TH}}</title>
+
+    <link rel="icon" type="image/png" href="https://www.google.com/s2/favicons?domain=hospital.go.th">
+
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap');
+
+        body { font-family: 'Sarabun', sans-serif; background-color: #C3EEFA; color: #1e293b; min-height: 100vh; overflow-x: hidden; position: relative; }
+
+        
+
+        /* ลายน้ำ Watermark & Decorative Background */
+
+        body::before { 
+
+            content: ""; 
+
+            position: fixed; 
+
+            top: 0; left: 0; width: 100%; height: 100%; 
+
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='100' viewBox='0 0 150 100'%3E%3Ctext x='50%25' y='50%25' fill='rgba(6, 28, 67, 0.05)' font-family='Arial' font-size='12' font-weight='bold' text-anchor='middle' transform='rotate(-30 75 50)'%3E{{url:SHORT}}%3C/text%3E%3C/svg%3E"); 
+
+            background-repeat: repeat; 
+
+            pointer-events: none; 
+
+            z-index: -1; 
+
+        }
+
+
+
+        .active-menu { background-color: rgba(255, 255, 255, 0.15); border-left: 5px solid #3b82f6; color: white !important; }
+
+        .sidebar-item { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        .animate-slide-in { animation: slideIn 0.5s ease-out forwards; }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+
+        .custom-scrollbar-dark::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.2); border-radius: 10px; }
+
+        .logo-transparent { mix-blend-mode: multiply; filter: contrast(1.1); }
+
+        
+
+        /* ปรับปรุง Overlay และ Modal ให้อยู่ต่ำลง ขยายกว้างขึ้น และเลื่อนดูได้เต็มจอ */
+
+        .modal-overlay { background-color: rgba(6, 28, 67, 0.85); backdrop-filter: blur(12px); position: fixed; inset: 0; z-index: 9999; display: flex; align-items: flex-start; justify-content: center; padding: 100px 20px 60px 20px; overflow-y: auto; }
+
+        .modal-content { background: white; width: 100%; max-width: 1100px; border-radius: 2rem; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.7); position: relative; animation: modalPop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; margin-bottom: auto; }
+
+        
+
+        @keyframes modalPop { 0% { opacity: 0; transform: scale(0.95) translateY(20px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+
+
+
+        @media (max-width: 768px) {
+
+            .mobile-sidebar-hidden { transform: translateX(-100%); transition: transform 0.3s ease; }
+
+            .mobile-sidebar-visible { transform: translateX(0); transition: transform 0.3s ease; }
+
+        }
+
+
+        /* BRH V6.5: UI warning / deterrent only. Browser source cannot be fully protected. */
+        #brh-source-guard[hidden] { display: none !important; }
+        #brh-source-guard {
+          position: fixed; inset: 0; z-index: 2147483000;
+          display: flex; justify-content: center; align-items: center;
+          padding: 20px; background: rgba(34, 5, 13, .84);
+          -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+          box-sizing: border-box;
+        }
+        #brh-source-guard .brh-source-panel {
+          width: min(100%, 560px); max-height: calc(100vh - 40px); overflow: auto;
+          box-sizing: border-box; padding: clamp(26px, 6vw, 54px) clamp(20px, 5vw, 42px);
+          border: 3px solid #fda4af; border-radius: 26px;
+          background: linear-gradient(145deg, #fff7f8 0%, #ffe4e6 100%);
+          color: #881337; text-align: center; font-family: 'Sarabun', sans-serif;
+          box-shadow: 0 36px 90px rgba(0,0,0,.48);
+        }
+        #brh-source-guard .brh-source-icon { font-size: 45px; line-height: 1; color: #be123c; }
+        #brh-source-guard .brh-source-title {
+          display: block; margin: 14px 0 10px; font-weight: 900;
+          font-size: clamp(50px, 12vw, 86px); letter-spacing: -1.5px;
+          line-height: 1.18; color: #dc2626; text-shadow: 0 2px 0 #fff;
+        }
+        #brh-source-guard .brh-source-desc {
+          font-size: clamp(16px, 3.2vw, 20px); line-height: 1.7;
+          margin: 0 0 12px; font-weight: 700; color: #881337;
+        }
+        #brh-source-guard .brh-source-sub {
+          font-size: 13px; line-height: 1.65; margin: 0 auto 22px;
+          color: #9f1239; max-width: 425px;
+        }
+        #brh-source-guard .brh-source-close {
+          display: inline-flex; align-items: center; justify-content: center;
+          width: 100%; max-width: 320px; min-height: 50px; padding: 11px 20px;
+          border-radius: 14px; border: 0; color: #fff; background: #be123c;
+          font-family: inherit; font-weight: 700; font-size: 16px; cursor: pointer;
+          box-shadow: 0 10px 22px rgba(190,18,60,.24);
+        }
+        #brh-source-guard .brh-source-close:focus-visible {
+          outline: 4px solid #fb7185; outline-offset: 3px;
+        }
+        #brh-source-guard .brh-source-close:hover { background: #9f1239; }
+        @media print { #brh-source-guard { display: none !important; } }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div id="root"></div>
+
+    <div id="app-error" style="display:none; position:fixed; inset:16px; z-index:99999; background:#fff; color:#991b1b; border:2px solid #fecaca; border-radius:18px; padding:18px; font-family:Sarabun, Arial, sans-serif; box-shadow:0 20px 60px rgba(0,0,0,.25); overflow:auto;">
+        <b>ระบบเปิดไม่สมบูรณ์</b>
+        <div id="app-error-text" style="margin-top:8px; white-space:pre-wrap; font-size:13px;"></div>
+    </div>
+
+    <!-- BRH V6.5: warning overlay for suspicious source-view shortcuts; not a source-protection guarantee. -->
+    <div id="brh-source-guard" hidden role="alertdialog" aria-modal="true" aria-labelledby="brh-source-warning-title" aria-describedby="brh-source-warning-desc" tabindex="-1">
+      <section class="brh-source-panel">
+        <div class="brh-source-icon" aria-hidden="true">&#9888;</div>
+        <h2 id="brh-source-warning-title" class="brh-source-title">อย่า!อย่า!</h2>
+        <p id="brh-source-warning-desc" class="brh-source-desc">โปรดอย่าคัดลอกหรือเผยแพร่ซอร์สโค้ดของระบบโดยไม่ได้รับอนุญาต</p>
+        <p class="brh-source-sub">Bundle of Care – BRH | ระบบสำหรับการใช้งานตามสิทธิ์ที่ได้รับ ไม่อนุญาตให้นำโค้ดไปใช้ต่อโดยพลการ</p>
+        <button id="brh-source-guard-close" class="brh-source-close" type="button">รับทราบ — กลับสู่ระบบ</button>
+      </section>
+    </div>
+    <script>
+    (function(){
+      'use strict';
+      // This is a deterrent, NOT a security boundary. Source delivered to a browser remains inspectable.
+      var panel = document.getElementById('brh-source-guard');
+      var closeButton = document.getElementById('brh-source-guard-close');
+      if (!panel || !closeButton) return;
+      var prevFocus = null;
+      function showWarning(e) {
+        if (e && e.cancelable) e.preventDefault();
+        if (e && typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        if (!panel.hidden) return;
+        prevFocus = document.activeElement;
+        panel.hidden = false;
+        closeButton.focus({preventScroll:true});
+      }
+      function closeWarning() {
+        if (panel.hidden) return;
+        panel.hidden = true;
+        if (prevFocus && typeof prevFocus.focus === 'function' && prevFocus.isConnected) {
+          try {prevFocus.focus({preventScroll:true});} catch (_) {}
+        }
+      }
+      closeButton.addEventListener('click', closeWarning);
+      panel.addEventListener('click', function(e){if(e.target===panel) closeWarning();});
+      document.addEventListener('keydown', function(e){
+        if (!panel.hidden && e.key === 'Escape') { e.preventDefault(); closeWarning(); return; }
+        var key = String(e.key || '').toLowerCase();
+        var ctrlOrCmd = e.ctrlKey || e.metaKey;
+        var devShortcut = key === 'f12' || e.code === 'F12' ||
+          (ctrlOrCmd && e.shiftKey && ['i','j','c','k'].indexOf(key) !== -1) ||
+          (e.metaKey && e.altKey && ['i','j','c','k'].indexOf(key) !== -1);
+        var sourceOrSave = ctrlOrCmd && !e.shiftKey && !e.altKey && (key === 'u' || key === 's');
+        if (devShortcut || sourceOrSave) showWarning(e);
+        // Do not block Ctrl+C, inputs, browser printing, save-assessment, or PDF functions.
+      }, true);
+      document.addEventListener('contextmenu', function(e){
+        var t=e.target;
+        var editable = t && typeof t.closest==='function' && t.closest('input,textarea,select,[contenteditable="true"],[role="textbox"]');
+        if (!editable) showWarning(e);
+      }, true);
+      window.addEventListener('beforeprint', closeWarning);
+      // This message appears if a person manually opens the Console by the browser menu.
+      try {
+        console.log('%cอย่า!อย่า!%c\nโปรดอย่าคัดลอกหรือเผยแพร่ซอร์สโค้ดของ Bundle of Care – BRH โดยไม่ได้รับอนุญาต',
+          'font-size:38px;color:#dc2626;font-weight:900;line-height:1.7',
+          'font-size:15px;color:#be123c;font-weight:600');
+      } catch (_) {}
+    })();
+    </script>
+
+    <script>
+      function showAppError_(msg) {
+        var box = document.getElementById('app-error');
+        var text = document.getElementById('app-error-text');
+        if (box && text) {
+          text.textContent = msg || 'ไม่พบรายละเอียดข้อผิดพลาด';
+          box.style.display = 'block';
+        }
+        console.error(msg);
+      }
+      window.addEventListener('error', function(e) {
+        showAppError_((e.message || 'JavaScript error') + (e.filename ? '\nไฟล์: ' + e.filename : '') + (e.lineno ? '\nบรรทัด: ' + e.lineno : ''));
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        showAppError_('Promise error: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+      });
+    </script>
+
+
+
+    <script>
+// ลงทะเบียนปลั๊กอินสำหรับแสดงตัวเลขในแผนภูมิ
+try {
+    Chart.register(ChartDataLabels);
+}
+catch (e) {
+    console.error("DataLabels registration failed");
+}
+const { useState, useEffect, useMemo, useRef } = React;
+const THAI_MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+const GROUP_DATA = {{json:GROUP_DATA}};
+const INITIAL_BUNDLES = {
+    "VAP Bundle": ["มี alcohol-based hand rub ประจำเตียงผู้ป่วยที่ใช้เครื่องช่วยหายใจ", "ล้างมือทุกครั้งเมื่อมีการดูแลผู้ป่วยแต่ละราย", "ปรับหัวเตียงให้สูง 30-45 องศา ตามระดับที่กำหนดเสมอ **กรณีที่ไม่มีข้อห้าม**", "พลิกตะแคงตัวผู้ป่วยอย่างน้อยทุก 2 ชั่วโมง", "บันทึกตำแหน่งท่อหลอดลมเป็นเซนติเมตรทุกเวร", "ตรวจวัด cuff pressure ทุกเวร", "ดูดเสมหะในปากก่อนในท่อหลอดลมคอ โดยใช้สายคนละเส้น", "แปรงฟัน หรือทำความสะอาดช่องปากอย่างด้วย 0.9 NSS or 0.12% CHG น้อยวันละ 4 ครั้ง", "\"Feeding Syringe\" อาหาร อย่างช้าๆ", "ประเมินความพร้อมในการหย่าเครื่องช่วยหายใจด้วย weaning readiness assessment(VAP daily goal sheet)", "หัวเตียงแห้ง (ห้ามวางขวดน้ำทุกชนิด forcep ไว้ที่หัวเตียงขวดน้ำล้างสาย ใช้เฉพาะคน)", "ตำแหน่งที่คาท่อหลอดลมคอ หรือท่อเจาะคอสะอาดไม่มีคราบสกปรก", "ไม่มีน้ำค้างในสายช่วยหายใจ"],
+    "CAUTI Bundle": ["มี alcohol-based hand rub ประจำเตียงผู้ป่วย", "ล้างมือทุกครั้งเมื่อมีการดูแลผู้ป่วยแต่ละราย", "การคาสายสวนปัสสาวะเป็น Close system(ข้อต่อระหว่างสายสวนและถุงต่อสนิท Urine bag ปิดสนิท)", "เทปัสสาวะทุกครั้งที่เคลื่อนย้ายผู้ป่วย", "ตำแหน่งของถุงปัสสาวะอยู่ต่ำกว่ากระเพาะปัสสาวะ", "เทปัสสาวะออกจากถุงรองรับปัสสาวะทุก 8 ชั่วโมง โดยใช้ภาชนะรองรับแยกจากกันระหว่างผู้ป่วยแต่ละราย", "ถุงปัสสาวะและท่อเทปัสสาวะสูงกว่าพื้น", "แยกผู้ป่วยที่คาสายสวนปัสสาวะและมีการติดเชื้อที่ระบบทางเดินปัสสาวะไว้ต่างหาก", "ข้อต่อระหว่างสายสวนปัสสาวะและสายระบายปัสสาวะต่อกันแน่น ไม่มีรั่วหรือแตกหัก", "ตรึงสายสวนปัสสาวะที่ต้นขาสำหรับผู้หญิง ผู้ชายตรึงที่หัวเหน่า", "สาย urine cath ไม่ตกเป็นท้องช้าง"],
+    "CLABSI Bundle": ["มี alcohol-based hand rub ประจำเตียงผู้ป่วย", "ล้างมือทุกครั้งเมื่อมีการดูแลผู้ป่วยแต่ละราย", "สวมเสื้อคลุม หมวก Mask และแว่นป้องกันตาขณะทำหัตถการ", "ใช้ผ้าปูผืนใหญ่ (Large drape) ในขณะทำหัตถการ", "ฟอกด้วย 4% chlorhexidine หรือ 7.5% povidone iodine scrub แล้วเช็ดด้วยผ้าปราศจากเชื้อ ทาด้วย 2% chlorhexidine in 70% alcohol", "ล้างมือด้วยน้ำยาฆ่าเชื้อก่อนทำหัตถการ", "ใช้หลัก Aseptic technique", "ทำความสะอาดตำแหน่งที่ใส่ด้วย 2% chlorhexidine in 70% alcohol แล้วปิดด้วย Transparent plastic dressing หรือผ้าก๊อสปราศจากเชื้อ", "กำหนดวันเปลี่ยน/ทำแผล กรณีปิดด้วย Transparent plastic dressing ทุก 7 วัน หรือผ้ากอซปราศจากเชื้อทุก 2 วัน หรือเมื่อเปื้อน", "การทำแผล ล้างมือแบบ Hygien hand washing", "เปลี่ยนชุดให้สารน้ำภายใน 72 ชั่วโมง แต่ถ้าให้เลือด ผลิตภัณฑ์ของเลือด ไขมัน ให้เปลี่ยนทันทีหลังหมด", "เช็ดทำความสะอาดบริเวณรอบข้อต่อ ด้วยสำลี 2% Chlorhexidine in alcohol หรือ 70% alcohol นาน 10 วินาที พัก 20 วินาที ทำซ้ำ 3 รอบ ก่อนให้สารน้ำ หรือฉีดยาเข้าทางสายสวนหลอดเลือด หรือก่อนปลดข้อต่อ หรือเปลี่ยนข้อต่อ", "ประเมินความจำเป็นของการใช้สายสวนทุกวันและถอดออกทันทีเมื่อหมดข้อบ่งชี้", "ใส่ถุงมือสะอาดหรือถุงมือ Sterile ทุกครั้งที่ทำกิจกรรมเกี่ยวกับสาย Central line"],
+    "MDROs Bundle": {"ส่วนที่ 1 H – Hand Hygiene":["บุคลากรทำความสะอาดมือก่อนสัมผัสผู้ป่วย","บุคลากรทำความสะอาดมือก่อนทำหัตถการสะอาดหรือหัตถการปราศจากเชื้อ","บุคลากรทำความสะอาดมือหลังสัมผัสสารคัดหลั่งหรือสิ่งปนเปื้อน แม้มีการสวมถุงมือ","บุคลากรทำความสะอาดมือหลังสัมผัสผู้ป่วย","บุคลากรทำความสะอาดมือหลังสัมผัสสิ่งแวดล้อมรอบตัวผู้ป่วย","บุคลากรปฏิบัติการทำความสะอาดมือครบถ้วนตามขั้นตอนที่หน่วยงานกำหนด","มี alcohol-based hand rub หรือ alcohol gel ในตำแหน่งที่เข้าถึงสะดวกใกล้จุดดูแลผู้ป่วย"],"ส่วนที่ 2 E – Education":["พยาบาลสามารถอธิบายความหมายของเชื้อดื้อยาหลายขนานได้","พยาบาลสามารถอธิบายแนวทางป้องกันการแพร่กระจายเชื้อดื้อยาหลายขนานได้","ผู้ป่วยได้รับคำอธิบายเกี่ยวกับเชื้อดื้อยาหรือการติดเชื้อที่ตนเองเป็นอยู่","ผู้ป่วยได้รับคำแนะนำเกี่ยวกับการปฏิบัติตนเพื่อลดการแพร่กระจายเชื้อ","พยาบาลแนะนำญาติหรือผู้ดูแลให้ทำความสะอาดมือก่อนและหลังสัมผัสผู้ป่วย","ญาติหรือผู้ดูแลสามารถปฏิบัติตามคำแนะนำในการป้องกันการแพร่กระจายเชื้อได้"],"ส่วนที่ 3 C – Contact Precautions":["ผู้ป่วยได้รับการจัดให้อยู่ในห้องแยกเดี่ยว หรือ cohort zone ตามมาตรการที่กำหนด","ผู้ป่วยที่มีเชื้อดื้อยาหลายขนานได้รับการจัดแยกจากผู้ป่วยที่มีภูมิคุ้มกันต่ำตามแนวทางของหน่วยงาน","มีสัญลักษณ์หรือป้ายสื่อสารมาตรการ Contact Precautions ตามแนวทางของหน่วยงาน โดยคำนึงถึงการคุ้มครองข้อมูลส่วนบุคคล","บุคลากรสวมถุงมือเมื่อมีข้อบ่งชี้ตามมาตรการ Contact Precautions","บุคลากรเปลี่ยนถุงมือและทำความสะอาดมือก่อนสวมถุงมือคู่ใหม่เมื่อมีข้อบ่งชี้","บุคลากรถอดถุงมือทันทีเมื่อเสร็จสิ้นการดูแล และทำความสะอาดมือ","บุคลากรสวม gown หรือเสื้อคลุมป้องกันเมื่อมีข้อบ่งชี้หรือมีความเสี่ยงต่อการปนเปื้อน","บุคลากรถอด PPE ที่ปนเปื้อนก่อนออกจากบริเวณดูแลผู้ป่วยตามแนวทาง","มีการจัดอุปกรณ์เฉพาะรายสำหรับผู้ป่วยตามความเหมาะสม","กรณีใช้อุปกรณ์ร่วม มีการทำความสะอาดและฆ่าเชื้อหลังใช้งานทุกครั้งตามแนวทาง","มีพื้นที่หรือภาชนะสำหรับแยกเก็บอุปกรณ์ของผู้ป่วยแต่ละรายอย่างชัดเจน","มีการทำความสะอาดบริเวณรอบเตียงและพื้นผิวสัมผัสบ่อยตามมาตรฐานของหน่วยงาน","มีการจัดการผ้า วัสดุปนเปื้อน และมูลฝอยติดเชื้อตามประเภทและแนวทางที่กำหนด","มีการแยกหรือจัดการอุปกรณ์ทำความสะอาดสำหรับพื้นที่ผู้ป่วยเชื้อดื้อยาตามมาตรฐานของหน่วยงาน"],"ส่วนที่ 4 C – Cleaning Environment and Equipment":["พื้นผิวสัมผัสบ่อยได้รับการทำความสะอาดตามรอบที่หน่วยงานกำหนดและเมื่อมีการปนเปื้อน","พื้นบริเวณรอบเตียงสะอาด ไม่มีคราบสกปรกและน้ำขัง","ใช้ผลิตภัณฑ์ทำความสะอาดหรือสารฆ่าเชื้อตามชนิดและมาตรฐานที่หน่วยงานกำหนด","มีการเตรียมหรือเจือจางน้ำยาถูกต้องตามคำแนะนำของผลิตภัณฑ์และหน่วยงาน","มีการเปลี่ยนหรือจัดเตรียมน้ำยาตามระยะเวลาการใช้งานที่กำหนด","มีการกำหนดและปฏิบัติตามรอบ Routine cleaning และ Terminal cleaning","เจ้าหน้าที่ทำความสะอาดสวม PPE ตามระดับความเสี่ยง","เจ้าหน้าที่ทำความสะอาดตามลำดับจากบริเวณสะอาดไปสู่บริเวณสกปรก","มีการแยกใช้ผ้าหรืออุปกรณ์ทำความสะอาดตามพื้นที่หรือระดับการปนเปื้อน","มีการจัดการผ้าและอุปกรณ์ทำความสะอาดหลังใช้งานตามแนวทางที่กำหนด"],"ส่วนที่ 5 C – Communication":["มีการสื่อสารข้อมูลและมาตรการป้องกันการแพร่กระจายเชื้อแก่ทีมพยาบาลทุกเวร โดยคำนึงถึงการคุ้มครองข้อมูลส่วนบุคคล","บุคลากรที่เกี่ยวข้องได้รับข้อมูลสถานะและมาตรการป้องกันก่อนให้การดูแลผู้ป่วย","มีการแจ้ง ICWN หรือ ICN ภายในระยะเวลาที่หน่วยงานกำหนดเมื่อพบผู้ป่วย MDRO รายใหม่","มีป้ายหรือสัญลักษณ์แสดงมาตรการ Contact Precautions ตามแนวทางของหน่วยงาน","มีการสื่อสารข้อมูลและมาตรการป้องกันเมื่อมีการส่งต่อผู้ป่วยไปยังหน่วยงานอื่น","หน่วยงานรับส่งต่อได้รับข้อมูลและเตรียมความพร้อมตามมาตรการ Contact Precautions ก่อนรับผู้ป่วย"],"ส่วนที่ 6 O – Optimize Antibiotic Use":["พยาบาลติดตามผลเพาะเชื้อและผลความไวต่อยาต้านจุลชีพของผู้ป่วย","พยาบาลรายงานแพทย์เมื่อพบผลเพาะเชื้อหรือผลความไวต่อยาที่มีความสำคัญต่อการรักษา","พยาบาลบริหารยาต้านจุลชีพตามแผนการรักษาอย่างถูกต้องและตรงเวลา","พยาบาลเฝ้าระวังอาการไม่พึงประสงค์จากยาต้านจุลชีพและรายงานเมื่อพบความผิดปกติ"]},
+    "SSI Bundle": { "ส่วนที่ 1 : ระยะก่อนผ่าตัด (Pre-operative)": ["อาบน้ำ/ทำความสะอาดร่างกายก่อนผ่าตัด", "ล้างมือก่อนดูแลผู้ป่วย", "กำจัดขนด้วยวิธีที่เหมาะสม (ไม่โกน)", "เตรียมผิวหนังด้วยน้ำยาฆ่าเชื้อ", "ให้ยาปฏิชีวนะป้องกันก่อนผ่า ≤ 60 นาที", "ประเมิน/ควบคุมระดับน้ำตาล (ถ้ามี)"], "ส่วนที่ 2 : ระยะระหว่างผ่าตัด (Intra-operative)": ["Surgical hand scrub ถูกต้อง", "ใช้เครื่องมือปลอดเชื้อครบถ้วน", "ใส่ชุด/ถุงมือปลอดเชื้อ", "ไม่มีการละเมิด sterile technique", "ควบคุมอุณหภูมิร่างกาย ≥ 36°C", "จำกัดจำนวนคนเข้า-ออก OR", "ระยะเวลาผ่าตัดเหมาะสม"], "ส่วนที่ 3 : ระยะหลังผ่าตัด (Post-operative)": ["ทำแผลด้วยเทคนิคปลอดเชื้อ", "ล้างมือก่อน–หลังทำแผล", "เปลี่ยนผ้าปิดแผลถูกต้อง", "ประเมินแผล (แดง บวม ร้อน เจ็บ หนอง)", "ให้ ATB ต่อเนื่องตามแผนแพทย์", "ให้ความรู้ผู้ป่วยและญาติเรื่องการดูแลแผลขณะอยู่โรงพยาบาลและกลับบ้าน"], "ส่วนที่ 4 : การติดตามอาการติดเชื้อ (Surveillance)": ["ไข้ > 38°C", "แผลมีหนอง", "แผลบวม/แดง/ร้อน", "ส่งเพาะเชื้อ", "เกิดเหตุการณ์ ระยะเวลาภายใน 30 วัน หลังผ่าตัด"] },
+    "HAP Bundle": ["1. มี alcohol-based hand rub ประจำเตียงผู้ป่วย", "2. ล้างมือทุกครั้งเมื่อมีการดูแลผู้ป่วยแต่ละราย", "3. ผู้ป่วยที่ช่วยเหลือตนเองไม่ได้ ให้นอนศีรษะสูง 30-45 องศา และนอนตะแคงกึ่งคว่ำ", "4. พลิกตัวผู้ป่วยอย่างน้อยทุก 2 ชั่วโมง", "5. ผู้ป่วยช่วยเหลือตนเองไม่ได้แปรงฟันหรือทำความสะอาดช่องปากอย่างน้อยวันละ 4 ครั้ง", "6. ผู้ป่วยช่วยเหลือตนเองได้แปรงฟันอย่างน้อยวันละ 2 ครั้ง", "7. ให้ผู้ป่วยอยู่ในท่านั่งตัวตรงบนเก้าอี้หรือยกหัวเตียงสูง 90 องศา หรือจัดในท่าตะแคงขวา กรณีที่ไมสามารถยกศีรษะสูงได้", "8. ให้ผู้ป่วยนอนศีรษะสูงอย่างน้อย 1 ชั่วโมงหลังให้อาหาร", "9. \"Feeding Syringe\" อาหาร อย่างช้าๆ", "10. ล้างมือแบบ Hygien hand washing ก่อนและหลังการดูแลแผลเจาะคอ", "11. ทำความสะอาดแผลเจาะคอทุกเช้าหรือเมื่อเปื้อน", "12. ทำความสะอาดท่อชั้นในของท่อเจาะคออย่างน้อยทุก 8 ชั่วโมง", "13. ดูดเสมหะในช่องปากก่อนดูดในท่อเจาะคอ โดยใช้สายคนละเส้น", "14. การเตรียมผู้ป่วยก่อนผ่าตัดการสอนให้ผู้ป่วยฝึกการหายใจ", "15. การสอนให้ผู้ป่วยฝึกไอ", "16. กระตุ้นให้ผู้ป่วยหลังผ่าตัดทุกคน หายใจลึกๆ (deep breaths) การเคลื่อนไหวบนเตียงและลุกจากเตียงโดยเร็ว **กรณีที่ไม่มีข้อห้าม**"]
+};
+const getBundleTheme = (name) => {
+    const themes = {
+        "VAP Bundle": { icon: 'fa-lungs', color: 'text-[#0ea5e9]', hex: '#0ea5e9', grad: 'from-[#0ea5e9] to-[#0284c7]', softGrad: 'from-[#e0f2fe] to-[#bae6fd]' }, // ฟ้า
+        "CAUTI Bundle": { icon: 'fa-procedures', color: 'text-[#10b981]', hex: '#10b981', grad: 'from-[#10b981] to-[#047857]', softGrad: 'from-[#d1fae5] to-[#a7f3d0]' }, // เขียวมรกต
+        "CLABSI Bundle": { icon: 'fa-syringe', color: 'text-[#22c55e]', hex: '#22c55e', grad: 'from-[#22c55e] to-[#15803d]', softGrad: 'from-[#dcfce7] to-[#bbf7d0]' }, // เขียว
+        "MDROs Bundle": { icon: 'fa-biohazard', color: 'text-[#f97316]', hex: '#f97316', grad: 'from-[#f97316] to-[#c2410c]', softGrad: 'from-[#ffedd5] to-[#fed7aa]' }, // ส้ม
+        "SSI Bundle": { icon: 'fa-user-md', color: 'text-[#a855f7]', hex: '#a855f7', grad: 'from-[#a855f7] to-[#7e22ce]', softGrad: 'from-[#f3e8ff] to-[#e9d5ff]' }, // ม่วง
+        "HAP Bundle": { icon: 'fa-head-side-mask', color: 'text-[#ec4899]', hex: '#ec4899', grad: 'from-[#ec4899] to-[#be185d]', softGrad: 'from-[#fce7f3] to-[#fbcfe8]' } // ชมพู
+    };
+    if (String(name).startsWith('MDROs ')) return themes['MDROs Bundle'];
+    return themes[name] || { icon: 'fa-clipboard-check', color: 'text-[#64748b]', hex: '#64748b', grad: 'from-[#64748b] to-[#475569]', softGrad: 'from-[#f1f5f9] to-[#e2e8f0]' };
+};
+const safeGet = (obj, key, defaultValue = 0) => {
+    if (!obj)
+        return defaultValue;
+    return obj[key] !== undefined ? obj[key] : defaultValue;
+};
+const sortSections = (bundleObj) => {
+    if (!bundleObj || Array.isArray(bundleObj))
+        return bundleObj;
+    return Object.keys(bundleObj).sort((a, b) => {
+        const numA = parseInt(a.match(/\d+/) || 0);
+        const numB = parseInt(b.match(/\d+/) || 0);
+        return numA - numB;
+    }).reduce((acc, key) => { acc[key] = bundleObj[key]; return acc; }, {});
+};
+const ThaiClock = () => {
+    const [time, setTime] = useState(new Date());
+    useEffect(() => {
+        const timer = setInterval(() => setTime(new Date()), 1000);
+        return () => clearInterval(timer);
+    }, []);
+    const df = new Intl.DateTimeFormat('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const tf = new Intl.DateTimeFormat('th-TH', { hour: 'numeric', minute: 'numeric', second: 'numeric', hour12: false });
+    return (React.createElement("div", { className: "bg-white/70 backdrop-blur-md px-4 py-2 rounded-2xl shadow-lg border border-white/50 text-xs font-bold text-[#061c43] flex items-center gap-3" },
+        React.createElement("i", { className: "fas fa-calendar-alt text-blue-500" }),
+        React.createElement("span", null, df.format(time)),
+        React.createElement("span", { className: "bg-[#061c43] text-white px-2 py-0.5 rounded-lg" },
+            "\u0E40\u0E27\u0E25\u0E32 ",
+            tf.format(time))));
+};
+// ===== ส่วนให้เครดิตผู้พัฒนาต้นแบบ (CREDIT) — ห้ามลบหรือแก้ไข =====
+const CommonFooter = ({ isDark = false }) => (React.createElement("div", { className: `text-center space-y-1 ${isDark ? 'text-[#4f5940] opacity-80' : 'text-slate-400'} font-bold text-[10px] md:text-xs uppercase tracking-wide` },
+    React.createElement("p", null, "ใช้งานโดย {{HOSPITAL_TH}}"),
+    React.createElement("p", null, "@2026 All rights reserved Bundle of Care"),
+    React.createElement("p", null, "\u0E1E\u0E31\u0E12\u0E19\u0E32\u0E23\u0E30\u0E1A\u0E1A\u0E42\u0E14\u0E22 \u0E19\u0E32\u0E07\u0E2A\u0E32\u0E27\u0E21\u0E19\u0E31\u0E2A\u0E01\u0E32\u0E19\u0E15\u0E4C \u0E20\u0E39\u0E21\u0E34\u0E28\u0E31\u0E01\u0E14\u0E34\u0E4C\u0E28\u0E34\u0E23\u0E34\u0E01\u0E38\u0E25"),
+    React.createElement("p", null, "\u0E1E\u0E22\u0E32\u0E1A\u0E32\u0E25\u0E27\u0E34\u0E0A\u0E32\u0E0A\u0E35\u0E1E\u0E0A\u0E33\u0E19\u0E32\u0E0D\u0E01\u0E32\u0E23 | \u0E42\u0E23\u0E07\u0E1E\u0E22\u0E32\u0E1A\u0E32\u0E25\u0E1A\u0E38\u0E23\u0E35\u0E23\u0E31\u0E21\u0E22\u0E4C | ICN BRH")));
+function App() {
+    const [page, setPage] = useState('login');
+    const [user, setUser] = useState(null);
+    const [activeBundle, setActiveBundle] = useState("VAP Bundle");
+    const [bundles, setBundles] = useState(INITIAL_BUNDLES);
+    // MDROs source document has 47 official items; prevent an old 8-item sheet
+    // from replacing the current checklist during asynchronous initialization.
+    const [mdroSetup, setMdroSetup] = useState({state:'checking',message:'กำลังตรวจสอบการติดตั้ง MDROs 47 ข้อ'});
+    const [responses, setResponses] = useState({});
+    const [mdroMeta, setMdroMeta] = useState({formCode:'',observerCode:'',assessor:'',shift:'',observationDate:'',observationTime:''});
+    const [mdroNotes, setMdroNotes] = useState({});
+    const [selectedGroup, setSelectedGroup] = useState("");
+    const [selectedUnit, setSelectedUnit] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [logs, setLogs] = useState([]);
+    const [qualityDetails, setQualityDetails] = useState([]);
+    const [researchStats, setResearchStats] = useState(null);
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    useEffect(() => { loadAllData(); }, []);
+    const loadResearchStats = () => {
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+            google.script.run.withSuccessHandler(res=>{if(res&&res.success)setResearchStats(res.data);}).withFailureHandler(()=>{}).getResearchFormSummary();
+        }
+    };
+    const loadAllData = () => {
+        const isGas = typeof google !== 'undefined' && google.script && google.script.run;
+        if (isGas) {
+            setLoading(true);
+            setMdroSetup({state:'checking',message:'กำลังตรวจสอบการติดตั้ง MDROs 47 ข้อ'});
+            google.script.run
+                .withSuccessHandler((status) => {
+                    if (status && status.success) {
+                        setMdroSetup({state: status.ready ? 'ready':'needs-upgrade',message:status.message||''});
+                    } else {
+                        setMdroSetup({state:'error',message:status?.message||'ไม่สามารถตรวจสอบการติดตั้งได้'});
+                    }
+                })
+                .withFailureHandler((err) => setMdroSetup({state:'error',message:'ตรวจสอบการติดตั้งไม่สำเร็จ โปรดตรวจ Deploy ของ Code.gs: '+(err?.message||'')}))
+                .getMDRO47SetupStatus();
+            google.script.run
+                .withSuccessHandler((s) => {
+                if (s && Object.keys(s).length > 0) {
+                    const sortedSettings = {};
+                    Object.keys(s).forEach(k => {
+                        // Critical bug fix: old BundleSetting is an ARRAY of 8 questions.
+                        // Keep the official 47-item, six-section configuration visible.
+                        if (k === 'MDROs Bundle') {
+                            const value = s[k];
+                            const items = Array.isArray(value) ? value : Object.values(value||{}).flat();
+                            if (items.length !== 47 || Array.isArray(value)) return;
+                        }
+                        sortedSettings[k] = sortSections(s[k]);
+                    });
+                    setBundles(prev => ({ ...prev, ...sortedSettings, 'MDROs Bundle': INITIAL_BUNDLES['MDROs Bundle'] }));
+                }
+            })
+                .withFailureHandler((err) => {
+                console.error('getBundleSettings failed:', err);
+            })
+                .getBundleSettings();
+            loadResearchStats();
+            google.script.run.withSuccessHandler(r=>setQualityDetails(Array.isArray(r)?r:[])).withFailureHandler(()=>{}).getQuestionQualitySummary();
+            google.script.run
+                .withSuccessHandler((l) => {
+                setLogs(Array.isArray(l) ? l : []);
+                setLoading(false);
+            })
+                .withFailureHandler((err) => {
+                setLoading(false);
+                console.error('getLogsData failed:', err);
+                Swal.fire('โหลดข้อมูลไม่สำเร็จ', err && err.message ? err.message : 'กรุณาตรวจสอบสิทธิ์ Apps Script และ Spreadsheet ID', 'error');
+            })
+                .getLogsData();
+        }
+        else {
+            // For local testing without apps script
+            setMdroSetup({state:'demo',message:'โหมดทดสอบ: ยังไม่ได้บันทึกลง Google Sheets'});
+            setLogs([
+                { Group: "1. กลุ่มงานสูติกรรม", Unit: "สูติกรรม 1", BundleType: "VAP Bundle", Score: 75, RawResponses: { "0": "fail", "1": "pass", "2": "fail" }, Month: "5", Year: "2026" },
+                { Group: "2. กลุ่มงานศัลยกรรม", Unit: "ศัลยกรรมชาย 2", BundleType: "VAP Bundle", Score: 95, RawResponses: { "0": "pass", "1": "pass", "2": "fail" }, Month: "5", Year: "2026" },
+                { Group: "1. กลุ่มงานสูติกรรม", Unit: "สูติกรรม 2", BundleType: "CAUTI Bundle", Score: 85, RawResponses: { "0": "pass", "1": "fail", "2": "pass" }, Month: "5", Year: "2026" }
+            ]);
+        }
+    };
+    const installMDRO47FromAdmin = async () => {
+        if (user?.role !== 'admin') {
+            Swal.fire('ไม่มีสิทธิ์','เฉพาะผู้ดูแลระบบเท่านั้นที่ติดตั้งชุดคำถามใหม่ได้','error');
+            return;
+        }
+        if (!(typeof google !== 'undefined' && google.script && google.script.run)) {
+            Swal.fire('โหมดทดสอบ','ต้องเปิดเว็บจาก Google Apps Script จึงจะติดตั้งชีทได้','info');
+            return;
+        }
+        const confirmed = await Swal.fire({
+            title:'ติดตั้ง MDROs HEC3O 47 ข้อ?',
+            html:'<b>โปรดสำรอง Google Spreadsheet ก่อน</b><br>ระบบจะคงผล 8 ข้อเดิมไว้สำหรับประวัติ และใช้ 47 ข้อในการประเมินใหม่',
+            icon:'warning',showCancelButton:true,confirmButtonText:'สำรองแล้ว — ติดตั้ง 47 ข้อ',cancelButtonText:'ยกเลิก',confirmButtonColor:'#047857'
+        });
+        if (!confirmed.isConfirmed) return;
+        setMdroSetup({state:'checking',message:'กำลังติดตั้งรายการคำถามในชีท'});
+        google.script.run.withSuccessHandler(res=>{
+            if (res?.success && res?.activeQuestions === 47) {
+                setResponses({}); setMdroNotes({});
+                Swal.fire('ติดตั้งสำเร็จ','แบบประเมิน 47 ข้อพร้อมใช้ โดยคงข้อมูลเก่าไว้','success');
+                loadAllData();
+            } else {
+                setMdroSetup({state:'needs-upgrade',message:res?.message||'ไม่สามารถติดตั้งได้'});
+                Swal.fire('ไม่สามารถติดตั้งได้',res?.message||'ตรวจสอบสถานะใน Apps Script','error');
+            }
+        }).withFailureHandler(err=>{
+            setMdroSetup({state:'error',message:err?.message||String(err)});
+            Swal.fire('ติดตั้งไม่สำเร็จ',err?.message||'ตรวจสอบ Apps Script','error');
+        }).installMDROBundle47();
+    };
+    const handleLogin = (e) => {
+        e.preventDefault();
+        const u = e.target.username.value;
+        const p = e.target.password.value;
+        setLoading(true);
+        const isGas = typeof google !== 'undefined' && google.script && google.script.run;
+        if (isGas) {
+            google.script.run
+                .withSuccessHandler((res) => {
+                setLoading(false);
+                if (res && res.success) {
+                    setUser(res.user);
+                    setPage('home');
+                    loadAllData();
+                }
+                else
+                    Swal.fire('ผิดพลาด', res ? res.message : 'ไม่สามารถเข้าสู่ระบบได้', 'error');
+            })
+                .withFailureHandler((err) => {
+                setLoading(false);
+                Swal.fire('เชื่อมต่อไม่สำเร็จ', err && err.message ? err.message : 'เรียก verifyUser ไม่ได้', 'error');
+            })
+                .verifyUser(u, p);
+        }
+        else {
+            setLoading(false);
+            setUser({ name: u, role: 'admin', username: u });
+            setPage('home');
+        }
+    };
+    const handleRegister = (e) => {
+        e.preventDefault();
+        const payload = {
+            name: e.target.reg_name.value,
+            username: e.target.reg_username.value,
+            password: e.target.reg_password.value
+        };
+        setLoading(true);
+        const isGas = typeof google !== 'undefined' && google.script && google.script.run;
+        if (isGas) {
+            google.script.run
+                .withSuccessHandler((res) => {
+                setLoading(false);
+                if (res && res.success) {
+                    Swal.fire('สำเร็จ', 'ลงทะเบียนเรียบร้อยค่ะ', 'success');
+                    setPage('login');
+                }
+                else
+                    Swal.fire('ผิดพลาด', res ? res.message : 'เกิดข้อผิดพลาดในการลงทะเบียน', 'error');
+            })
+                .withFailureHandler((err) => {
+                setLoading(false);
+                Swal.fire('ลงทะเบียนไม่สำเร็จ', err && err.message ? err.message : 'ไม่พบฟังก์ชัน registerUser หรือสิทธิ์ไม่พอ', 'error');
+            })
+                .registerUser(payload);
+        }
+        else {
+            setLoading(false);
+            Swal.fire('สำเร็จ', 'ลงทะเบียน (โหมดทดสอบ)', 'success');
+            setPage('login');
+        }
+    };
+    const saveAssessment = () => {
+        if (activeBundle === 'MDROs Bundle' && mdroSetup.state !== 'ready') {
+            Swal.fire('ยังบันทึก MDROs 47 ข้อไม่ได้',
+                mdroSetup.state === 'needs-upgrade' ? 'ต้องให้ Admin ติดตั้ง MDROs 47 ข้อใน Google Sheets ก่อน จึงจะบันทึกผลได้' : 'ยังตรวจสอบว่าชุดคำถาม 47 ข้อใน Google Sheets พร้อมใช้งานไม่ได้',
+                'warning');
+            return;
+        }
+        if (!selectedUnit) {
+            Swal.fire({ title: 'ข้อมูลไม่ครบ', text: 'กรุณาเลือกหน่วยงานก่อนบันทึกนะคะ', icon: 'warning', confirmButtonColor: '#061c43' });
+            return;
+        }
+        const currentQuestions = bundles[activeBundle];
+        const allQuestions = Array.isArray(currentQuestions) ? currentQuestions : Object.keys(sortSections(currentQuestions || {})).flatMap(s => currentQuestions[s] || []);
+        const unanswered = allQuestions.findIndex((_, i) => !['pass','fail','na'].includes(responses[String(i)]));
+        if (unanswered !== -1) {
+            Swal.fire('ข้อมูลไม่ครบ', 'กรุณาประเมินให้ครบทุกข้อ: ข้อที่ '+(unanswered + 1), 'warning');
+            return;
+        }
+        if (allQuestions.every((_,i)=>responses[String(i)]==='na')) {
+            Swal.fire('ไม่สามารถคำนวณคะแนน', 'กรุณาประเมินอย่างน้อยหนึ่งข้อเป็นผ่านหรือไม่ผ่าน', 'warning');
+            return;
+        }
+        if(activeBundle==='MDROs Bundle' && allQuestions.length===47 && !mdroMeta.shift){
+            Swal.fire('ข้อมูลไม่ครบ','กรุณาเลือกเวร (เช้า / บ่าย / ดึก) ก่อนบันทึก','warning');
+            return;
+        }
+        const passCount = allQuestions.reduce((n,_,i)=>n+(responses[String(i)]==='pass'?1:0),0);
+        const totalValid = allQuestions.reduce((n,_,i)=>n+(responses[String(i)]!=='na'?1:0),0);
+        const score = totalValid > 0 ? Math.round((passCount / totalValid) * 100) : 0;
+        setLoading(true);
+        const payload = {
+            user: (user === null || user === void 0 ? void 0 : user.name) || "Unknown", group: selectedGroup, unit: selectedUnit,
+            bundleType: activeBundle, score: score, responses: responses,
+            questions: bundles[activeBundle],
+            mdroMeta: activeBundle==='MDROs Bundle'?mdroMeta:null, mdroNotes: activeBundle==='MDROs Bundle'?mdroNotes:null
+        };
+        const isGas = typeof google !== 'undefined' && google.script && google.script.run;
+        if (isGas) {
+            google.script.run
+                .withSuccessHandler((res) => {
+                setLoading(false);
+                if (res && res.success) {
+                    setResponses({});
+                    if(activeBundle==='MDROs Bundle'){setMdroNotes({});setMdroMeta({formCode:'',observerCode:'',assessor:'',shift:'',observationDate:'',observationTime:''});}
+                    Swal.fire('สำเร็จ', 'บันทึกข้อมูลเรียบร้อยแล้วค่ะ', 'success');
+                    loadAllData();
+                }
+                else {
+                    Swal.fire('บันทึกไม่สำเร็จ', res && res.message ? res.message : 'ระบบไม่ตอบกลับผลการบันทึก', 'error');
+                }
+            })
+                .withFailureHandler((err) => {
+                setLoading(false);
+                Swal.fire('บันทึกไม่สำเร็จ', err && err.message ? err.message : 'เรียก saveData ไม่ได้', 'error');
+            })
+                .saveData(payload);
+        }
+        else {
+            setLoading(false);
+        }
+    };
+    return (React.createElement("div", { className: "min-h-screen flex flex-col md:flex-row relative" },
+        React.createElement("div", { className: "fixed top-4 right-4 z-[60] hidden md:block" },
+            React.createElement(ThaiClock, null)),
+        (page === 'login' || page === 'register') ? (React.createElement("div", { className: "flex-1 flex items-center justify-center p-4 animate-slide-in relative z-10" }, page === 'login' ? (React.createElement("div", { className: "bg-white p-10 rounded-[2.5rem] shadow-2xl w-full max-w-md text-center border border-white/20" },
+            React.createElement("img", { src: "{{LOGO_URL}}", className: "h-28 mx-auto mb-4 logo-transparent" }),
+            React.createElement("h1", { className: "text-xl font-bold text-[#4f5940] mb-2 uppercase tracking-tight" }, "{{UNIT_NAME}}"),
+            React.createElement("h2", { className: "text-3xl font-black text-[#061c43] mb-8 uppercase" }, "Bundle of Care"),
+            React.createElement("form", { onSubmit: handleLogin, className: "space-y-4 text-left" },
+                React.createElement("input", { name: "username", type: "text", className: "w-full p-4 rounded-2xl border bg-slate-50 outline-none", placeholder: "\u0E0A\u0E37\u0E48\u0E2D\u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E07\u0E32\u0E19", required: true }),
+                React.createElement("input", { name: "password", type: "password", className: "w-full p-4 rounded-2xl border bg-slate-50 outline-none", placeholder: "\u0E23\u0E2B\u0E31\u0E2A\u0E1C\u0E48\u0E32\u0E19", required: true }),
+                React.createElement("button", { disabled: loading, className: "w-full bg-[#061c43] text-white p-4 rounded-2xl font-bold shadow-lg transition-all active:scale-95 mt-4 uppercase" }, loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ')),
+            React.createElement("button", { onClick: () => setPage('register'), className: "mt-6 text-blue-600 font-bold text-sm" }, "\u0E25\u0E07\u0E17\u0E30\u0E40\u0E1A\u0E35\u0E22\u0E19\u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E43\u0E2B\u0E21\u0E48"),
+            React.createElement("div", { className: "mt-8" },
+                React.createElement(CommonFooter, { isDark: true })))) : (React.createElement("div", { className: "bg-white p-10 rounded-[2.5rem] shadow-2xl w-full max-w-md animate-slide-in" },
+            React.createElement("h2", { className: "text-2xl font-black text-[#061c43] mb-6 text-center" }, "\u0E25\u0E07\u0E17\u0E30\u0E40\u0E1A\u0E35\u0E22\u0E19\u0E1C\u0E39\u0E49\u0E43\u0E0A\u0E49\u0E43\u0E2B\u0E21\u0E48"),
+            React.createElement("form", { onSubmit: handleRegister, className: "space-y-4" },
+                React.createElement("input", { name: "reg_name", type: "text", className: "w-full p-3.5 rounded-2xl border bg-slate-50 outline-none", placeholder: "\u0E0A\u0E37\u0E48\u0E2D-\u0E19\u0E32\u0E21\u0E2A\u0E01\u0E38\u0E25", required: true }),
+                React.createElement("input", { name: "reg_username", type: "text", className: "w-full p-3.5 rounded-2xl border bg-slate-50 outline-none", placeholder: "Username", required: true }),
+                React.createElement("input", { name: "reg_password", type: "password", className: "w-full p-3.5 rounded-2xl border bg-slate-50 outline-none", placeholder: "Password", required: true }),
+                React.createElement("button", { disabled: loading, className: "w-full bg-blue-600 text-white p-4 rounded-2xl font-bold flex items-center justify-center gap-2" }, "\u0E22\u0E37\u0E19\u0E22\u0E31\u0E19\u0E25\u0E07\u0E17\u0E30\u0E40\u0E1A\u0E35\u0E22\u0E19")),
+            React.createElement("button", { onClick: () => setPage('login'), className: "mt-6 w-full text-slate-400 font-bold text-sm" }, "\u0E22\u0E01\u0E40\u0E25\u0E34\u0E01"))))) : (React.createElement("div", { className: "flex w-full min-h-screen" },
+            React.createElement("aside", { className: `fixed md:sticky top-0 left-0 z-50 h-screen bg-[#061c43] flex flex-col transition-all duration-300 shadow-xl overflow-hidden ${isMenuOpen ? 'w-72' : 'w-0 md:w-72'}` },
+                React.createElement("div", { className: "p-8 border-b border-white/10 text-white font-black text-2xl tracking-widest flex justify-between items-center" },
+                    React.createElement("span", null, "{{SHORT}}"),
+                    React.createElement("button", { onClick: () => setIsMenuOpen(false), className: "md:hidden text-white" },
+                        React.createElement("i", { className: "fas fa-times" }))),
+                React.createElement("nav", { className: "flex-1 p-4 space-y-1 overflow-y-auto custom-scrollbar" },
+                    React.createElement("p", { className: "text-[10px] font-bold text-white uppercase mb-4 ml-4 opacity-40 tracking-widest" }, "Assessment"),
+                    Object.keys(bundles || {}).map(b => (React.createElement("button", { key: b, onClick: () => { setActiveBundle(b); setPage('home'); setResponses({}); setIsMenuOpen(false); }, className: `w-full flex items-center gap-4 px-5 py-3 rounded-2xl text-sm font-semibold text-white sidebar-item hover:bg-white/10 ${activeBundle === b && page === 'home' ? 'bg-white/20 border-l-4 border-blue-400' : ''}` },
+                        React.createElement("div", { className: `w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center ${getBundleTheme(b).color}` },
+                            React.createElement("i", { className: `fas ${getBundleTheme(b).icon}` })),
+                        React.createElement("span", { className: "flex-1 text-left truncate" }, b)))),
+                    React.createElement("div", { className: "my-6 border-t border-white/10" }),
+                    React.createElement("button", { onClick: () => { setPage('summary'); setIsMenuOpen(false); }, className: `w-full flex items-center gap-4 px-5 py-3 rounded-2xl text-sm font-semibold text-white sidebar-item hover:bg-white/10 ${page === 'summary' ? 'active-menu' : ''}` },
+                        React.createElement("div", { className: "w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-indigo-400" },
+                            React.createElement("i", { className: "fas fa-table" })),
+                        React.createElement("span", null, "\u0E15\u0E32\u0E23\u0E32\u0E07\u0E2A\u0E23\u0E38\u0E1B\u0E1C\u0E25")),
+                    React.createElement("button", { onClick: () => { setPage('dashboard'); setIsMenuOpen(false); }, className: `w-full flex items-center gap-4 px-5 py-3 rounded-2xl text-sm font-semibold text-white sidebar-item hover:bg-white/10 ${page === 'dashboard' ? 'active-menu' : ''}` },
+                        React.createElement("div", { className: "w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-amber-400" },
+                            React.createElement("i", { className: "fas fa-chart-line" })),
+                        React.createElement("span", null, "\u0E41\u0E14\u0E0A\u0E1A\u0E2D\u0E23\u0E4C\u0E14\u0E27\u0E34\u0E40\u0E04\u0E23\u0E32\u0E30\u0E2B\u0E4C")),
+                    React.createElement("button", { onClick: () => { setPage('research'); setIsMenuOpen(false); }, className: `w-full flex items-center gap-4 px-5 py-3 rounded-2xl text-sm font-semibold text-white sidebar-item hover:bg-white/10 ${page === 'research' ? 'active-menu' : ''}` },
+                        React.createElement("div", { className: "w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-emerald-400" },
+                            React.createElement("i", { className: "fas fa-clipboard-check" })),
+                        React.createElement("span", null, "แบบประเมิน")),
+                    (user === null || user === void 0 ? void 0 : user.role) === 'admin' && (React.createElement("button", { onClick: () => { setPage('admin'); setIsMenuOpen(false); }, className: `w-full flex items-center gap-4 px-5 py-3 rounded-2xl text-sm font-semibold text-white sidebar-item hover:bg-white/10 ${page === 'admin' ? 'active-menu' : ''}` },
+                        React.createElement("div", { className: "w-8 h-8 rounded-xl bg-white/5 flex items-center justify-center text-slate-400" },
+                            React.createElement("i", { className: "fas fa-cog" })),
+                        React.createElement("span", null, "Admin Settings")))),
+                React.createElement("div", { className: "p-4 bg-black/20 text-white text-xs flex justify-between items-center" },
+                    React.createElement("div", { className: "flex items-center gap-3" },
+                        React.createElement("div", { className: "w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center font-bold" }, ((user === null || user === void 0 ? void 0 : user.username) || "U")[0].toUpperCase()),
+                        React.createElement("span", { className: "truncate max-w-[120px]" },
+                            "\u0E04\u0E38\u0E13 ",
+                            (user === null || user === void 0 ? void 0 : user.name) || "Unknown")),
+                    React.createElement("button", { onClick: () => { setUser(null); setPage('login'); }, className: "opacity-60 hover:opacity-100" },
+                        React.createElement("i", { className: "fas fa-power-off" })))),
+            React.createElement("main", { className: "flex-1 flex flex-col h-screen overflow-y-auto relative z-0" },
+                React.createElement("header", { className: "md:hidden bg-[#061c43] p-4 text-white flex justify-between items-center sticky top-0 z-40 shadow-md" },
+                    React.createElement("div", { className: "flex items-center gap-3" },
+                        React.createElement("button", { onClick: () => setIsMenuOpen(true), className: "p-2" },
+                            React.createElement("i", { className: "fas fa-bars" })),
+                        React.createElement("span", { className: "font-bold" }, page === 'home' ? activeBundle : page === 'summary' ? 'ตารางสรุป' : 'แดชบอร์ด')),
+                    React.createElement(ThaiClock, null)),
+                React.createElement("div", { className: "p-4 md:p-10 max-w-[1400px] mx-auto w-full space-y-8 animate-slide-in" },
+                    page === 'home' && (React.createElement(AssessmentView, { activeBundle: activeBundle, bundles: bundles, selectedGroup: selectedGroup, setSelectedGroup: setSelectedGroup, selectedUnit: selectedUnit, setSelectedUnit: setSelectedUnit, responses: responses, setResponses: setResponses, mdroMeta: mdroMeta, setMdroMeta: setMdroMeta, mdroNotes: mdroNotes, setMdroNotes: setMdroNotes, mdroSetup: mdroSetup, isAdmin: user?.role === 'admin', onInstallMDRO: installMDRO47FromAdmin, saveAssessment: saveAssessment, loading: loading, currentPass: Object.values(responses).filter(v => v === 'pass').length, currentTotal: Object.values(responses).filter(v => v !== 'na').length })),
+                    page === 'summary' && React.createElement(SummaryView, { logs: logs, bundles: bundles, qualityDetails: brhMergedQuestionDetails_(logs,qualityDetails) }),
+                    page === 'dashboard' && React.createElement(DashboardView, { logs: logs, bundles: bundles, groupData: GROUP_DATA, qualityDetails: qualityDetails, researchStats: researchStats }),
+                    page === 'research' && React.createElement(ResearchFormsView, { currentUser: user, onSaved: loadResearchStats }),
+                    page === 'admin' && React.createElement(AdminPanel, { bundles: bundles, loadAllData: loadAllData, mdroSetup: mdroSetup, onInstallMDRO: installMDRO47FromAdmin }),
+                    React.createElement("div", { className: "py-12 mt-auto" },
+                        React.createElement(CommonFooter, { isDark: false }))))))));
+}
+function AssessmentView({ activeBundle, bundles, selectedGroup, setSelectedGroup, selectedUnit, setSelectedUnit, responses, setResponses, mdroMeta, setMdroMeta, mdroNotes, setMdroNotes, mdroSetup, isAdmin, onInstallMDRO, saveAssessment, loading, currentPass, currentTotal }) {
+    const isNested = bundles[activeBundle] && !Array.isArray(bundles[activeBundle]);
+    let globalIdx = 0;
+    const currentPercent = currentTotal > 0 ? Math.round((currentPass / currentTotal) * 100) : 0;
+    return (React.createElement("div", { className: "space-y-8" },
+        React.createElement("div", { className: "flex flex-col items-center" },
+            React.createElement("img", { src: "{{LOGO_URL}}", className: "h-20 logo-transparent mb-4" }),
+            React.createElement("h1", { className: "text-xl font-bold text-[#061c43] text-center tracking-tight" },
+                "\u0E41\u0E1A\u0E1A\u0E1B\u0E23\u0E30\u0E40\u0E21\u0E34\u0E19 ",
+                activeBundle)),
+        React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4" },
+            React.createElement("div", { className: "bg-white p-6 rounded-3xl shadow-sm border border-white/50" },
+                React.createElement("label", { className: "text-[10px] font-bold text-blue-600 block mb-2 uppercase tracking-widest" }, "\u0E01\u0E25\u0E38\u0E48\u0E21\u0E07\u0E32\u0E19"),
+                React.createElement("select", { value: selectedGroup, onChange: (e) => { setSelectedGroup(e.target.value); setSelectedUnit(""); }, className: "w-full bg-transparent font-bold outline-none cursor-pointer" },
+                    React.createElement("option", { value: "" }, "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E01\u0E25\u0E38\u0E48\u0E21\u0E07\u0E32\u0E19"),
+                    Object.keys(GROUP_DATA).map(g => React.createElement("option", { key: g, value: g }, g)))),
+            React.createElement("div", { className: "bg-white p-6 rounded-3xl shadow-sm border border-white/50" },
+                React.createElement("label", { className: "text-[10px] font-bold text-blue-600 block mb-2 uppercase tracking-widest" }, "\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E07\u0E32\u0E19"),
+                React.createElement("select", { value: selectedUnit, onChange: (e) => setSelectedUnit(e.target.value), disabled: !selectedGroup, className: "w-full bg-transparent font-bold outline-none cursor-pointer" },
+                    React.createElement("option", { value: "" }, "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E07\u0E32\u0E19"),
+                    selectedGroup && GROUP_DATA[selectedGroup].map(u => React.createElement("option", { key: u, value: u }, u))))),
+        activeBundle==='MDROs Bundle' && mdroSetup?.state !== 'ready' && React.createElement('div',{className:'bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 flex flex-col md:flex-row md:items-center gap-3'},
+            React.createElement('div',{className:'flex-1'},
+                React.createElement('p',{className:'font-black text-amber-900'},'แสดงแบบประเมินใหม่ 47 ข้อแล้ว แต่ยังต้องตรวจสอบการติดตั้งในชีท'),
+                React.createElement('p',{className:'text-sm text-amber-800 mt-1'},mdroSetup?.message||'โปรดให้ผู้ดูแลระบบติดตั้งชุดคำถามก่อนบันทึกจริง')),
+            isAdmin && React.createElement('button',{type:'button',onClick:onInstallMDRO,disabled:mdroSetup?.state==='checking',className:'bg-emerald-700 disabled:opacity-50 text-white font-black rounded-xl px-5 py-3 whitespace-nowrap'},
+                'ติดตั้ง 47 ข้อในชีท')),
+        activeBundle==='MDROs Bundle' && React.createElement("div",{className:"bg-white p-5 md:p-7 rounded-3xl border border-orange-100 shadow-lg space-y-4"},
+            React.createElement("div",{className:"flex items-center gap-3"},
+                React.createElement("i",{className:"fas fa-biohazard text-orange-500 text-xl"}),
+                React.createElement("div",null,
+                    React.createElement("h3",{className:"font-black text-[#061c43] text-lg"},"แบบประเมินการปฏิบัติตามมาตรการป้องกันการแพร่กระจายเชื้อดื้อยาหลายขนาน"),
+                    React.createElement("p",{className:"text-xs text-slate-500"},"ตามแนวคิด HEC3O Bundle • 47 ข้อ / 6 ส่วน • ภาคผนวก ฉ"))),
+            React.createElement("p",{className:"text-sm text-slate-600 bg-orange-50 p-3 rounded-xl"},"คำชี้แจง: ผู้ประเมินสังเกตการปฏิบัติในสถานการณ์จริง ปฏิบัติ = 1 คะแนน, ไม่ปฏิบัติ = 0 คะแนน และ N/A ไม่รวมในตัวหาร"),
+            React.createElement("div",{className:"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"},
+              [['formCode','รหัสแบบประเมิน','text'],['observerCode','รหัสผู้ถูกสังเกต','text'],['assessor','ผู้ประเมิน','text'],['observationDate','วันที่','date'],['observationTime','เวลา','time']].map(([key,label,type])=>
+                React.createElement("label",{key:key,className:"flex flex-col gap-1 text-sm font-bold text-slate-700"},label,
+                  React.createElement("input",{type:type,value:mdroMeta[key]||'',onChange:e=>setMdroMeta(prev=>({...prev,[key]:e.target.value})),className:"border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white outline-blue-400"}))),
+              React.createElement("label",{className:"flex flex-col gap-1 text-sm font-bold text-slate-700"},"เวร (จำเป็น)",
+                React.createElement("select",{value:mdroMeta.shift||'',onChange:e=>setMdroMeta(prev=>({...prev,shift:e.target.value})),className:"border border-slate-200 rounded-xl px-3 py-2 bg-slate-50"},
+                  React.createElement("option",{value:""},"เลือกเวร"),['เช้า','บ่าย','ดึก'].map(x=>React.createElement("option",{key:x,value:x},x)))))),
+        React.createElement("div", { className: "bg-[#017E81] rounded-[2.5rem] shadow-xl overflow-hidden border border-black/20" },
+            React.createElement("div", { className: "px-8 py-6 text-white font-black bg-white/10 uppercase tracking-widest flex items-center gap-3" },
+                React.createElement("div", { className: `w-10 h-10 rounded-full bg-white flex items-center justify-center ${getBundleTheme(activeBundle).color}` },
+                    React.createElement("i", { className: `fas ${getBundleTheme(activeBundle).icon}` })),
+                React.createElement("span", null,
+                    activeBundle === 'MDROs Bundle' ? 'MDROs HEC3O • 47 ข้อ • 6 ส่วน' : activeBundle,
+                    " Checklist")),
+            React.createElement("div", { className: "p-4 md:p-6 space-y-4 bg-white/5" }, bundles[activeBundle] ? (isNested ? (Object.entries(sortSections(bundles[activeBundle])).map(([sectionName, questions]) => (React.createElement("div", { key: sectionName, className: "space-y-4" },
+                React.createElement("div", { className: "bg-white/20 backdrop-blur-sm px-4 py-2 rounded-xl border border-white/20" },
+                    React.createElement("h3", { className: "text-white font-bold text-sm" }, sectionName)),
+                (questions || []).map((q, qIdx) => {
+                    const currentIdx = globalIdx++;
+                    // MDROs HEC3O has the SAME cream checklist card and right-side answers as the other Bundles.
+                    // Notes remain available on demand without making every row taller by default.
+                    if (activeBundle === 'MDROs Bundle') {
+                        return React.createElement(MDROQuestionItem, { key: currentIdx, idx: currentIdx, text: q, responses: responses, setResponses: setResponses, note:mdroNotes[String(currentIdx)] || '', onNoteChange:(value=>setMdroNotes(prev=>({...prev,[String(currentIdx)]:value}))) });
+                    }
+                    return React.createElement(QuestionItem, { key: currentIdx, idx: currentIdx, text: q, responses: responses, setResponses: setResponses });
+                }), activeBundle==='MDROs Bundle' && React.createElement(MDROSectionScore,{title:sectionName,start:globalIdx-(questions||[]).length,count:(questions||[]).length,responses:responses}))))) : (bundles[activeBundle].map((q, idx) => React.createElement(QuestionItem, { key: idx, idx: idx, text: q, responses: responses, setResponses: setResponses })))) : React.createElement("p", { className: "text-white text-center italic py-10 opacity-50 font-bold" }, "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E2B\u0E31\u0E27\u0E02\u0E49\u0E2D\u0E01\u0E32\u0E23\u0E1B\u0E23\u0E30\u0E40\u0E21\u0E34\u0E19...")),
+            React.createElement("div", { className: "p-8 text-right bg-white/10 flex flex-col md:flex-row justify-between items-center gap-4 border-t border-white/10" },
+                React.createElement("div", { className: "text-left bg-black/20 px-6 py-3 rounded-2xl border border-white/10 text-white font-bold" },
+                    React.createElement("p", { className: "text-[10px] uppercase opacity-60 font-bold tracking-widest" }, "\u0E2A\u0E23\u0E38\u0E1B\u0E1C\u0E25\u0E40\u0E1A\u0E37\u0E49\u0E2D\u0E07\u0E15\u0E49\u0E19"),
+                    React.createElement("p", { className: "text-2xl font-black" },
+                        currentPass,
+                        " / ",
+                        currentTotal,
+                        " ",
+                        React.createElement("span", { className: "ml-4 px-3 py-1 bg-white/20 rounded-lg" },
+                            currentPercent,
+                            "%"))),
+                React.createElement("button", { disabled: loading, onClick: saveAssessment, className: "w-full md:w-auto bg-[#061c43] text-white px-16 py-4 rounded-2xl font-black text-xl shadow-2xl hover:scale-105 transition-all" }, loading ? 'กำลังบันทึก...' : 'บันทึกการประเมิน')))));
+}
+function MDROSectionScore({title,start,count,responses}) {
+    let pass=0,fail=0,na=0;
+    for(let i=start;i<start+count;i++){
+        if(responses[String(i)]==='pass')pass++;
+        else if(responses[String(i)]==='fail')fail++;
+        else if(responses[String(i)]==='na')na++;
+    }
+    const valid=pass+fail,percent=valid?Math.round(pass/valid*100):null;
+    return React.createElement("div",{className:"bg-white/15 text-white rounded-xl p-3 flex flex-wrap items-center gap-3 text-sm font-bold"},
+      React.createElement("span",{className:"flex-1"},"สรุป ",title),
+      React.createElement("span",null,"ปฏิบัติถูกต้อง ",pass," / ประเมินได้ ",valid," รายการ"),
+      React.createElement("span",{className:"bg-white/20 px-3 py-1 rounded-lg"},percent===null?'ยังไม่มีผล':percent+'%'),
+      React.createElement("span",{className:"text-xs"},"N/A ",na," ข้อ"));
+}
+function QuestionItem({ idx, text, responses, setResponses, note, onNoteChange }) {
+    return (React.createElement("div", { className: "p-4 rounded-2xl bg-[#FFFDF0] shadow-md flex flex-col md:flex-row justify-between items-center gap-4 border border-slate-100" },
+        React.createElement("div", { className: "flex-1 w-full min-w-0" },
+          React.createElement("p", { className: "font-bold text-slate-700 text-sm leading-relaxed" }, idx+1, ". ", text),
+          onNoteChange && React.createElement("input",{type:"text",value:note||'',onChange:e=>onNoteChange(e.target.value),placeholder:"หมายเหตุ (ถ้ามี)",maxLength:1500,className:"w-full mt-2 text-xs rounded-lg border border-amber-100 bg-white px-3 py-2 focus:outline-orange-400"})),
+        React.createElement("div", { className: "flex gap-2 w-full md:w-auto" }, ['pass', 'fail', 'na'].map(status => (React.createElement("button", { key: status, onClick: () => setResponses(prev => ({ ...prev, [idx]: status })), className: `flex-1 md:flex-none px-4 py-2.5 rounded-xl border-2 font-bold text-xs transition-all ${responses[idx] === status ? (status === 'pass' ? 'bg-green-600 border-green-600 text-white shadow-inner' : status === 'fail' ? 'bg-red-600 border-red-600 text-white shadow-inner' : 'bg-amber-500 border-amber-500 text-white shadow-inner') : 'bg-white text-slate-400'}` }, status === 'pass' ? 'ผ่าน' : status === 'fail' ? 'ไม่ผ่าน' : 'N/A'))))));
+}
+
+// V6.7 – MDROs HEC3O matches the other Bundle checklist cards (text at left,
+// PASS / FAIL / N/A in one group at right). This changes presentation only.
+// Persisted response keys and backend payload are deliberately unchanged.
+function MDROQuestionItem({ idx, text, responses, setResponses, note, onNoteChange }) {
+    const [noteExpanded, setNoteExpanded] = useState(false);
+    const selected = responses[String(idx)];
+    const statuses = [
+        { key: 'pass', label: 'ผ่าน',    active: 'bg-green-600 border-green-600 text-white shadow-md', inactive: 'bg-white border-slate-200 text-slate-500 hover:border-green-500 hover:text-green-700' },
+        { key: 'fail', label: 'ไม่ผ่าน', active: 'bg-red-600 border-red-600 text-white shadow-md', inactive: 'bg-white border-slate-200 text-slate-500 hover:border-red-500 hover:text-red-700' },
+        { key: 'na',   label: 'N/A',    active: 'bg-slate-600 border-slate-600 text-white shadow-md', inactive: 'bg-white border-slate-200 text-slate-500 hover:border-slate-500 hover:text-slate-800' }
+    ];
+    return React.createElement('div', {
+        className:'p-4 rounded-2xl bg-[#FFFDF0] shadow-md flex flex-col md:flex-row justify-between items-center gap-4 border border-slate-100 transition-shadow hover:shadow-lg'
+    },
+        React.createElement('div', {className:'flex-1 w-full min-w-0'},
+            React.createElement('div', {className:'flex items-start flex-wrap gap-x-3 gap-y-1'},
+                React.createElement('p', {className:'font-bold text-slate-700 text-sm leading-relaxed flex-1 min-w-[170px]'}, (idx+1)+'. ', text),
+                React.createElement('button', {
+                    type:'button',
+                    onClick:()=>setNoteExpanded(v=>!v),
+                    'aria-expanded':noteExpanded,
+                    'aria-label':'แสดงหรือซ่อนหมายเหตุข้อ '+(idx+1),
+                    className:'text-[11px] whitespace-nowrap text-slate-500 hover:text-teal-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-teal-500 rounded-md'
+                }, note ? 'หมายเหตุ ✓' : 'หมายเหตุ')
+            ),
+            (noteExpanded || Boolean(note)) && React.createElement('input', {
+                type:'text',
+                value:note || '',
+                onChange:e=>onNoteChange(e.target.value),
+                placeholder:'หมายเหตุ (ถ้ามี)',
+                maxLength:1500,
+                'aria-label':'หมายเหตุสำหรับข้อ '+(idx+1),
+                className:'w-full mt-2 text-xs rounded-lg border border-amber-100 bg-white px-3 py-2 focus:outline-teal-600'
+            })
+        ),
+        React.createElement('div', {
+            className:'flex gap-2 w-full md:w-auto md:ml-auto md:flex-shrink-0 md:justify-end',
+            role:'group', 'aria-label':'ผลประเมินข้อ '+(idx+1)
+        }, statuses.map(status=>React.createElement('button', {
+            key:status.key,
+            type:'button',
+            'aria-pressed':selected === status.key,
+            'aria-label':'ข้อ '+(idx+1)+' '+status.label,
+            onClick:()=>setResponses(prev=>({...prev,[String(idx)]:status.key})),
+            className:'flex-1 md:flex-none md:min-w-[65px] px-3.5 py-2.5 rounded-xl border-2 font-bold text-xs transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 '+(selected===status.key?status.active:status.inactive)
+        }, selected===status.key ? '✓ '+status.label : status.label)))
+    );
+}
+
+// V6.3 – dashboard-only version separation. Never rewrites Logs or historical Matrix cells.
+const MDRO_REPORT_NEW = 'MDROs HEC3O (47 ข้อ)';
+const MDRO_REPORT_OLD = 'MDROs เดิม (8 ข้อ)';
+const MDRO_REPORT_UNKNOWN = 'MDROs ไม่ทราบรุ่น';
+function mdroLogVersion_(log) {
+    if (!log || log.BundleType !== 'MDROs Bundle') return '';
+    let raw = log.RawResponses;
+    try { if (typeof raw === 'string') raw = JSON.parse(raw); } catch (_) { return 'unknown'; }
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return 'unknown';
+    const keys = Object.keys(raw);
+    if (!keys.length || keys.some(k => !/^(0|[1-9]\d*)$/.test(k))) return 'unknown';
+    const numbers = keys.map(Number);
+    if (keys.length === 47 && numbers.every(n => n >= 0 && n < 47) &&
+        keys.every(k => ['pass','fail','na'].includes(raw[k]))) return '47';
+    if (keys.length <= 8 && numbers.every(n => n >= 0 && n < 8) &&
+        keys.every(k => ['pass','fail','na'].includes(raw[k]))) return '8';
+    return 'unknown';
+}
+function mdroReportKey_(log) {
+    if (log.BundleType !== 'MDROs Bundle') return log.BundleType;
+    const version = mdroLogVersion_(log);
+    return version === '47' ? MDRO_REPORT_NEW : version === '8' ? MDRO_REPORT_OLD : MDRO_REPORT_UNKNOWN;
+}
+function mdroDetailReportKey_(detail) {
+    if (detail.bundle !== 'MDROs Bundle') return detail.bundle;
+    return detail.mdroVersion === '47' ? MDRO_REPORT_NEW :
+        detail.mdroVersion === '8' ? MDRO_REPORT_OLD : MDRO_REPORT_UNKNOWN;
+}
+function mdroStatsFromLogs_(logs) {
+    const summary={};
+    ['47','8','unknown'].forEach(v => { summary[v]={count:0,total:0,avg:null}; });
+    (logs||[]).filter(l=>l.BundleType==='MDROs Bundle').forEach(log=>{
+        const s=summary[mdroLogVersion_(log)];
+        if (!s) return;
+        s.count++;s.total+=Number(log.Score)||0;
+    });
+    Object.values(summary).forEach(x=>{x.avg=x.count?Math.round(x.total/x.count*10)/10:null;});
+    return summary;
+}
+// V6.4: HEC3O section cards, calculated only from stable QuestionID-linked
+// AssessmentDetails. Legacy MDROs 8-item records are excluded automatically.
+const MDRO_HEC3O_PARTS = [
+  {key:'ส่วนที่ 1 H – Hand Hygiene', short:'H', name:'Hand Hygiene', thai:'การทำความสะอาดมือ', first:1,last:7,color:'#0ea5e9',icon:'fa-hands-bubbles'},
+  {key:'ส่วนที่ 2 E – Education', short:'E', name:'Education', thai:'การให้ความรู้', first:8,last:13,color:'#10b981',icon:'fa-graduation-cap'},
+  {key:'ส่วนที่ 3 C – Contact Precautions', short:'C¹', name:'Contact Precautions', thai:'มาตรการป้องกันการแพร่กระจายเชื้อ', first:14,last:27,color:'#8b5cf6',icon:'fa-shield-virus'},
+  {key:'ส่วนที่ 4 C – Cleaning Environment and Equipment', short:'C²', name:'Cleaning Environment & Equipment', thai:'สิ่งแวดล้อมและอุปกรณ์', first:28,last:37,color:'#14b8a6',icon:'fa-spray-can-sparkles'},
+  {key:'ส่วนที่ 5 C – Communication', short:'C³', name:'Communication', thai:'การสื่อสาร', first:38,last:43,color:'#f59e0b',icon:'fa-comments'},
+  {key:'ส่วนที่ 6 O – Optimize Antibiotic Use', short:'O', name:'Optimize Antibiotic Use', thai:'การใช้ยาต้านจุลชีพอย่างเหมาะสม', first:44,last:47,color:'#ec4899',icon:'fa-pills'}
+];
+// V6.8: Restore per-question history from both AssessmentDetails (ID-backed)
+// and legacy Logs.RawResponses (position-backed). Never merge the two identities.
+const BRH_MDRO_LEGACY_8 = ["มี alcohol-based hand rub ประจำเตียงผู้ป่วย","ล้างมือทุกครั้งเมื่อมีการดูแลผู้ป่วยแต่ละราย","จัดให้อยู่ห้องแยกหรือจัดให้อยู่ส่วนใดส่วนหนึ่งของห้องห่างจากผู้ป่วยที่มีภูมิต้นทานต่ำ ผู้ป่วยที่มีแผลเปิด ผู้ป่วยที่ได้รับหัตถการ","แขวนป้ายสัญลักษณ์แจ้งการพบเชื้อ/ป้ายดื้อยา/ หน้าห้อง/หน้าเตียง/หน้า Chart","สวมอุปกรณ์ป้องกันร่างกาย สวมถุงมือทุกครั้งที่ดูแลผู้ป่วยและสวมเสื้อคลุมเมื่ออยู่ใกล้ชิดผู้ป่วย","แยกของใช้ทั้งหมดได้แก่ เทอร์โมมิเตอร์ หูฟัง เครื่องวัดความดัน กาละมัง หม้อนอน","อุปกรณ์การแพทย์ที่จำเป็นต้องใช้ร่วมกับผู้ป่วยต้องทำลายเชื้อก่อนนำไปใช้กับผู้ป่วยรายอื่น โดยให้ปฏิบัติ ทันทีภายหลังการใช้งานทุกครั้ง เช่น เครื่องเจาะ DTX, EKG ให้เช็ดด้วย 70% alcohol","ทำลายเชื้อบนพื้นผิวบริเวณผู้ป่วยติดเชื้อดื้อยาเช่น เตียง ราวกั้นเตียง โต๊ะข้างเตียง โดยเช็ดบริเวณนั้นด้วยโซเดียมไฮโปคลอไรท์"];
+function brhPeriodMatches_(row, filters, isDetail) {
+  const group = String((isDetail ? row.group : row.Group) || '');
+  const unit = String((isDetail ? row.unit : row.Unit) || '');
+  if (filters.group && group !== filters.group) return false;
+  if (filters.unit && unit !== filters.unit) return false;
+  let year = Number(isDetail ? 0 : row.Year);
+  let month = Number(isDetail ? 0 : row.Month);
+  if (!Number.isInteger(year) || year < 1900 || !Number.isInteger(month) || month < 1 || month > 12) {
+    const date = new Date(isDetail ? row.date : row.Timestamp);
+    if (Number.isNaN(date.getTime())) return !(filters.year || filters.month || filters.quarter);
+    // Logs Year/Month are captured in local hospital time. For detail timestamps,
+    // format in Thai local time so UTC serialization never shifts the month.
+    const parts = new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Bangkok',year:'numeric',month:'numeric'}).formatToParts(date);
+    year = Number(parts.find(p=>p.type==='year')?.value);
+    month = Number(parts.find(p=>p.type==='month')?.value);
+  }
+  if (filters.year && String(year) !== String(filters.year)) return false;
+  if (filters.month && String(month) !== String(filters.month)) return false;
+  if (filters.quarter && String(Math.floor((month - 1) / 3) + 1) !== String(filters.quarter)) return false;
+  return true;
+}
+function brhTimestampKey_(value) {
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '' : String(d.getTime());
+}
+function brhAssessmentJoinKey_(bundle, group, unit, date) {
+  const time=brhTimestampKey_(date);
+  return time ? [String(bundle||''),String(group||''),String(unit||''),time].join('\u001f') : '';
+}
+function brhLegacyQuestions_(bundle, version) {
+  if (bundle === 'MDROs Bundle') {
+    return version === '8' ? BRH_MDRO_LEGACY_8 :
+      version === '47' ? Object.values(INITIAL_BUNDLES['MDROs Bundle']||{}).flat() : [];
+  }
+  const config=INITIAL_BUNDLES[bundle];
+  return Array.isArray(config) ? config : (config && typeof config==='object' ? Object.values(sortSections(config)).flat() : []);
+}
+function brhMergedQuestionDetails_(logs, qualityDetails) {
+  const known=new Set(), dedupe=new Set(), output=[];
+  (qualityDetails||[]).forEach(d=>{
+    if(!d || !['pass','fail','na'].includes(d.response) || !d.bundle || !d.id)return;
+    const dedupeKey=[d.assessmentId||'',d.bundle,d.id,d.date||'',d.group||'',d.unit||''].join('\u001f');
+    if(dedupe.has(dedupeKey))return;
+    dedupe.add(dedupeKey);
+    output.push({...d,source:'id',text:String(d.text||'หัวข้อที่ไม่ระบุชื่อ')});
+    const match=brhAssessmentJoinKey_(d.bundle,d.group,d.unit,d.date);
+    if(match)known.add(match);
+  });
+  (logs||[]).forEach((log,logIndex)=>{
+    const bundle=String(log.BundleType||'');
+    if(!bundle)return;
+    const match=brhAssessmentJoinKey_(bundle,log.Group,log.Unit,log.Timestamp);
+    // Newer saves use one identical timestamp in Logs and AssessmentDetails.
+    // Exclude them from legacy fallback to prevent double counting.
+    if(match && known.has(match))return;
+    let raw=log.RawResponses;
+    try {if(typeof raw==='string')raw=JSON.parse(raw);}catch(_){return;}
+    if(!raw || typeof raw!=='object' || Array.isArray(raw))return;
+    const version=bundle==='MDROs Bundle'?mdroLogVersion_(log):'';
+    const catalog=brhLegacyQuestions_(bundle,version);
+    Object.keys(raw).forEach(k=>{
+      if(!/^(0|[1-9]\d*)$/.test(k))return;
+      const idx=Number(k),response=raw[k];
+      if(!Number.isSafeInteger(idx) || idx>=500 || !['pass','fail','na'].includes(response))return;
+      const original=String(catalog[idx]||'').replace(/^\s*\d+\.\s*/, '').trim();
+      output.push({assessmentId:'legacy-log-'+logIndex,bundle,
+        id:'legacy:'+bundle+':'+(version||'original')+':'+idx,
+        text:original || 'หัวข้อเดิมลำดับที่ '+(idx+1)+' (ไม่พบข้อความต้นฉบับ)',
+        response,group:String(log.Group||''),unit:String(log.Unit||''),
+        date:String(log.Timestamp||''),mdroVersion:version,section:'',
+        source:'legacy',originalIndex:idx+1});
+    });
+  });
+  return output;
+}
+function mdroSectionStats_(qualityDetails, filters) {
+  const stats = MDRO_HEC3O_PARTS.map(part=>({...part, pass:0,fail:0,na:0,valid:0,percent:null, assessments:0, questions:[]}));
+  const lookup = Object.fromEntries(stats.map(s=>[s.key,s]));
+  const seen = new Set(),auditSets=Object.fromEntries(stats.map(s=>[s.key,new Set()]));
+  const qMap=Object.fromEntries(stats.map(s=>[s.key,new Map()]));
+  (qualityDetails||[]).forEach(d=>{
+    if(!d||d.bundle!=='MDROs Bundle'||d.mdroVersion!=='47')return;
+    const s=lookup[d.section];
+    if(!s)return; // historical unknowns and other sections never contaminate scores
+    if(!brhPeriodMatches_(d,filters,true))return;
+    if(!['pass','fail','na'].includes(d.response))return;
+    const assessmentId=String(d.assessmentId||'');
+    const qid=String(d.id||'');
+    if(!assessmentId||!qid)return; // no stable identity -> cannot assert unique counts
+    const unique=assessmentId+'\u001f'+qid;
+    if(seen.has(unique))return;
+    seen.add(unique);
+    auditSets[s.key].add(assessmentId);
+    let q=qMap[s.key].get(qid);
+    if(!q){q={id:qid,text:String(d.text||'ไม่ระบุหัวข้อ'),pass:0,fail:0,na:0,valid:0,percent:null};qMap[s.key].set(qid,q);}
+    s[d.response]++;
+    q[d.response]++;
+    if(d.response!=='na'){s.valid++;q.valid++;}
+  });
+  stats.forEach(s=>{
+    s.assessments=auditSets[s.key].size;
+    s.percent=s.valid?Math.round(s.pass/s.valid*1000)/10:null;
+    s.questions=Array.from(qMap[s.key].values()).map(q=>({...q,percent:q.valid?Math.round(q.pass/q.valid*1000)/10:null}));
+    // Display in original document order; identifiers remain the authoritative grouping keys.
+    const titles=Object.values(INITIAL_BUNDLES['MDROs Bundle']||{})[MDRO_HEC3O_PARTS.findIndex(p=>p.key===s.key)]||[];
+    const rank=txt=>titles.findIndex(t=>String(t).trim()===String(txt).trim());
+    s.questions.sort((a,b)=>{
+      const ra=rank(a.text),rb=rank(b.text);
+      return (ra===-1?Number.MAX_SAFE_INTEGER:ra)-(rb===-1?Number.MAX_SAFE_INTEGER:rb)||a.text.localeCompare(b.text,'th');
+    });
+  });
+  return stats;
+}
+function MDROPartDetailView({part,onClose}) {
+  return React.createElement('div',{className:'bg-slate-50 border border-slate-200 rounded-2xl p-4 md:p-5 space-y-3'},
+    React.createElement('div',{className:'flex items-center justify-between gap-2'},
+      React.createElement('div',{className:'font-black text-[#061c43]'},'รายละเอียดรายข้อ: '+part.name),
+      React.createElement('button',{type:'button',onClick:onClose,className:'p-2 text-slate-500 rounded-lg hover:bg-slate-200','aria-label':'ปิดรายละเอียด'},
+        React.createElement('i',{className:'fas fa-times'}))),
+    part.questions.length===0 ? React.createElement('p',{className:'text-sm text-slate-500'},
+      'ยังไม่มีผลรายข้อของส่วนนี้ในช่วงเวลาที่เลือก หรือรายการเดิมยังไม่มี Question ID สำหรับจับคู่') :
+      React.createElement('div',{className:'overflow-x-auto'},
+        React.createElement('table',{className:'w-full text-sm border-separate border-spacing-y-1'},
+          React.createElement('thead',null,
+            React.createElement('tr',{className:'text-left text-xs text-slate-500'},
+              ...['หัวข้อประเมิน','ผ่าน','ไม่ผ่าน','N/A','ประเมินได้','ร้อยละ'].map(t=>
+                React.createElement('th',{key:t,className:'p-2 whitespace-nowrap'},t)))),
+          React.createElement('tbody',null,
+            ...part.questions.map(q=>React.createElement('tr',{key:q.id,className:'bg-white'},
+              React.createElement('td',{className:'p-2 min-w-[250px] rounded-l-xl'},q.text),
+              ...[q.pass,q.fail,q.na,q.valid,q.percent===null?'—':q.percent+'%'].map((v,i)=>
+                React.createElement('td',{key:i,className:'p-2 text-center tabular-nums font-bold'},v))))))));
+}
+function DashboardView({ logs, bundles, groupData, qualityDetails, researchStats }) {
+    const [filters, setFilters] = useState({ group: "", unit: "", month: "", quarter: "", year: "" });
+    const [questionBundleFilter,setQuestionBundleFilter] = useState("all");
+    const [defectBundleFilter, setDefectBundleFilter] = useState("all"); // ตัวกรองสำหรับตารางหัวข้อต้องแก้ไข
+    const [mdroView, setMdroView] = useState('47'); // 47 current or 8 historical – never combined
+    const [mdroPartDetail, setMdroPartDetail] = useState(''); // optional per-question detail drill-down
+    const trendChartRef = useRef(null);
+    const propChartRef = useRef(null);
+    const barChartRef = useRef(null);
+    const radarChartRef = useRef(null);
+    const compareChartRef = useRef(null);
+    const bundlePropChartRef = useRef(null);
+    const allQuestionDetails = useMemo(()=>brhMergedQuestionDetails_(logs,qualityDetails),[logs,qualityDetails]);
+    const availableYears = useMemo(()=>{
+      const found=new Set();
+      (logs||[]).forEach(l=>{const yr=Number(l.Year);if(yr>=2000&&yr<2200)found.add(yr);});
+      allQuestionDetails.forEach(d=>{
+        const date=new Date(d.date);
+        if(Number.isNaN(date.getTime()))return;
+        const yr=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',year:'numeric'}).format(date));
+        if(yr>=2000&&yr<2200)found.add(yr);
+      });
+      found.add(new Date().getFullYear());
+      return Array.from(found).sort((a,b)=>b-a);
+    },[logs,allQuestionDetails]);
+    const periodLogs = useMemo(() => {
+        return (logs || []).filter(l => {
+            return brhPeriodMatches_(l,filters,false);
+        });
+    }, [logs, filters]);
+    const mdroPeriod = useMemo(()=>mdroStatsFromLogs_(periodLogs),[periodLogs]);
+    const mdroPartStats = useMemo(()=>mdroSectionStats_(qualityDetails,filters),[qualityDetails,filters]);
+    const mdroActivePart = mdroPartStats.find(part=>part.key===mdroPartDetail);
+    const filteredLogs = useMemo(()=>periodLogs.filter(log=>
+        log.BundleType !== 'MDROs Bundle' || mdroLogVersion_(log) === mdroView
+    ),[periodLogs,mdroView]);
+    // ข้อมูลสำหรับกราฟเปรียบเทียบ กลุ่มงาน/หน่วยงาน
+    const comparisonData = useMemo(() => {
+        const isUnitView = !!filters.group; // ถ้าเลือกกลุ่มงาน ให้แสดงหน่วยงาน
+        const labels = isUnitView ? groupData[filters.group] : Object.keys(groupData);
+        const data = labels.map(label => {
+            const targetLogs = filteredLogs.filter(l => isUnitView ? safeGet(l, 'Unit') === label : safeGet(l, 'Group') === label);
+            if (targetLogs.length === 0)
+                return null;
+            return Math.round(targetLogs.reduce((a, c) => a + Number(safeGet(c, 'Score', 0)), 0) / targetLogs.length);
+        });
+        // กรองเอาเฉพาะที่มีข้อมูล
+        const filteredLabels = [];
+        const filteredData = [];
+        labels.forEach((label, i) => {
+            if (data[i] !== null) {
+                filteredLabels.push(label.replace(/^[0-9]+\.\s*/, '')); // เอาตัวเลขข้างหน้ากลุ่มงานออกเพื่อความสวยงาม
+                filteredData.push(data[i]);
+            }
+        });
+        return { labels: filteredLabels, data: filteredData, isUnitView };
+    }, [filteredLogs, filters.group, groupData]);
+    // สถิติราย Bundle (รวมถึงคำนวณข้อบกพร่อง + เปอร์เซ็นต์)
+    const bundleStats = useMemo(() => {
+        const stats = {};
+        Object.keys(bundles || {}).forEach(b => {
+            const bLogs = filteredLogs.filter(l => safeGet(l, 'BundleType', null) === b);
+            const avg = bLogs.length ? Math.round(bLogs.reduce((a,c)=>a+Number(c.Score||0),0)/bLogs.length*10)/10 : null;
+            const qStats = new Map();
+            allQuestionDetails.forEach(d=>{
+                if(d.bundle!==b || (b==='MDROs Bundle' && d.mdroVersion!==mdroView) ||
+                   !brhPeriodMatches_(d,filters,true))return;
+                // Old records use indexed legacy keys, modern assessments stable QuestionIDs.
+                // Do not merge these two sources without a verified historical mapping.
+                const key=String(d.id)+"\u001f"+String(d.text||"");
+                if(!qStats.has(key))qStats.set(key,{id:key,text:d.text,pass:0,fail:0,na:0,source:d.source||'id',originalIndex:d.originalIndex||null});
+                const q=qStats.get(key);
+                if(['pass','fail','na'].includes(d.response))q[d.response]++;
+            });
+            const allItems=Array.from(qStats.values()).map(q=>{
+                const total=q.pass+q.fail;
+                return {...q,passCount:q.pass,failCount:q.fail,naCount:q.na,totalCount:total,
+                    passPercent:total?Math.round(q.pass/total*1000)/10:null};
+            }).sort((a,b)=>{
+                // Show current ID-linked items before indexed history. Preserve numeric index for legacy.
+                if(a.source!==b.source)return a.source==='id'?-1:1;
+                if(a.source==='legacy'&&b.source==='legacy')return (a.originalIndex||0)-(b.originalIndex||0);
+                const pa=a.passPercent===null?101:a.passPercent,pb=b.passPercent===null?101:b.passPercent;
+                return pa-pb || a.text.localeCompare(b.text,'th');
+            });
+            stats[b]={avg,count:bLogs.length,allItems};
+        });
+        return stats;
+    },[filteredLogs,bundles,allQuestionDetails,filters,mdroView]);
+    const dashboardQuestionRows=useMemo(()=>{
+        return Object.entries(bundleStats).flatMap(([bundle,stat])=>{
+            if(questionBundleFilter!=='all'&&questionBundleFilter!==bundle)return [];
+            return (stat.allItems||[]).map(item=>({bundle:bundle==='MDROs Bundle'?(mdroView==='47'?MDRO_REPORT_NEW:MDRO_REPORT_OLD):bundle,...item}));
+        });
+    },[bundleStats,questionBundleFilter,mdroView]);
+    // คำนวณรายการหัวข้อที่ต้องแก้ไข (Pass Rate <= 80%)
+    const defectiveItems = useMemo(() => {
+        let items = [];
+        Object.keys(bundleStats).forEach(b => {
+            if (defectBundleFilter !== "all" && defectBundleFilter !== b)
+                return;
+            const stat = bundleStats[b];
+            if (stat && stat.allItems) {
+                stat.allItems.forEach(item => {
+                    if (item.passPercent !== null && item.passPercent <= 80 && item.totalCount > 0) {
+                        items.push({
+                            bundle: b==='MDROs Bundle'?(mdroView==='47'?MDRO_REPORT_NEW:MDRO_REPORT_OLD):b,
+                            ...item
+                        });
+                    }
+                });
+            }
+        });
+        // เรียงลำดับจากคะแนนน้อยสุดไปมากสุด
+        return items.sort((a, b) => a.passPercent - b.passPercent);
+    }, [bundleStats, defectBundleFilter]);
+    useEffect(() => {
+        var _a, _b, _c, _d, _e, _f;
+        if (typeof Chart === 'undefined') {
+            console.error('Chart.js not loaded');
+            return;
+        }
+        // ฟังก์ชันวาดลายน้ำเป็นรูปกากบาทพยาบาล (Medical Cross) เข้าไปในกราฟ
+        const createSymbolPattern = (hexColor) => {
+            if (typeof document === 'undefined')
+                return hexColor;
+            const canvas = document.createElement('canvas');
+            canvas.width = 24;
+            canvas.height = 24;
+            const ctx = canvas.getContext('2d');
+            // พื้นหลังสีทึบ
+            ctx.fillStyle = hexColor;
+            ctx.fillRect(0, 0, 24, 24);
+            // วาดสัญลักษณ์กากบาทการแพทย์ (Medical Cross) จางๆ
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.15)'; // สีขาวโปร่งแสง
+            ctx.beginPath();
+            // ส่วนแนวนอน
+            ctx.fillRect(6, 10, 12, 4);
+            // ส่วนแนวตั้ง
+            ctx.fillRect(10, 6, 4, 12);
+            // เพิ่มจุดเล็กๆ เพื่อให้ดูเป็น Pattern น่าสนใจขึ้น
+            ctx.beginPath();
+            ctx.arc(4, 4, 1.5, 0, Math.PI * 2);
+            ctx.arc(20, 20, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+            return ctx.createPattern(canvas, 'repeat') || hexColor;
+        };
+        const commonInsideDatalabels = {
+            display: true, color: '#fff', font: { weight: 'bold', size: 16, family: 'Sarabun' },
+            anchor: 'center', align: 'center', formatter: (v) => v == null ? '' : (v > 0 ? v + '%' : '0%')
+        };
+        // ชุดสีสวยงาม (Pastel & Vibrant Palette) สำหรับกลุ่มงาน
+        const groupPalette = ['#FF6B6B', '#4ECDC4', '#556270', '#C7F464', '#FF9F43', '#0ABDE3', '#10AC84', '#5F27CD', '#FF9FF3', '#01A3A4', '#E15F41', '#786FA6'];
+        // 1. Comparison Chart (เปรียบเทียบกลุ่ม/หน่วยงาน) - เปลี่ยนมาใช้ลายน้ำกากบาทพยาบาล
+        if (compareChartRef.current)
+            compareChartRef.current.destroy();
+        const compCtx = (_a = document.getElementById('compareChart')) === null || _a === void 0 ? void 0 : _a.getContext('2d');
+        if (compCtx && comparisonData.labels.length > 0) {
+            const backgroundPatterns = comparisonData.labels.map((_, i) => createSymbolPattern(groupPalette[i % groupPalette.length]));
+            compareChartRef.current = new Chart(compCtx, {
+                type: 'bar',
+                data: {
+                    labels: comparisonData.labels,
+                    datasets: [{
+                            label: 'คะแนนเฉลี่ย (%)',
+                            data: comparisonData.data,
+                            backgroundColor: backgroundPatterns, // ใช้ลายน้ำรูปกากบาท
+                            hoverBackgroundColor: comparisonData.labels.map((_, i) => groupPalette[i % groupPalette.length]),
+                            borderRadius: 8,
+                            borderSkipped: false
+                        }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            display: true, color: '#ffffff', align: 'center', anchor: 'center',
+                            font: { weight: 'black', size: 14, family: 'Sarabun' },
+                            formatter: v => v > 0 ? v + '%' : '',
+                            textShadowColor: 'rgba(0,0,0,0.3)',
+                            textShadowBlur: 4
+                        }
+                    },
+                    scales: {
+                        y: { min: 0, max: 100, grid: { borderDash: [5, 5], color: '#e2e8f0' } },
+                        x: { grid: { display: false }, ticks: { font: { family: 'Sarabun', size: 12, weight: 'bold' }, color: '#475569' } }
+                    }
+                }
+            });
+        }
+        // 2. Bar Chart (เฉลี่ยราย Bundle) - เปลี่ยนมาใช้ลายน้ำกากบาทพยาบาล
+        if (barChartRef.current)
+            barChartRef.current.destroy();
+        const barCtx = (_b = document.getElementById('barChart')) === null || _b === void 0 ? void 0 : _b.getContext('2d');
+        if (barCtx) {
+            const labels = Object.keys(bundleStats);
+            const data = labels.map(l => bundleStats[l].avg);
+            const displayLabels=labels.map(l=>l==='MDROs Bundle'?(mdroView==='47'?MDRO_REPORT_NEW:MDRO_REPORT_OLD):l);
+            const patterns = labels.map(l => createSymbolPattern(getBundleTheme(l).hex));
+            barChartRef.current = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels:displayLabels,
+                    datasets: [{
+                            data,
+                            backgroundColor: patterns, // ใช้ลายน้ำรูปกากบาท
+                            borderRadius: 10,
+                            barThickness: 50
+                        }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: { top: 40, bottom: 10 } },
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: commonInsideDatalabels
+                    },
+                    scales: { y: { min: 0, max: 100, grid: { borderDash: [5, 5] } }, x: { grid: { display: false } } }
+                }
+            });
+        }
+        // 3. Radar Chart (สมรรถนะ Bundle)
+        if (radarChartRef.current)
+            radarChartRef.current.destroy();
+        const radarCtx = (_c = document.getElementById('radarChart')) === null || _c === void 0 ? void 0 : _c.getContext('2d');
+        if (radarCtx) {
+            const labels = Object.keys(bundleStats);
+            const data = labels.map(l => bundleStats[l].avg);
+            radarChartRef.current = new Chart(radarCtx, {
+                type: 'radar',
+                data: {
+                    labels:labels.map(l=>l==='MDROs Bundle'?(mdroView==='47'?MDRO_REPORT_NEW:MDRO_REPORT_OLD):l),
+                    datasets: [{
+                            label: 'สมรรถนะเฉลี่ย (%)',
+                            data,
+                            backgroundColor: 'rgba(6, 28, 67, 0.1)',
+                            borderColor: '#061c43',
+                            borderWidth: 3,
+                            pointBackgroundColor: labels.map(l => getBundleTheme(l).hex),
+                            pointRadius: 7
+                        }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: 40 },
+                    plugins: {
+                        legend: { display: true, position: 'bottom' },
+                        datalabels: {
+                            display: true, formatter: v => v == null ? '' : v + '%', color: '#061c43',
+                            backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 6,
+                            font: { weight: 'bold', size: 11 }, anchor: 'end', align: 'end', offset: 10
+                        }
+                    },
+                    scales: { r: { min: 0, max: 100, ticks: { display: false }, pointLabels: { font: { weight: 'bold', size: 12 }, padding: 15 } } }
+                }
+            });
+        }
+        // 4. Proportion Chart (คุณภาพประเมิน) 
+        if (propChartRef.current)
+            propChartRef.current.destroy();
+        const propCtx = (_d = document.getElementById('propChart')) === null || _d === void 0 ? void 0 : _d.getContext('2d');
+        if (propCtx) {
+            const counts = { exc: 0, war: 0, dan: 0 };
+            filteredLogs.forEach(l => {
+                const s = Number(safeGet(l, 'Score', 0));
+                if (s >= 90)
+                    counts.exc++;
+                else if (s >= 80)
+                    counts.war++;
+                else
+                    counts.dan++;
+            });
+            const total = counts.exc + counts.war + counts.dan;
+            propChartRef.current = new Chart(propCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ผ่าน/ดีมาก (≥90%)', 'เฝ้าระวัง (80-89%)', 'ต้องแก้ไข (<80%)'],
+                    datasets: [{
+                            data: [counts.exc, counts.war, counts.dan],
+                            backgroundColor: ['#10B981', '#F59E0B', '#EF4444'],
+                            borderWidth: 4,
+                            borderColor: '#ffffff',
+                            hoverOffset: 10
+                        }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    layout: { padding: 20 },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Sarabun', weight: 'bold' }, padding: 20 } },
+                        datalabels: {
+                            display: true, color: '#fff', font: { weight: 'black', size: 16 },
+                            formatter: (v) => total > 0 ? Math.round((v / total) * 100) + '%' : ''
+                        }
+                    }
+                }
+            });
+        }
+        // 5. Trend Chart
+        if (trendChartRef.current)
+            trendChartRef.current.destroy();
+        const trendCtx = (_e = document.getElementById('trendChart')) === null || _e === void 0 ? void 0 : _e.getContext('2d');
+        if (trendCtx) {
+            const monthlyData = Array(12).fill(0);
+            const monthlyCount = Array(12).fill(0);
+            filteredLogs.forEach(l => {
+                const m = Number(safeGet(l, 'Month', 0)) - 1;
+                if (m >= 0 && m < 12) {
+                    monthlyData[m] += Number(safeGet(l, 'Score', 0));
+                    monthlyCount[m]++;
+                }
+            });
+            const trendScores = monthlyData.map((v, i) => monthlyCount[i] > 0 ? Math.round(v / monthlyCount[i]) : null);
+            trendChartRef.current = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: THAI_MONTHS,
+                    datasets: [{ label: 'คะแนนเฉลี่ยรวม (%)', data: trendScores, borderColor: '#061c43', backgroundColor: 'rgba(6, 28, 67, 0.1)', fill: true, tension: 0.4 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, datalabels: { display: false } }, scales: { y: { min: 0, max: 100 } } }
+            });
+        }
+        // 6. Proportion by Bundle (สัดส่วนประเมินแต่ละบันเดิ้ล)
+        if (bundlePropChartRef.current)
+            bundlePropChartRef.current.destroy();
+        const bundlePropCtx = (_f = document.getElementById('bundlePropChart')) === null || _f === void 0 ? void 0 : _f.getContext('2d');
+        if (bundlePropCtx) {
+            const labels = Object.keys(bundleStats);
+            const data = labels.map(l => bundleStats[l].count);
+            const totalCounts = data.reduce((a, b) => a + b, 0);
+            bundlePropChartRef.current = new Chart(bundlePropCtx, {
+                type: 'pie',
+                data: {
+                    labels:labels.map(l=>l==='MDROs Bundle'?(mdroView==='47'?MDRO_REPORT_NEW:MDRO_REPORT_OLD):l),
+                    datasets: [{
+                            data,
+                            backgroundColor: labels.map(l => getBundleTheme(l).hex),
+                            borderWidth: 3,
+                            borderColor: '#ffffff',
+                            hoverOffset: 10
+                        }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: 20 },
+                    plugins: {
+                        legend: { position: 'right', labels: { font: { family: 'Sarabun', size: 10, weight: 'bold' } } },
+                        datalabels: {
+                            display: true, color: '#fff', font: { weight: 'black', size: 14, family: 'Sarabun' },
+                            formatter: (v) => totalCounts > 0 && v > 0 ? Math.round((v / totalCounts) * 100) + '%' : ''
+                        }
+                    }
+                }
+            });
+        }
+    }, [bundleStats, filteredLogs, comparisonData, mdroView]);
+    // CSS Class สำหรับ 3D Hover Effect
+    const cardHoverEffect = "bg-white p-8 rounded-[2.5rem] shadow-xl border-2 border-transparent transition-all duration-500 hover:-translate-y-3 hover:shadow-[0_25px_50px_rgba(8,112,184,0.3)] hover:border-blue-400 group relative";
+    return (React.createElement("div", { className: "space-y-8 animate-slide-in" },
+        React.createElement("h2", { className: "text-3xl font-black text-[#061c43] flex items-center gap-3" },
+            React.createElement("i", { className: "fas fa-chart-pie" }),
+            " \u0E41\u0E14\u0E0A\u0E1A\u0E2D\u0E23\u0E4C\u0E14\u0E27\u0E34\u0E40\u0E04\u0E23\u0E32\u0E30\u0E2B\u0E4C\u0E1C\u0E25\u0E40\u0E0A\u0E34\u0E07\u0E23\u0E38\u0E01"),
+        React.createElement('section',{className:'bg-white/95 rounded-[2rem] border border-orange-100 shadow-xl p-5 md:p-6 space-y-4'},
+            React.createElement('div',{className:'flex flex-col md:flex-row md:items-center justify-between gap-2'},
+                React.createElement('div',null,
+                    React.createElement('h3',{className:'font-black text-xl text-[#061c43] flex gap-2 items-center'},
+                        React.createElement('i',{className:'fas fa-layer-group text-orange-500'}),'MDROs: แยกผลตามแบบประเมิน'),
+                    React.createElement('p',{className:'text-xs text-slate-500 mt-1'},'ใช้แบบใหม่ 47 ข้อในการประเมินปัจจุบัน • ผลย้อนหลัง 8 ข้อยังคงอยู่ • ไม่รวมคะแนนทั้งสองแบบเข้าด้วยกัน')),
+                React.createElement('span',{className:'text-[11px] font-bold px-3 py-2 bg-blue-50 text-blue-800 rounded-xl'},'เปลี่ยนชุดข้อมูลในกราฟได้ด้วยการเลือกการ์ด')),
+            React.createElement('div',{className:'grid grid-cols-1 sm:grid-cols-2 gap-3'},
+                ...[
+                    {version:'47',label:MDRO_REPORT_NEW,subtitle:'แบบประเมินปัจจุบัน • 6 ส่วน HEC3O',color:'#ea580c'},
+                    {version:'8',label:MDRO_REPORT_OLD,subtitle:'ข้อมูลย้อนหลัง • แบบเดิม 8 ข้อ',color:'#64748b'}
+                ].map(v=>{const s=mdroPeriod[v.version];const active=mdroView===v.version;return React.createElement('button',{
+                    key:v.version,type:'button',onClick:()=>setMdroView(v.version),
+                    'aria-pressed':active,
+                    className:'w-full text-left rounded-2xl border-2 px-5 py-4 transition-all hover:shadow-lg '+(active?'shadow-lg bg-orange-50':'bg-slate-50 border-slate-200'),
+                    style:{borderColor:active?v.color:undefined}},
+                    React.createElement('div',{className:'font-black text-sm text-[#061c43]'},v.label),
+                    React.createElement('div',{className:'text-[11px] text-slate-500 mt-1'},v.subtitle),
+                    React.createElement('div',{className:'flex gap-4 items-baseline mt-3'},
+                        React.createElement('span',{className:'text-xl font-black',style:{color:v.color}},s.count+' ครั้ง'),
+                        React.createElement('span',{className:'text-sm font-bold text-slate-700'},'เฉลี่ย '+(s.avg===null?'—':s.avg+'%'))),
+                    active&&React.createElement('span',{className:'text-[11px] font-bold text-emerald-700'},'✓ ชุดที่กำลังแสดงในกราฟและ KPI'))})),
+            mdroPeriod.unknown.count>0 && React.createElement('div',{className:'bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs'},
+                'มีรายการ MDROs ที่ระบุรุ่นไม่ได้ '+mdroPeriod.unknown.count+' ครั้ง จึงไม่รวมในกราฟหรือคะแนนของทั้งสองแบบ โปรดตรวจ RawResponses ใน Logs'),
+            React.createElement('p',{className:'text-[11px] text-slate-500'},
+                'การแยกเวอร์ชันตรวจรูปแบบคำตอบที่บันทึกใน Logs โดยไม่แก้ไขข้อมูลเดิม ข้อมูลรายข้อแยกด้วย Question ID ใน BundleQuestions')),
+        React.createElement("div",{className:"grid grid-cols-2 lg:grid-cols-4 gap-3"},
+            ...[
+              {label:'จำนวนครั้งประเมิน',value:filteredLogs.length,sub:'รายการในช่วงที่เลือก',icon:'fa-clipboard-check'},
+              {label:'หน่วยงานที่ประเมิน',value:new Set(filteredLogs.map(r=>r.Unit).filter(Boolean)).size,sub:'หน่วยงาน (ไม่ใช่ร้อยละความครอบคลุม)',icon:'fa-hospital'},
+              {label:'ค่าเฉลี่ยคะแนนต่อครั้ง',value:filteredLogs.length?(filteredLogs.reduce((s,r)=>s+Number(r.Score||0),0)/filteredLogs.length).toFixed(1)+'%':'—',sub:'ค่าเฉลี่ยรายครั้ง ไม่ใช่ HAI rate',icon:'fa-chart-line'},
+              {label:'ครั้งที่ต่ำกว่า 80%',value:filteredLogs.filter(r=>Number(r.Score)<80).length,sub:'ใช้คัดกรองเพื่อนิเทศ',icon:'fa-triangle-exclamation'}
+            ].map(k=>React.createElement('div',{key:k.label,className:'bg-white rounded-3xl shadow-md border border-white/70 p-4 md:p-5'},
+              React.createElement('div',{className:'text-xs text-slate-500 font-black flex items-center gap-2'},React.createElement('i',{className:'fas '+k.icon+' text-blue-500'}),k.label),
+              React.createElement('div',{className:'text-3xl font-black text-[#061c43] mt-2'},k.value),
+              React.createElement('div',{className:'text-[11px] text-slate-400 mt-1'},k.sub)))),
+        React.createElement('div',{className:'bg-white rounded-3xl shadow-md p-5 space-y-3'},
+          React.createElement('div',{className:'font-black text-[#061c43] flex items-center gap-2'},React.createElement('i',{className:'fas fa-clipboard-check text-emerald-500'}),'สรุปผลเครื่องมือประเมินระบบ (แยกจากคะแนน Bundle)'),
+          React.createElement('div',{className:'grid grid-cols-1 md:grid-cols-3 gap-3'},
+            ...['1','2','3'].map(k=>{const st=researchStats&&researchStats[k];return React.createElement('div',{key:k,className:'bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3'},
+             React.createElement('div',{className:'text-xs font-bold text-slate-600'},'เครื่องมือฉบับที่ '+k),
+             React.createElement('div',{className:'text-xl font-black text-[#061c43] mt-1'},st?st.count+' ครั้ง':'ยังไม่โหลดข้อมูล'),
+             React.createElement('div',{className:'text-xs text-slate-500'},k==='3'?'จำนวนแบบบันทึกปัญหา':st&&st.average!=null?'คะแนนเฉลี่ย '+st.average+' / 5':'ยังไม่มีคะแนน'));}))),
+        React.createElement('div',{className:'bg-blue-50 rounded-2xl px-4 py-3 text-xs text-blue-900'},'ข้อมูลรายข้อ: ใช้ Question ID จาก AssessmentDetails และคืนผลเก่าจาก Logs.RawResponses โดยแยกเป็น “ย้อนหลังตามลำดับข้อ” ไม่รวมกับผลรหัสถาวร หากมีการเปลี่ยนคำถามในอดีตโปรดตรวจสอบชื่อหัวข้อกับต้นฉบับก่อนใช้อ้างอิง'),
+        React.createElement("div", { className: "bg-white p-6 rounded-[2rem] shadow-xl border border-white/50 grid grid-cols-2 md:grid-cols-5 gap-4 transition-all hover:shadow-2xl" },
+            React.createElement("select", { value: filters.year, onChange: e => setFilters({ ...filters, year: e.target.value }), className: "p-3 rounded-xl bg-slate-100 font-bold text-xs outline-none cursor-pointer border-r-4 border-blue-500 hover:bg-slate-200 transition" },
+                React.createElement("option", { value: "" }, "\u0E17\u0E38\u0E01\u0E1B\u0E35"),
+                availableYears.map(y => React.createElement("option", { key: y, value: String(y) }, y + 543))),
+            React.createElement("select", {value: filters.quarter, onChange:e=>setFilters({...filters,quarter:e.target.value,month:""}),
+                'aria-label':'เลือกไตรมาส', className:"p-3 rounded-xl bg-slate-100 font-bold text-xs outline-none cursor-pointer border-r-4 border-teal-500 hover:bg-slate-200 transition"},
+                React.createElement("option",{value:""},"ทุกไตรมาส"),
+                React.createElement("option",{value:"1"},"ไตรมาส 1 (ม.ค.–มี.ค.)"),
+                React.createElement("option",{value:"2"},"ไตรมาส 2 (เม.ย.–มิ.ย.)"),
+                React.createElement("option",{value:"3"},"ไตรมาส 3 (ก.ค.–ก.ย.)"),
+                React.createElement("option",{value:"4"},"ไตรมาส 4 (ต.ค.–ธ.ค.)")),
+            React.createElement("select", { value: filters.month, onChange: e => setFilters({ ...filters, month: e.target.value, quarter: "" }), className: "p-3 rounded-xl bg-slate-100 font-bold text-xs outline-none cursor-pointer border-r-4 border-blue-500 hover:bg-slate-200 transition" },
+                React.createElement("option", { value: "" }, "\u0E17\u0E38\u0E01\u0E40\u0E14\u0E37\u0E2D\u0E19"),
+                THAI_MONTHS.map((m, i) => React.createElement("option", { key: i, value: (i + 1).toString() }, m))),
+            React.createElement("select", { value: filters.group, onChange: e => setFilters({ ...filters, group: e.target.value, unit: "" }), className: "p-3 rounded-xl bg-slate-100 font-bold text-xs outline-none cursor-pointer border-r-4 border-indigo-500 hover:bg-slate-200 transition" },
+                React.createElement("option", { value: "" }, "\u0E20\u0E32\u0E1E\u0E23\u0E27\u0E21\u0E17\u0E38\u0E01\u0E01\u0E25\u0E38\u0E48\u0E21\u0E07\u0E32\u0E19"),
+                Object.keys(groupData).map(g => React.createElement("option", { key: g, value: g }, g))),
+            React.createElement("select", { value: filters.unit, onChange: e => setFilters({ ...filters, unit: e.target.value }), disabled: !filters.group, className: "p-3 rounded-xl bg-slate-100 font-bold text-xs outline-none cursor-pointer border-r-4 border-indigo-500 hover:bg-slate-200 transition" },
+                React.createElement("option", { value: "" }, "\u0E23\u0E27\u0E21\u0E17\u0E38\u0E01\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E07\u0E32\u0E19"),
+                filters.group && groupData[filters.group].map(u => React.createElement("option", { key: u, value: u }, u)))),
+        React.createElement('section',{className:'bg-white rounded-[2rem] shadow-xl border border-blue-100 p-5 md:p-7 space-y-4',id:'brh-all-question-results'},
+          React.createElement('div',{className:'flex flex-col md:flex-row md:items-center justify-between gap-3'},
+            React.createElement('div',null,
+              React.createElement('h3',{className:'text-xl md:text-2xl font-black text-[#061c43] flex items-center gap-2'},
+                React.createElement('i',{className:'fas fa-list-check text-blue-500'}),'ผลการประเมินรายข้อ — ทุก Bundle'),
+              React.createElement('p',{className:'text-xs text-slate-500 mt-1'},
+                'กรองตามปี / ไตรมาส / เดือน / กลุ่มงาน / หน่วยงานเดียวกับ Dashboard • N/A ไม่เป็นตัวหาร • ชุด MDROs 8 ข้อไม่รวมกับ 47 ข้อ')),
+            React.createElement('select',{value:questionBundleFilter,onChange:e=>setQuestionBundleFilter(e.target.value),
+              'aria-label':'เลือก Bundle สำหรับดูผลรายข้อ',className:'border border-blue-200 rounded-xl px-4 py-3 text-sm font-bold bg-blue-50 text-blue-900 min-w-[190px]'},
+              React.createElement('option',{value:'all'},'รายข้อทุก Bundle'),
+              ...Object.keys(bundles||{}).map(b=>React.createElement('option',{key:b,value:b},b==='MDROs Bundle'?(mdroView==='47'?MDRO_REPORT_NEW:MDRO_REPORT_OLD):b)))),
+          React.createElement('div',{className:'flex flex-wrap gap-2 text-xs font-bold'},
+            React.createElement('span',{className:'rounded-xl bg-blue-50 text-blue-800 px-3 py-2'},'หัวข้อที่พบ '+dashboardQuestionRows.length+' รายการ'),
+            React.createElement('span',{className:'rounded-xl bg-emerald-50 text-emerald-800 px-3 py-2'},'มีรหัสคำถาม '+dashboardQuestionRows.filter(q=>q.source==='id').length),
+            React.createElement('span',{className:'rounded-xl bg-amber-50 text-amber-800 px-3 py-2'},'ย้อนหลังจาก Logs '+dashboardQuestionRows.filter(q=>q.source==='legacy').length)),
+          React.createElement('div',{className:'overflow-auto max-h-[580px] rounded-2xl border border-slate-200'},
+            React.createElement('table',{className:'w-full text-sm text-left min-w-[850px]'},
+              React.createElement('thead',{className:'sticky top-0 z-10 bg-[#061c43] text-white'},
+                React.createElement('tr',null,
+                  ...['Bundle','หัวข้อประเมิน','แหล่งข้อมูล','ผ่าน','ไม่ผ่าน','N/A','ประเมินได้','ผ่าน (%)'].map(t=>
+                    React.createElement('th',{key:t,className:'p-3 font-black whitespace-nowrap'},t)))),
+              React.createElement('tbody',{className:'divide-y divide-slate-100'},
+                dashboardQuestionRows.length===0 ? React.createElement('tr',null,
+                  React.createElement('td',{colSpan:8,className:'p-8 text-center text-slate-500 font-bold'},
+                    'ไม่พบข้อมูลรายข้อในช่วงที่เลือก — กรุณาเปลี่ยนตัวกรองหรือตรวจชีท Logs / AssessmentDetails')) :
+                dashboardQuestionRows.map((q,i)=>React.createElement('tr',{key:q.bundle+'|'+q.id+'|'+i,className:'hover:bg-blue-50/60'},
+                  React.createElement('td',{className:'p-3 font-bold text-slate-700 min-w-[130px]'},q.bundle),
+                  React.createElement('td',{className:'p-3 font-medium text-slate-700 min-w-[310px] whitespace-normal'},
+                    (q.originalIndex?('ข้อ '+q.originalIndex+' · '):'')+q.text),
+                  React.createElement('td',{className:'p-3'},
+                    React.createElement('span',{className:'text-[11px] px-2 py-1 rounded-lg font-bold '+
+                       (q.source==='id'?'bg-emerald-50 text-emerald-800':'bg-amber-50 text-amber-800')},
+                       q.source==='id'?'Question ID':'Logs เก่า')),
+                  ...[q.passCount,q.failCount,q.naCount,q.totalCount].map((v,j)=>
+                    React.createElement('td',{key:j,className:'p-3 text-center font-bold tabular-nums'},v)),
+                  React.createElement('td',{className:'p-3 text-center font-black'},
+                    q.passPercent===null?'—':q.passPercent+'%')))))),
+          React.createElement('p',{className:'text-xs text-amber-800 bg-amber-50 rounded-xl p-3 leading-relaxed'},
+            'ผลจาก Logs รุ่นเก่าอ้างอิงลำดับคำถามและข้อความเริ่มต้นในโค้ด ไม่ใช่ Question ID ถาวร จึงแยกแสดงเพื่อรักษาผลย้อนหลัง หากเคยแก้ไข/ย้ายลำดับคำถามก่อนติดตั้งระบบใหม่ ต้องเทียบชื่อข้อกับเอกสารหรือชีทเดิมก่อนนำตัวเลขไปใช้รายงานวิชาการ')),
+        mdroView==='47' && React.createElement('section',{
+          className:'bg-white/95 rounded-[2rem] shadow-xl border border-orange-100 p-5 md:p-7 space-y-5',
+          'aria-label':'MDROs HEC3O คะแนนราย 6 ส่วน'},
+          React.createElement('div',{className:'flex flex-col md:flex-row md:items-start md:justify-between gap-3'},
+            React.createElement('div',null,
+              React.createElement('h3',{className:'text-xl md:text-2xl font-black text-[#061c43] flex gap-2 items-center'},
+                React.createElement('i',{className:'fas fa-layer-group text-orange-500'}),'MDROs HEC3O — คะแนนแยก 6 ส่วน'),
+              React.createElement('p',{className:'text-xs text-slate-500 mt-1'},
+                'คำนวณจากผลรายข้อที่เชื่อม Question ID • คัดกรองตามปี/ไตรมาส/เดือน/กลุ่มงาน/หน่วยงานที่เลือก • ไม่รวมผลเดิม 8 ข้อ')),
+            React.createElement('span',{className:'inline-flex px-3 py-2 rounded-xl bg-orange-50 text-orange-800 border border-orange-100 text-xs font-black'},
+              '47 ข้อ / 6 ด้าน')),
+          React.createElement('div',{className:'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'},
+            ...mdroPartStats.map(s=>{
+              const selected=mdroPartDetail===s.key;
+              const color=s.color;
+              return React.createElement('button',{
+                key:s.key,type:'button',onClick:()=>setMdroPartDetail(prev=>prev===s.key?'':s.key),
+                'aria-pressed':selected,'aria-label':s.name+' ดูผลรายข้อ',
+                className:'text-left rounded-[1.5rem] p-4 md:p-5 border-2 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-white',
+                style:{borderColor:selected?color:'#e2e8f0',boxShadow:selected?'0 12px 30px '+color+'22':undefined}},
+                React.createElement('div',{className:'flex items-start gap-3'},
+                  React.createElement('div',{className:'shrink-0 w-14 h-14 rounded-2xl flex justify-center items-center text-white font-black text-2xl shadow-sm',style:{backgroundColor:color}},s.short),
+                  React.createElement('div',{className:'min-w-0 flex-1'},
+                    React.createElement('div',{className:'text-sm font-black text-[#061c43] leading-tight'},s.name),
+                    React.createElement('div',{className:'text-xs font-semibold text-slate-500 mt-1'},s.thai),
+                    React.createElement('div',{className:'text-[11px] text-slate-400 mt-1'},'ข้อ '+s.first+'–'+s.last+' ('+(s.last-s.first+1)+' ข้อ)'))),
+                React.createElement('div',{className:'mt-4 flex gap-2 items-end justify-between'},
+                  React.createElement('div',null,
+                    React.createElement('span',{className:'text-4xl font-black tabular-nums',style:{color:s.valid?color:'#94a3b8'}},s.percent===null?'—':s.percent+'%'),
+                    React.createElement('p',{className:'text-[11px] text-slate-500 font-medium mt-1'},s.percent===null?'ยังไม่มีข้อที่ประเมินได้':'อัตราปฏิบัติถูกต้องรายส่วน')),
+                  React.createElement('div',{className:'text-[11px] text-slate-500 text-right'},
+                    React.createElement('div',null,'ประเมิน '+s.assessments+' ครั้ง'),
+                    React.createElement('div',null,'N/A '+s.na+' รายการ'))),
+                React.createElement('div',{className:'mt-3 h-2.5 bg-slate-100 overflow-hidden rounded-full',role:'progressbar','aria-valuenow':s.percent===null?undefined:s.percent,'aria-valuetext':s.percent===null?'ไม่มีข้อมูล':s.percent+'%','aria-valuemin':0,'aria-valuemax':100,'aria-label':s.name+' ความสอดคล้อง'},
+                  React.createElement('div',{className:'h-full rounded-full transition-all duration-300',style:{backgroundColor:color,width:(s.percent===null?0:s.percent)+'%'}})),
+                React.createElement('div',{className:'mt-3 flex gap-2 flex-wrap text-[11px] font-semibold'},
+                  React.createElement('span',{className:'text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg'},'ผ่าน '+s.pass),
+                  React.createElement('span',{className:'text-rose-700 bg-rose-50 px-2 py-1 rounded-lg'},'ไม่ผ่าน '+s.fail),
+                  React.createElement('span',{className:'text-slate-600 bg-slate-100 px-2 py-1 rounded-lg'},'ตัวหาร '+s.valid)),
+                React.createElement('div',{className:'text-[11px] font-bold mt-3',style:{color:color}},
+                  selected?'ซ่อนรายละเอียดรายข้อ ▲':'คลิกดูรายละเอียดรายข้อ ▼'));
+            })),
+          mdroActivePart && React.createElement(MDROPartDetailView,{part:mdroActivePart,onClose:()=>setMdroPartDetail('')}),
+          React.createElement('p',{className:'text-[11px] leading-relaxed text-slate-500'},
+            'สูตรรายส่วน = จำนวนข้อที่ปฏิบัติถูกต้อง ÷ (จำนวนข้อที่ปฏิบัติถูกต้อง + ไม่ปฏิบัติ) × 100; N/A ไม่เป็นตัวหาร • '+
+            'ข้อมูลอ้างอิงจาก AssessmentDetails และ BundleQuestions ไม่คำนวณทดแทนด้วยคะแนนเฉลี่ยแบบประเมินเก่า • '+
+            'หากมีผลใน Logs แต่ยังไม่มีข้อมูลรายข้อที่เชื่อม Question ID การ์ดจะแสดง — แทนการเดาคะแนน')),
+        React.createElement("div", { className: cardHoverEffect },
+            React.createElement("h3", { className: "font-black text-[#061c43] mb-2 text-xl flex items-center gap-2" },
+                React.createElement("i", { className: "fas fa-chart-column text-indigo-500 group-hover:scale-110 transition-transform" }),
+                "\u0E40\u0E1B\u0E23\u0E35\u0E22\u0E1A\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E04\u0E30\u0E41\u0E19\u0E19\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22\u0E23\u0E32\u0E22 ",
+                comparisonData.isUnitView ? 'หน่วยงาน' : 'กลุ่มงาน'),
+            React.createElement("p", { className: "text-xs text-slate-500 font-bold mb-6" }, "\u0E1C\u0E39\u0E49\u0E1A\u0E23\u0E34\u0E2B\u0E32\u0E23/ICN \u0E2A\u0E32\u0E21\u0E32\u0E23\u0E16\u0E14\u0E39\u0E40\u0E1B\u0E23\u0E35\u0E22\u0E1A\u0E40\u0E17\u0E35\u0E22\u0E1A\u0E04\u0E30\u0E41\u0E19\u0E19\u0E44\u0E14\u0E49\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E0A\u0E31\u0E14\u0E40\u0E08\u0E19 (\u0E40\u0E1B\u0E2D\u0E23\u0E4C\u0E40\u0E0B\u0E47\u0E19\u0E15\u0E4C\u0E41\u0E2A\u0E14\u0E07\u0E2D\u0E22\u0E39\u0E48\u0E01\u0E25\u0E32\u0E07\u0E41\u0E17\u0E48\u0E07)"),
+            React.createElement("div", { className: "w-full h-[350px]" }, comparisonData.labels.length > 0 ? (React.createElement("canvas", { id: "compareChart" })) : (React.createElement("div", { className: "w-full h-full flex items-center justify-center text-slate-400 font-bold italic" }, "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E15\u0E32\u0E21\u0E40\u0E07\u0E37\u0E48\u0E2D\u0E19\u0E44\u0E02\u0E17\u0E35\u0E48\u0E40\u0E25\u0E37\u0E2D\u0E01")))),
+        React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-3 gap-6" },
+            React.createElement("div", { className: `lg:col-span-2 ${cardHoverEffect}` },
+                React.createElement("h3", { className: "font-black text-[#061c43] mb-6 flex items-center gap-2" },
+                    React.createElement("i", { className: "fas fa-chart-line text-blue-500" }),
+                    " \u0E41\u0E19\u0E27\u0E42\u0E19\u0E49\u0E21\u0E04\u0E30\u0E41\u0E19\u0E19\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22\u0E23\u0E32\u0E22\u0E40\u0E14\u0E37\u0E2D\u0E19"),
+                React.createElement("div", { className: "w-full h-[300px]" },
+                    React.createElement("canvas", { id: "trendChart" }))),
+            React.createElement("div", { className: cardHoverEffect },
+                React.createElement("h3", { className: "font-black text-[#061c43] mb-2 flex items-center gap-2" },
+                    React.createElement("i", { className: "fas fa-bullseye text-red-500" }),
+                    " \u0E2A\u0E31\u0E14\u0E2A\u0E48\u0E27\u0E19\u0E04\u0E38\u0E13\u0E20\u0E32\u0E1E"),
+                React.createElement("p", { className: "text-[10px] text-slate-400 font-bold mb-4 text-center" }, "\u0E1C\u0E48\u0E32\u0E19 / \u0E40\u0E1D\u0E49\u0E32\u0E23\u0E30\u0E27\u0E31\u0E07 / \u0E41\u0E01\u0E49\u0E44\u0E02"),
+                React.createElement("div", { className: "w-full h-[250px] mx-auto" },
+                    React.createElement("canvas", { id: "propChart" })))),
+        React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-3 gap-6" },
+            React.createElement("div", { className: `lg:col-span-1 ${cardHoverEffect}` },
+                React.createElement("h3", { className: "font-black text-[#061c43] flex justify-between mb-2" },
+                    React.createElement("span", null, "\u0E04\u0E30\u0E41\u0E19\u0E19\u0E23\u0E32\u0E22 Bundle")),
+                React.createElement("p", { className: "text-[10px] text-slate-400 font-bold mb-4" }, "\u0E41\u0E2A\u0E14\u0E07\u0E04\u0E30\u0E41\u0E19\u0E19\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22\u0E41\u0E15\u0E48\u0E25\u0E30\u0E2B\u0E31\u0E27\u0E02\u0E49\u0E2D (\u0E21\u0E35\u0E25\u0E32\u0E22\u0E19\u0E49\u0E33\u0E43\u0E19\u0E41\u0E17\u0E48\u0E07)"),
+                React.createElement("div", { className: "w-full h-[300px]" },
+                    React.createElement("canvas", { id: "barChart" }))),
+            React.createElement("div", { className: `lg:col-span-1 ${cardHoverEffect}` },
+                React.createElement("h3", { className: "font-black text-[#061c43] flex justify-between mb-2" },
+                    React.createElement("span", null, "\u0E20\u0E32\u0E1E\u0E23\u0E27\u0E21\u0E2A\u0E21\u0E23\u0E23\u0E16\u0E19\u0E30")),
+                React.createElement("p", { className: "text-[10px] text-slate-400 font-bold mb-4" }, "\u0E27\u0E34\u0E40\u0E04\u0E23\u0E32\u0E30\u0E2B\u0E4C\u0E04\u0E27\u0E32\u0E21\u0E04\u0E23\u0E2D\u0E1A\u0E04\u0E25\u0E38\u0E21 (Radar)"),
+                React.createElement("div", { className: "w-full h-[300px]" },
+                    React.createElement("canvas", { id: "radarChart" }))),
+            React.createElement("div", { className: `lg:col-span-1 ${cardHoverEffect}` },
+                React.createElement("h3", { className: "font-black text-[#061c43] flex justify-between mb-2" },
+                    React.createElement("span", null, "\u0E2A\u0E31\u0E14\u0E2A\u0E48\u0E27\u0E19\u0E43\u0E0A\u0E49\u0E07\u0E32\u0E19 Bundle")),
+                React.createElement("p", { className: "text-[10px] text-slate-400 font-bold mb-4" }, "\u0E01\u0E32\u0E23\u0E1B\u0E23\u0E30\u0E40\u0E21\u0E34\u0E19\u0E01\u0E23\u0E30\u0E08\u0E38\u0E01\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E39\u0E48\u0E17\u0E35\u0E48\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E43\u0E14"),
+                React.createElement("div", { className: "w-full h-[300px]" },
+                    React.createElement("canvas", { id: "bundlePropChart" })))),
+        React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" }, Object.keys(bundles || {}).map(b => {
+            const stat = bundleStats[b];
+            const theme = getBundleTheme(b);
+            return (React.createElement("div", { key: b, className: `bg-white rounded-[2.5rem] shadow-lg border-t-8 flex flex-col justify-between transition-all duration-500 hover:-translate-y-3 hover:shadow-[0_25px_50px_rgba(8,112,184,0.3)] hover:border-l-4 hover:border-r-4 hover:border-b-4 hover:border-${theme.color.split('-')[1]}-400 group`, style: { borderTopColor: theme.hex } },
+                React.createElement("div", { className: "p-6" },
+                    React.createElement("div", { className: "flex justify-between items-start" },
+                        React.createElement("p", { className: "text-[10px] font-bold text-slate-400 uppercase tracking-widest" }, b==='MDROs Bundle'?(mdroView==='47'?MDRO_REPORT_NEW:MDRO_REPORT_OLD):b),
+                        React.createElement("div", { className: `w-10 h-10 rounded-2xl bg-slate-50 flex items-center justify-center ${theme.color} group-hover:scale-110 transition-transform duration-300 shadow-sm` },
+                            React.createElement("i", { className: `fas ${theme.icon} text-lg` }))),
+                    React.createElement("h4", { className: "text-5xl font-black mt-2 drop-shadow-sm", style: { color: theme.hex } },
+                        stat.avg===null?'—':stat.avg+'%'),
+                    React.createElement("p", { className: "text-[11px] text-slate-400 mt-2 font-bold bg-slate-50 inline-block px-3 py-1 rounded-lg" },
+                        "\u0E1B\u0E23\u0E30\u0E40\u0E21\u0E34\u0E19\u0E41\u0E25\u0E49\u0E27: ",
+                        stat.count,
+                        " \u0E04\u0E23\u0E31\u0E49\u0E07"),
+                    React.createElement("div", { className: "mt-5 space-y-2" },
+                        React.createElement("p", { className: "text-[10px] font-bold text-blue-600 uppercase flex items-center gap-2 tracking-widest bg-blue-50 py-2 px-3 rounded-xl border border-blue-100" },
+                            React.createElement("i", { className: "fas fa-clipboard-list" }),
+                            " \u0E41\u0E15\u0E48\u0E25\u0E30\u0E1A\u0E31\u0E19\u0E40\u0E14\u0E34\u0E49\u0E25\u0E17\u0E35\u0E48\u0E17\u0E33\u0E44\u0E14\u0E49\u0E41\u0E22\u0E01\u0E40\u0E1B\u0E47\u0E19\u0E23\u0E32\u0E22\u0E02\u0E49\u0E2D"),
+                        React.createElement("div", { className: "max-h-[260px] overflow-y-auto custom-scrollbar pr-2 space-y-2 mt-2" }, stat.allItems && stat.allItems.length > 0 ? stat.allItems.map((item, i) => (React.createElement("div", { key: i, className: "bg-slate-50 p-3 rounded-xl border-l-4 border-blue-400 text-[11px] text-slate-700 leading-tight flex flex-col gap-1.5 shadow-sm hover:bg-blue-50/50 transition-colors" },
+                            React.createElement("b", { className: "text-slate-800" },
+                                item.originalIndex || (i + 1),
+                                ". ",
+                                item.text,
+                                item.source==='legacy'?' (ย้อนหลังจาก Logs)':''),
+                            React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-1 mt-1" },
+                                React.createElement("span", { className: "bg-white px-2 py-1 rounded text-green-600 font-black shadow-sm border border-green-100" },
+                                    "\u0E17\u0E33\u0E44\u0E14\u0E49 ",
+                                    item.passCount,
+                                    " \u0E04\u0E23\u0E31\u0E49\u0E07"),
+                                React.createElement("span", { className: "text-[9px] font-bold text-slate-500" },
+                                    "\u0E08\u0E32\u0E01\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14 ",
+                                    item.totalCount,
+                                    " \u0E04\u0E23\u0E31\u0E49\u0E07"),
+                                React.createElement("span", { className: `text-white px-2 py-0.5 rounded text-[10px] font-bold ${item.passPercent >= 90 ? 'bg-green-500' : item.passPercent >= 80 ? 'bg-yellow-500' : 'bg-red-500'}` },
+                                    item.passPercent===null?'—':item.passPercent+'%'))))) : React.createElement("p", { className: "text-[10px] italic text-slate-400 font-bold p-2 bg-slate-50 rounded-lg text-center" }, "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E01\u0E32\u0E23\u0E1B\u0E23\u0E30\u0E40\u0E21\u0E34\u0E19")))),
+                React.createElement("div", { className: "p-6 bg-slate-50 border-t rounded-b-[2.5rem] group-hover:bg-blue-50/30 transition-colors" },
+                    React.createElement("p", { className: "text-[10px] font-bold text-blue-600 uppercase mb-2 flex items-center gap-2 tracking-widest" },
+                        React.createElement("i", { className: "fas fa-lightbulb" }),
+                        " \u0E42\u0E2D\u0E01\u0E32\u0E2A\u0E1E\u0E31\u0E12\u0E19\u0E32 (OFI)"),
+                    React.createElement("p", { className: "text-[15px] text-slate-700 font-black leading-relaxed italic" }, stat.avg===null ? "ยังไม่มีข้อมูลการประเมินสำหรับชุดที่เลือก" : stat.avg >= 90 ? "เน้นการรักษามาตรฐานและแลกเปลี่ยนเรียนรู้หน้างาน" : stat.avg >= 80 ? "ควรเน้นการอบรมเฉพาะจุดที่พบบ่อย (Specific Audit)" : "จำเป็นต้องวิเคราะห์รากเหง้าของปัญหาและจัดทำโครงการแก้ไขด่วน"))));
+        })),
+        React.createElement("div", { className: cardHoverEffect + " mt-8 border-t-8 border-red-500" },
+            React.createElement("div", { className: "flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6" },
+                React.createElement("div", null,
+                    React.createElement("h3", { className: "font-black text-[#061c43] text-2xl flex items-center gap-2" },
+                        React.createElement("i", { className: "fas fa-exclamation-circle text-red-500" }),
+                        "\u0E2B\u0E31\u0E27\u0E02\u0E49\u0E2D\u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E1B\u0E23\u0E31\u0E1A\u0E1B\u0E23\u0E38\u0E07\u0E40\u0E23\u0E48\u0E07\u0E14\u0E48\u0E27\u0E19 (Pass Rate \u2264 80%)"),
+                    React.createElement("p", { className: "text-xs text-slate-500 font-bold mt-1" }, "\u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E02\u0E49\u0E2D\u0E1A\u0E01\u0E1E\u0E23\u0E48\u0E2D\u0E07\u0E17\u0E35\u0E48\u0E04\u0E27\u0E23\u0E19\u0E33\u0E44\u0E1B\u0E27\u0E34\u0E40\u0E04\u0E23\u0E32\u0E30\u0E2B\u0E4C\u0E41\u0E25\u0E30\u0E17\u0E33\u0E41\u0E1C\u0E19\u0E1E\u0E31\u0E12\u0E19\u0E32\u0E04\u0E38\u0E13\u0E20\u0E32\u0E1E (CQI)")),
+                React.createElement("div", { className: "w-full md:w-auto" },
+                    React.createElement("select", { value: defectBundleFilter, onChange: (e) => setDefectBundleFilter(e.target.value), className: "w-full md:w-auto p-3 rounded-xl bg-red-50 border border-red-100 text-red-800 font-bold text-sm outline-none cursor-pointer hover:bg-red-100 transition shadow-sm" },
+                        React.createElement("option", { value: "all" }, "\u0E14\u0E39\u0E17\u0E38\u0E01\u0E1A\u0E31\u0E19\u0E40\u0E14\u0E34\u0E25 (\u0E41\u0E2A\u0E14\u0E07\u0E17\u0E31\u0E49\u0E07\u0E2B\u0E21\u0E14)"),
+                        Object.keys(bundles || {}).map(b => React.createElement("option", { key: b, value: b }, b==='MDROs Bundle'?(mdroView==='47'?MDRO_REPORT_NEW:MDRO_REPORT_OLD):b))))),
+            React.createElement("div", { className: "overflow-x-auto bg-white rounded-2xl border border-slate-100 shadow-sm" },
+                React.createElement("table", { className: "w-full text-left text-sm whitespace-nowrap" },
+                    React.createElement("thead", { className: "bg-slate-50 text-slate-600 border-b border-slate-200" },
+                        React.createElement("tr", null,
+                            React.createElement("th", { className: "px-6 py-4 font-black w-32" }, "Bundle"),
+                            React.createElement("th", { className: "px-6 py-4 font-black" }, "\u0E02\u0E49\u0E2D\u0E17\u0E35\u0E48. \u0E2B\u0E31\u0E27\u0E02\u0E49\u0E2D\u0E01\u0E32\u0E23\u0E1B\u0E23\u0E30\u0E40\u0E21\u0E34\u0E19"),
+                            React.createElement("th", { className: "px-6 py-4 text-center font-black w-24" }, "\u0E1B\u0E23\u0E30\u0E40\u0E21\u0E34\u0E19 (\u0E04\u0E23\u0E31\u0E49\u0E07)"),
+                            React.createElement("th", { className: "px-6 py-4 text-center font-black w-24" }, "\u0E1C\u0E48\u0E32\u0E19"),
+                            React.createElement("th", { className: "px-6 py-4 text-center font-black w-24" }, "\u0E44\u0E21\u0E48\u0E1C\u0E48\u0E32\u0E19"),
+                            React.createElement("th", { className: "px-6 py-4 text-center font-black w-32" }, "\u0E04\u0E27\u0E32\u0E21\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08"))),
+                    React.createElement("tbody", { className: "divide-y divide-slate-100" }, defectiveItems.length === 0 ? (React.createElement("tr", null,
+                        React.createElement("td", { colSpan: "6", className: "p-10 text-center text-slate-400 font-bold text-base bg-emerald-50/50" },
+                            React.createElement("i", { className: "fas fa-info-circle text-blue-500 text-3xl mb-2 block" }),
+                            "ไม่พบหัวข้อที่ต้องปรับปรุงในข้อมูลรายข้อที่โหลดมา (หากยังไม่มีข้อมูลรายข้อ ไม่ได้หมายความว่าผ่านทั้งหมด)"))) : (defectiveItems.map((item, idx) => (React.createElement("tr", { key: idx, className: "hover:bg-red-50/50 transition-colors" },
+                        React.createElement("td", { className: "px-6 py-4 font-bold text-slate-700" },
+                            React.createElement("span", { className: "bg-slate-100 text-slate-600 px-2 py-1.5 rounded-md text-xs border border-slate-200 shadow-sm" }, item.bundle)),
+                        React.createElement("td", { className: "px-6 py-4 text-slate-700 leading-relaxed font-semibold whitespace-normal min-w-[300px]" },
+                            React.createElement("span", { className: "text-red-500 mr-2 text-base font-black" },
+                                idx + 1,
+                                "."),
+                            item.text),
+                        React.createElement("td", { className: "px-6 py-4 text-center text-slate-500 font-bold" }, item.totalCount),
+                        React.createElement("td", { className: "px-6 py-4 text-center text-emerald-600 font-bold" }, item.passCount),
+                        React.createElement("td", { className: "px-6 py-4 text-center text-red-600 font-black text-lg" }, item.totalCount - item.passCount),
+                        React.createElement("td", { className: "px-6 py-4 text-center" },
+                            React.createElement("span", { className: `px-4 py-1.5 rounded-xl text-white font-black text-xs shadow-sm ${item.passPercent >= 80 ? 'bg-yellow-500' : 'bg-red-500'}` },
+                                item.passPercent,
+                                "%"))))))))))));
+}
+function SummaryView({ logs, bundles, qualityDetails }) {
+    const [detailModal, setDetailModal] = useState(null);
+    const [summaryYear,setSummaryYear]=useState('');
+    const [summaryQuarter,setSummaryQuarter]=useState('');
+    const summaryFilters={group:'',unit:'',year:summaryYear,quarter:summaryQuarter,month:''};
+    const reportLogs=useMemo(()=>(logs||[]).filter(l=>brhPeriodMatches_(l,summaryFilters,false)),[logs,summaryYear,summaryQuarter]);
+    const reportDetails=useMemo(()=>(qualityDetails||[]).filter(d=>brhPeriodMatches_(d,summaryFilters,true)),[qualityDetails,summaryYear,summaryQuarter]);
+    const summaryYears=useMemo(()=>Array.from(new Set((logs||[]).map(l=>Number(l.Year)).filter(y=>y>=2000&&y<2200))).sort((a,b)=>b-a),[logs]);
+
+    const aggregatedLogs = useMemo(() => {
+        if (!reportLogs)
+            return [];
+        const groups = {};
+        reportLogs.forEach(log => {
+            const reportName=mdroReportKey_(log);
+            const key = `${safeGet(log, 'Group', "")}::${safeGet(log, 'Unit', "")}::${reportName}`;
+            if (!groups[key]) {
+                groups[key] = { group: safeGet(log, 'Group', ""), unit: safeGet(log, 'Unit', ""), bundle: reportName, count: 0, totalScoreSum: 0, questionStats: {} };
+            }
+            groups[key].count++;
+            groups[key].totalScoreSum += Number(safeGet(log, 'Score', 0));
+            // Per-question information is derived by QuestionID only, below.
+        });
+        reportDetails.forEach(d=>{
+            const key=`${d.group}::${d.unit}::${mdroDetailReportKey_(d)}`;
+            if(!groups[key])return;
+            const item=groups[key].questionStats;
+            const qkey=String(d.id)+'\u001f'+String(d.text||'');
+            if(!item[qkey]) item[qkey]={text:d.text,pass:0,fail:0,na:0,source:d.source||'id',originalIndex:d.originalIndex||null};
+            if(['pass','fail','na'].includes(d.response))item[qkey][d.response]++;
+        });
+        return Object.values(groups).map(g => ({ ...g, avgScore: Math.round(g.totalScoreSum / g.count) })).sort((a, b) => a.unit.localeCompare(b.unit));
+    }, [reportLogs, reportDetails]);
+    const reportCards = useMemo(() => {
+        const cards=[];
+        Object.keys(bundles || {}).forEach(b=>{
+            if(b==='MDROs Bundle') {
+                cards.push(MDRO_REPORT_NEW,MDRO_REPORT_OLD);
+                if(reportLogs.some(l=>mdroReportKey_(l)===MDRO_REPORT_UNKNOWN))cards.push(MDRO_REPORT_UNKNOWN);
+            } else cards.push(b);
+        });
+        return cards;
+    },[bundles,reportLogs]);
+    const bundleSummaryStats = useMemo(() => {
+        const stats={};
+        reportCards.forEach(name=>{
+            const values=reportLogs.filter(l=>mdroReportKey_(l)===name);
+            const count=values.length;
+            const avg=count?Math.round(values.reduce((sum,l)=>sum+Number(l.Score||0),0)/count):null;
+            stats[name]={count,avg};
+        });
+        return stats;
+    }, [reportLogs,reportCards]);
+    return (React.createElement("div", { className: "space-y-6 animate-slide-in" },
+        React.createElement("h2", { className: "text-2xl font-black text-[#061c43] flex items-center gap-3" },
+            React.createElement("i", { className: "fas fa-list-ul text-blue-500" }),
+            "\u0E15\u0E32\u0E23\u0E32\u0E07\u0E2A\u0E23\u0E38\u0E1B\u0E1C\u0E25\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25"),
+        React.createElement('div',{className:'text-xs bg-blue-50 text-blue-900 p-3 rounded-xl'},'รายละเอียดรายข้อรวมข้อมูล Question ID และผลย้อนหลังจาก Logs โดยแยกกลุ่มตามแหล่งข้อมูล ไม่จับคู่ชุดเก่ากับข้อใหม่อัตโนมัติ'),
+        React.createElement('div',{className:'bg-white rounded-2xl p-4 shadow-sm border border-blue-100 flex flex-wrap items-center gap-3'},
+            React.createElement('span',{className:'text-sm font-bold text-[#061c43]'},'ตัวกรองตารางสรุปผล'),
+            React.createElement('select',{value:summaryYear,onChange:e=>setSummaryYear(e.target.value),'aria-label':'ปีของตารางสรุป',className:'p-3 rounded-xl border bg-slate-50 font-bold text-sm'},
+                React.createElement('option',{value:''},'ทุกปี'),
+                ...summaryYears.map(y=>React.createElement('option',{key:y,value:String(y)},'พ.ศ. '+(y+543)))),
+            React.createElement('select',{value:summaryQuarter,onChange:e=>setSummaryQuarter(e.target.value),'aria-label':'ไตรมาสของตารางสรุป',className:'p-3 rounded-xl border bg-slate-50 font-bold text-sm'},
+                React.createElement('option',{value:''},'ทุกไตรมาส'),
+                ...[1,2,3,4].map(i=>React.createElement('option',{key:i,value:String(i)},'ไตรมาส '+i))),
+            React.createElement('span',{className:'text-xs text-slate-500'},'ไตรมาสปีปฏิทิน: 1 ม.ค.–มี.ค. | 2 เม.ย.–มิ.ย. | 3 ก.ค.–ก.ย. | 4 ต.ค.–ธ.ค.')),
+
+        React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 mb-6" }, reportCards.map(b => {
+            const stat = bundleSummaryStats[b];
+            const theme = getBundleTheme(b);
+            return (React.createElement("div", { key: b, className: `bg-gradient-to-br ${theme.softGrad} rounded-[1rem] p-4 text-slate-800 shadow-sm border border-white/60 relative overflow-hidden transition-transform hover:-translate-y-1 hover:shadow-md cursor-default` },
+                React.createElement("i", { className: `fas ${theme.icon} absolute -right-3 -bottom-3 text-[4rem] opacity-10 text-slate-900` }),
+                React.createElement("h4", { className: "text-[9px] md:text-[10px] font-black uppercase tracking-wider mb-1 truncate relative z-10 text-slate-700" }, b),
+                React.createElement("div", { className: "flex items-baseline gap-1.5 mb-2 relative z-10" },
+                    React.createElement("span", { className: "text-2xl font-black text-slate-800" }, stat.count),
+                    React.createElement("span", { className: "text-[10px] opacity-70 font-bold text-slate-700" }, "Audits")),
+                React.createElement("span", { className: "inline-flex items-center gap-1 bg-white/70 px-2.5 py-0.5 rounded-md text-[10px] font-black shadow-sm relative z-10 text-slate-800" },
+                    stat.avg===null?'—':stat.avg+'%',
+                    " เฉลี่ย")));
+        })),
+        React.createElement("div", { className: "overflow-x-auto bg-white/80 rounded-[1.5rem] shadow-xl border border-white/50" },
+            React.createElement("table", { className: "w-full text-left text-xs" },
+                React.createElement("thead", { className: "bg-[#061c43] text-white" },
+                    React.createElement("tr", null,
+                        React.createElement("th", { className: "px-6 py-4 font-black" }, "\u0E2B\u0E19\u0E48\u0E27\u0E22\u0E07\u0E32\u0E19"),
+                        React.createElement("th", { className: "px-6 py-4 font-black" }, "Bundle"),
+                        React.createElement("th", { className: "px-6 py-4 text-center font-black" }, "\u0E04\u0E23\u0E31\u0E49\u0E07"),
+                        React.createElement("th", { className: "px-6 py-4 text-center font-black" }, "\u0E40\u0E09\u0E25\u0E35\u0E48\u0E22 (%)"),
+                        React.createElement("th", { className: "px-6 py-4 text-center font-black" }, "\u0E08\u0E31\u0E14\u0E01\u0E32\u0E23"))),
+                React.createElement("tbody", { className: "divide-y divide-slate-100" }, aggregatedLogs.length === 0 ? React.createElement("tr", null,
+                    React.createElement("td", { colSpan: "5", className: "p-10 text-center opacity-30 italic font-bold" }, "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E02\u0E49\u0E2D\u0E21\u0E39\u0E25\u0E43\u0E19\u0E23\u0E30\u0E1A\u0E1A")) : aggregatedLogs.map((r, i) => (React.createElement("tr", { key: i, className: "transition-all duration-300 hover:bg-white hover:shadow-[0_4px_20px_rgba(59,130,246,0.3)] hover:outline hover:outline-2 hover:outline-blue-400 relative z-0 hover:z-10 cursor-pointer" },
+                    React.createElement("td", { className: "px-6 py-4 font-bold text-slate-700" }, r.unit),
+                    React.createElement("td", { className: "px-6 py-4 text-slate-600 font-semibold" }, r.bundle),
+                    React.createElement("td", { className: "px-6 py-4 text-center text-slate-600 font-bold" }, r.count),
+                    React.createElement("td", { className: "px-6 py-4 text-center font-black text-slate-800" },
+                        React.createElement("span", { className: `px-2 py-1 rounded-lg text-white ${r.avgScore >= 90 ? 'bg-green-500' : r.avgScore >= 80 ? 'bg-yellow-500' : 'bg-red-500'}` },
+                            r.avgScore,
+                            "%")),
+                    React.createElement("td", { className: "px-6 py-4 text-center" },
+                        React.createElement("button", { onClick: () => setDetailModal(r), className: "bg-blue-600 text-white px-4 py-1.5 rounded-xl text-[10px] font-black shadow-md" }, "\u0E14\u0E39\u0E23\u0E32\u0E22\u0E25\u0E30\u0E40\u0E2D\u0E35\u0E22\u0E14")))))))),
+        detailModal && (React.createElement("div", { className: "modal-overlay", onClick: () => setDetailModal(null) },
+            React.createElement("div", { className: "modal-content", onClick: e => e.stopPropagation() },
+                React.createElement("div", { className: `relative p-8 md:p-10 bg-gradient-to-r ${getBundleTheme(detailModal.bundle).grad} text-white shrink-0 shadow-md z-10` },
+                    React.createElement("button", { onClick: () => setDetailModal(null), className: "absolute top-6 right-6 md:top-8 md:right-8 w-12 h-12 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/40 transition-colors text-white shadow-sm" },
+                        React.createElement("i", { className: "fas fa-times text-2xl" })),
+                    React.createElement("h3", { className: "text-3xl md:text-4xl font-black uppercase tracking-widest mb-2 pr-12 drop-shadow-md" },
+                        detailModal.bundle,
+                        " Details"),
+                    React.createElement("p", { className: "opacity-95 font-bold text-lg md:text-xl flex items-center gap-2" },
+                        React.createElement("i", { className: "fas fa-map-marker-alt" }),
+                        " \u0E2B\u0E19\u0E48\u0E27\u0E22\u0E07\u0E32\u0E19: ",
+                        detailModal.unit)),
+                React.createElement("div", { className: "p-6 md:p-10 space-y-4 bg-slate-50 w-full" }, Object.entries(detailModal.questionStats).map(([idx, stats]) => (React.createElement("div", { key: idx, className: "flex flex-col lg:flex-row justify-between lg:items-center gap-4 p-5 md:p-6 bg-white rounded-[1.5rem] border border-slate-100 shadow-sm hover:shadow-md transition-shadow" },
+                    React.createElement("div", { className: "font-bold text-slate-700 flex-1 text-sm md:text-base leading-relaxed" },
+                        React.createElement("span", { className: "text-blue-500 mr-2 text-lg" },
+                            stats.text ? '•' : Number(idx) + 1,
+                            '. '),
+                        stats.text || 'หัวข้อจากข้อมูลรายข้อ',
+                        stats.source==='legacy'?' (ย้อนหลังจาก Logs ตามลำดับข้อเดิม)':''),
+                    React.createElement("div", { className: "flex flex-wrap gap-2 lg:ml-6 lg:min-w-[200px] lg:justify-end shrink-0 mt-2 lg:mt-0" },
+                        React.createElement("span", { className: "text-emerald-700 font-black bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-100 flex items-center gap-2 shadow-sm" },
+                            React.createElement("i", { className: "fas fa-check-circle text-emerald-500" }),
+                            " \u0E17\u0E33\u0E44\u0E14\u0E49 ",
+                            stats.pass),
+                        React.createElement("span", { className: "text-red-700 font-black bg-red-50 px-4 py-2 rounded-xl border border-red-100 flex items-center gap-2 shadow-sm" },
+                            React.createElement("i", { className: "fas fa-times-circle text-red-500" }),
+                            " \u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 ",
+                            stats.fail),
+                        React.createElement("span", { className: "text-slate-700 font-black bg-slate-100 px-4 py-2 rounded-xl border border-slate-200 flex items-center gap-2 shadow-sm" },
+                            "N/A ",stats.na),
+                        React.createElement("span", { className: "text-blue-800 font-black bg-blue-50 px-4 py-2 rounded-xl border border-blue-100" },
+                            "ผ่าน ", (stats.pass+stats.fail) ? (Math.round(stats.pass/(stats.pass+stats.fail)*1000)/10)+'%' : '—')))))),
+                React.createElement("div", { className: "p-6 bg-white text-center border-t border-slate-100 shrink-0" },
+                    React.createElement("button", { onClick: () => setDetailModal(null), className: "bg-[#061c43] hover:bg-blue-800 text-white px-16 py-4 rounded-2xl font-black shadow-lg hover:shadow-xl transition-all uppercase tracking-wider text-lg" }, "\u0E1B\u0E34\u0E14\u0E2B\u0E19\u0E49\u0E32\u0E15\u0E48\u0E32\u0E07")))))));
+}
+function AdminPanel({ bundles, loadAllData, mdroSetup, onInstallMDRO }) {
+    const [selected, setSelected] = useState(Object.keys(bundles || {})[0] || "");
+    const [temp, setTemp] = useState(bundles[selected] ? JSON.parse(JSON.stringify(bundles[selected])) : []);
+    const [loading, setLoading] = useState(false);
+    useEffect(() => { if (bundles && bundles[selected])
+        setTemp(JSON.parse(JSON.stringify(bundles[selected]))); }, [selected, bundles]);
+    const save = () => {
+        setLoading(true);
+        const isGas = typeof google !== 'undefined' && google.script && google.script.run;
+        if (isGas) {
+            google.script.run
+                .withSuccessHandler((res) => {
+                setLoading(false);
+                if (!res || res.success !== false) {
+                    loadAllData();
+                    Swal.fire('สำเร็จ', 'อัปเดตคำถามเรียบร้อยค่ะ', 'success');
+                }
+                else {
+                    Swal.fire('บันทึกไม่สำเร็จ', res.message || 'ไม่สามารถบันทึกการตั้งค่าได้', 'error');
+                }
+            })
+                .withFailureHandler((err) => {
+                setLoading(false);
+                Swal.fire('บันทึกไม่สำเร็จ', err && err.message ? err.message : 'เรียก saveBundleSettings ไม่ได้', 'error');
+            })
+                .saveBundleSettings(selected, temp);
+        }
+        else {
+            setLoading(false);
+        }
+    };
+    const isNested = temp && !Array.isArray(temp);
+    return (React.createElement("div", { className: "max-w-4xl mx-auto space-y-6 animate-slide-in" },
+        mdroSetup?.state !== 'ready' && React.createElement('div',{className:'bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3'},
+            React.createElement('div',null,React.createElement('p',{className:'font-black text-amber-900'},'MDROs HEC3O 47 ข้อ: ยังไม่พร้อมบันทึกลงชีท'),React.createElement('p',{className:'text-sm text-amber-800'},mdroSetup?.message||'')),
+            React.createElement('button',{type:'button',onClick:onInstallMDRO,disabled:mdroSetup?.state==='checking',className:'bg-emerald-700 text-white font-black rounded-xl px-4 py-3 disabled:opacity-50'},'ติดตั้ง MDROs 47 ข้อ')),
+        React.createElement("div", { className: "bg-white p-8 rounded-[2rem] shadow-xl flex flex-col md:flex-row justify-between items-center gap-4 border border-white/50" },
+            React.createElement("div", null,
+                React.createElement("h2", { className: "text-2xl font-black text-[#061c43]" }, "Admin Settings"),
+                React.createElement("p", { className: "text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1 font-black" }, "\u0E08\u0E31\u0E14\u0E01\u0E32\u0E23\u0E2B\u0E31\u0E27\u0E02\u0E49\u0E2D\u0E01\u0E32\u0E23\u0E1B\u0E23\u0E30\u0E40\u0E21\u0E34\u0E19\u0E17\u0E35\u0E48\u0E0B\u0E34\u0E07\u0E04\u0E4C\u0E01\u0E31\u0E1A\u0E0A\u0E35\u0E17")),
+            React.createElement("button", { onClick: save, disabled: loading, className: "w-full md:w-auto bg-[#061c43] text-white px-10 py-3 rounded-2xl font-black shadow-lg hover:scale-105 transition-transform uppercase" }, loading ? 'กำลังบันทึก...' : 'บันทึกการตั้งค่า')),
+        React.createElement("div", { className: "flex gap-2 overflow-x-auto pb-4 custom-scrollbar" }, Object.keys(bundles || {}).map(b => (React.createElement("button", { key: b, onClick: () => setSelected(b), className: `px-5 py-2.5 rounded-2xl text-[10px] font-black border transition-all uppercase whitespace-nowrap shadow-sm ${selected === b ? 'bg-[#061c43] text-white border-[#061c43]' : 'bg-white text-slate-400 border-slate-100 hover:bg-slate-50'}` }, b)))),
+        React.createElement("div", { className: "bg-white p-6 md:p-10 rounded-[3rem] shadow-2xl space-y-6 relative overflow-hidden border border-white/50" },
+            React.createElement("div", { className: "absolute -top-10 -right-10 text-[10rem] opacity-[0.02] pointer-events-none rotate-12" },
+                React.createElement("i", { className: "fas fa-cog" })),
+            temp && (isNested ? (Object.entries(temp).map(([section, questions]) => (React.createElement("div", { key: section, className: "space-y-4 border-b border-slate-100 pb-8 last:border-0 relative z-10" },
+                React.createElement("div", { className: "flex justify-between items-center" },
+                    React.createElement("h3", { className: "font-black text-blue-600 text-xs uppercase tracking-widest" }, section),
+                    React.createElement("button", { onClick: () => { const newName = prompt("แก้ไขชื่อส่วนนี้:", section); if (newName && newName !== section) {
+                            const n = { ...temp };
+                            n[newName] = n[section];
+                            delete n[section];
+                            setTemp(n);
+                        } }, className: "text-blue-500 text-[10px] font-black hover:underline uppercase" }, "\u0E41\u0E01\u0E49\u0E44\u0E02\u0E0A\u0E37\u0E48\u0E2D\u0E2A\u0E48\u0E27\u0E19")),
+                React.createElement("div", { className: "space-y-3 pl-8" },
+                    (questions || []).map((q, qIdx) => (React.createElement("div", { key: qIdx, className: "flex gap-3 items-center" },
+                        React.createElement("input", { value: q, onChange: (e) => { const n = JSON.parse(JSON.stringify(temp)); n[section][qIdx] = e.target.value; setTemp(n); }, className: "flex-1 p-3 rounded-xl border bg-slate-50 font-bold text-sm shadow-inner focus:bg-white transition-all" }),
+                        React.createElement("button", { onClick: () => { const n = { ...temp }; n[section] = n[section].filter((_, i) => i !== qIdx); setTemp(n); }, className: "text-red-300 hover:text-red-500 p-2 transition-all" },
+                            React.createElement("i", { className: "fas fa-trash-alt" }))))),
+                    React.createElement("button", { onClick: () => { const n = { ...temp }; n[section] = [...(n[section] || []), ""]; setTemp(n); }, className: "text-blue-500 font-black text-xs hover:underline uppercase" },
+                        "+ \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2B\u0E31\u0E27\u0E02\u0E49\u0E2D\u0E43\u0E19 ",
+                        section)))))) : (React.createElement("div", { className: "space-y-4 relative z-10" },
+                (temp || []).map((q, i) => (React.createElement("div", { key: i, className: "flex gap-4 items-center" },
+                    React.createElement("span", { className: "w-8 font-black text-slate-300 text-xs" }, i + 1),
+                    React.createElement("input", { value: q, onChange: (e) => { const n = [...temp]; n[i] = e.target.value; setTemp(n); }, className: "flex-1 p-4 rounded-2xl border bg-slate-50 font-bold text-sm shadow-inner outline-none focus:bg-white transition-all" }),
+                    React.createElement("button", { onClick: () => setTemp(temp.filter((_, idx) => idx !== i)), className: "text-red-300 hover:text-red-500 p-2 transition-all" },
+                        React.createElement("i", { className: "fas fa-trash-alt" }))))),
+                React.createElement("button", { onClick: () => setTemp([...(temp || []), ""]), className: "w-full py-5 border-2 border-dashed border-slate-200 rounded-[2rem] text-slate-300 font-black mt-6 hover:bg-slate-50 transition-all uppercase" }, "+ \u0E40\u0E1E\u0E34\u0E48\u0E21\u0E2B\u0E31\u0E27\u0E02\u0E49\u0E2D\u0E04\u0E33\u0E16\u0E32\u0E21\u0E43\u0E2B\u0E21\u0E48")))))));
+}
+
+const RESEARCH_FORM_SCHEMAS = {"1":{"title":"เครื่องมือฉบับที่ 1 แบบประเมินความเหมาะสมของระบบโดยผู้ทรงคุณวุฒิ","name":"แบบประเมินความเหมาะสมของระบบกำกับติดตามแบบบูรณาการร่วมกับแนวคิด HEC3O Bundle (Expert Evaluation of the Integrated Monitoring System with HEC3O Bundle)","intro":["วัตถุประสงค์: เพื่อประเมินความเหมาะสม ความชัดเจน ความครอบคลุม ความสอดคล้องกับหลักการป้องกันและควบคุมการติดเชื้อ และความเหมาะสมกับบริบทของหอผู้ป่วยวิกฤต ก่อนนำระบบไปทดลองใช้","ผู้ประเมิน: ผู้ทรงคุณวุฒิด้านการป้องกันและควบคุมการติดเชื้อ การพยาบาลผู้ป่วยวิกฤต และ/หรือการพัฒนาระบบบริการ จำนวน 3–5 ท่าน","คำชี้แจง: โปรดพิจารณาระบบกำกับติดตามแบบบูรณาการร่วมกับ HEC3O Bundle และทำเครื่องหมาย ✓ ในช่องที่ตรงกับความคิดเห็นของท่านมากที่สุด","เกณฑ์การให้คะแนน 5 = เหมาะสมมากที่สุด 4 = เหมาะสมมาก 3 = เหมาะสมปานกลาง 2 = เหมาะสมน้อย 1 = เหมาะสมน้อยที่สุด"],"sections":[{"title":"ส่วนที่ 1 ความเหมาะสมขององค์ประกอบระบบ","startAfter":0},{"title":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle","startAfter":5},{"title":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching","startAfter":12},{"title":"ส่วนที่ 4 ความเหมาะสมของระบบสารสนเทศและ Dashboard","startAfter":21},{"title":"ส่วนที่ 5 ความเหมาะสมโดยรวม","startAfter":26}],"questions":[{"id":1,"text":"วัตถุประสงค์ของระบบมีความชัดเจน","section":null},{"id":2,"text":"องค์ประกอบของระบบสอดคล้องกับปัญหาการป้องกันและควบคุมการติดเชื้อใน ICU","section":null},{"id":3,"text":"ระบบมีองค์ประกอบที่ครบถ้วนและเชื่อมโยงกัน","section":null},{"id":4,"text":"บทบาทของ ICN ผู้ประเมิน และพยาบาลวิชาชีพมีความชัดเจน","section":null},{"id":5,"text":"เครื่องมือและทรัพยากรที่กำหนดมีความเหมาะสมกับการดำเนินงาน","section":null},{"id":6,"text":"Hand hygiene มีความเหมาะสมและครอบคลุมประเด็นสำคัญ","section":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle"},{"id":7,"text":"Education มีความเหมาะสมต่อการพัฒนาการปฏิบัติของบุคลากร","section":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle"},{"id":8,"text":"Contact precautions สอดคล้องกับหลักการป้องกันการแพร่กระจาย MDRO","section":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle"},{"id":9,"text":"Cleaning environment and equipment ครอบคลุมการจัดการสิ่งแวดล้อมและอุปกรณ์","section":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle"},{"id":10,"text":"Communication ครอบคลุมการสื่อสารและการส่งต่อข้อมูลที่จำเป็น","section":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle"},{"id":11,"text":"Optimize antibiotic use สอดคล้องกับบทบาทของพยาบาลในการสนับสนุนการใช้ยาต้านจุลชีพอย่างเหมาะสม","section":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle"},{"id":12,"text":"HEC3O Bundle ทั้ง 6 ด้านมีความเชื่อมโยงกันและสามารถนำไปใช้ใน ICU ได้","section":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle"},{"id":13,"text":"ขั้นตอน Audit สามารถค้นหา Practice Gap ได้อย่างเป็นระบบ","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":14,"text":"กระบวนการ Feedback มีความเหมาะสมและนำไปใช้ได้จริง","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":15,"text":"การใช้ GROW Model ช่วยให้บุคลากรมีส่วนร่วมในการวิเคราะห์ปัญหา","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":16,"text":"ขั้น Goal มีความชัดเจนและช่วยกำหนดเป้าหมายการพัฒนา","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":17,"text":"ขั้น Reality ช่วยค้นหาสถานการณ์จริงและสาเหตุของ Practice Gap","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":18,"text":"ขั้น Options ช่วยให้เกิดทางเลือกในการแก้ไขปัญหา","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":19,"text":"ขั้น Will/Way Forward ช่วยให้เกิดแผนปฏิบัติที่ชัดเจน","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":20,"text":"Corrective Action เชื่อมโยงกับ Practice Gap ที่พบ","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":21,"text":"Monitoring/Re-audit สามารถติดตามการเปลี่ยนแปลงของการปฏิบัติได้","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":22,"text":"ข้อมูลที่นำเข้าสู่ระบบมีความเหมาะสมกับวัตถุประสงค์","section":"ส่วนที่ 4 ความเหมาะสมของระบบสารสนเทศและ Dashboard"},{"id":23,"text":"รูปแบบการแสดงผลข้อมูลมีความชัดเจนและเข้าใจง่าย","section":"ส่วนที่ 4 ความเหมาะสมของระบบสารสนเทศและ Dashboard"},{"id":24,"text":"Dashboard สนับสนุนการให้ข้อมูล Feedback ได้","section":"ส่วนที่ 4 ความเหมาะสมของระบบสารสนเทศและ Dashboard"},{"id":25,"text":"Dashboard สนับสนุนการติดตามแนวโน้มและการตัดสินใจ","section":"ส่วนที่ 4 ความเหมาะสมของระบบสารสนเทศและ Dashboard"},{"id":26,"text":"ระบบสามารถนำไปใช้ร่วมกับกระบวนการทำงานใน ICU ได้","section":"ส่วนที่ 4 ความเหมาะสมของระบบสารสนเทศและ Dashboard"},{"id":27,"text":"ระบบมีความเหมาะสมกับบริบทของ ICU {{HOSPITAL_TH}}","section":"ส่วนที่ 5 ความเหมาะสมโดยรวม"},{"id":28,"text":"ระบบมีความเป็นไปได้ในการนำไปใช้จริง","section":"ส่วนที่ 5 ความเหมาะสมโดยรวม"},{"id":29,"text":"ระบบสามารถสนับสนุนการปฏิบัติตามมาตรการ IPC ได้","section":"ส่วนที่ 5 ความเหมาะสมโดยรวม"},{"id":30,"text":"ระบบมีศักยภาพในการนำไปใช้และพัฒนาต่อเนื่อง","section":"ส่วนที่ 5 ความเหมาะสมโดยรวม"}],"finalNotesLabel":"ข้อเสนอแนะเพิ่มเติมของผู้ทรงคุณวุฒิ","interpretation":[["ค่าเฉลี่ย","ระดับความเหมาะสม"],["4.51–5.00","มากที่สุด"],["3.51–4.50","มาก"],["2.51–3.50","ปานกลาง"],["1.51–2.50","น้อย"],["1.00–1.50","น้อยที่สุด"]],"decisionNote":"สำหรับการตัดสินใจนำระบบไปใช้ แนะนำกำหนดไว้ในโครงร่างก่อนวิเคราะห์ว่า ค่าเฉลี่ยตั้งแต่ 3.51 ขึ้นไปถือว่ามีความเหมาะสมในระดับที่ยอมรับได้ พร้อมนำข้อเสนอแนะเชิงคุณภาพมาปรับระบบก่อนทดลองใช้"},"2":{"title":"เครื่องมือฉบับที่ 2 แบบประเมินความเป็นไปได้ของการนำระบบไปใช้","name":"แบบประเมินความเป็นไปได้ในการนำระบบกำกับติดตามแบบบูรณาการร่วมกับ HEC3O Bundle ไปใช้","intro":["วัตถุประสงค์: เพื่อประเมินความเป็นไปได้ของระบบภายหลังการทดลองใช้ในสถานการณ์จริง","ผู้ประเมิน: พยาบาลวิชาชีพและ/หรือผู้ที่มีส่วนเกี่ยวข้องกับการทดลองใช้ระบบ","คำชี้แจง: โปรดประเมินความคิดเห็นภายหลังทดลองใช้ระบบ โดยเลือกคำตอบที่ตรงกับความคิดเห็นของท่านมากที่สุด","5 = เห็นด้วยมากที่สุด 4 = เห็นด้วยมาก 3 = เห็นด้วยปานกลาง 2 = เห็นด้วยน้อย 1 = เห็นด้วยน้อยที่สุด"],"sections":[{"title":"ด้านที่ 1 ความเข้าใจและความชัดเจน","startAfter":0},{"title":"ด้านที่ 2 ความสะดวกในการใช้งาน","startAfter":4},{"title":"ด้านที่ 3 ความเหมาะสมกับภาระงานและบริบท ICU","startAfter":8},{"title":"ด้านที่ 4 ความครบถ้วนและประโยชน์ของข้อมูล","startAfter":12},{"title":"ด้านที่ 5 การยอมรับและความเป็นไปได้ในการใช้ต่อเนื่อง","startAfter":17}],"questions":[{"id":1,"text":"ขั้นตอนการดำเนินงานของระบบมีความชัดเจน","section":null},{"id":2,"text":"คู่มือและแนวทาง HEC3O Bundle เข้าใจง่าย","section":null},{"id":3,"text":"เกณฑ์การประเมิน Practice Gap มีความชัดเจน","section":null},{"id":4,"text":"กระบวนการ Feedback และ GROW Coaching เข้าใจง่าย","section":null},{"id":5,"text":"แบบประเมินและแบบบันทึกสามารถใช้ได้สะดวก","section":"ด้านที่ 2 ความสะดวกในการใช้งาน"},{"id":6,"text":"ขั้นตอนการบันทึกข้อมูลไม่ซับซ้อนเกินไป","section":"ด้านที่ 2 ความสะดวกในการใช้งาน"},{"id":7,"text":"Dashboard สามารถเข้าถึงและใช้งานได้สะดวก","section":"ด้านที่ 2 ความสะดวกในการใช้งาน"},{"id":8,"text":"ข้อมูลจาก Dashboard สามารถนำไปใช้ในการปฏิบัติงานได้","section":"ด้านที่ 2 ความสะดวกในการใช้งาน"},{"id":9,"text":"ระบบสามารถดำเนินการร่วมกับงานประจำของ ICU ได้","section":"ด้านที่ 3 ความเหมาะสมกับภาระงานและบริบท ICU"},{"id":10,"text":"ระยะเวลาที่ใช้ในการ Audit มีความเหมาะสม","section":"ด้านที่ 3 ความเหมาะสมกับภาระงานและบริบท ICU"},{"id":11,"text":"ระยะเวลาที่ใช้ในการ Feedback/Coaching มีความเหมาะสม","section":"ด้านที่ 3 ความเหมาะสมกับภาระงานและบริบท ICU"},{"id":12,"text":"ระบบไม่เพิ่มภาระงานจนเป็นอุปสรรคต่อการดูแลผู้ป่วย","section":"ด้านที่ 3 ความเหมาะสมกับภาระงานและบริบท ICU"},{"id":13,"text":"ข้อมูลที่บันทึกมีความครบถ้วนต่อการติดตามการปฏิบัติ","section":"ด้านที่ 4 ความครบถ้วนและประโยชน์ของข้อมูล"},{"id":14,"text":"ผล Audit ช่วยให้เห็น Practice Gap ได้ชัดเจน","section":"ด้านที่ 4 ความครบถ้วนและประโยชน์ของข้อมูล"},{"id":15,"text":"Feedback ช่วยให้ทราบจุดที่ควรปรับปรุง","section":"ด้านที่ 4 ความครบถ้วนและประโยชน์ของข้อมูล"},{"id":16,"text":"GROW Coaching ช่วยให้เกิดแนวทางแก้ไขที่เหมาะสม","section":"ด้านที่ 4 ความครบถ้วนและประโยชน์ของข้อมูล"},{"id":17,"text":"Monitoring/Re-audit ช่วยให้ทราบผลของการปรับปรุง","section":"ด้านที่ 4 ความครบถ้วนและประโยชน์ของข้อมูล"},{"id":18,"text":"ระบบมีความเหมาะสมที่จะนำไปใช้จริงในหน่วยงาน","section":"ด้านที่ 5 การยอมรับและความเป็นไปได้ในการใช้ต่อเนื่อง"},{"id":19,"text":"บุคลากรสามารถปฏิบัติตามขั้นตอนของระบบได้","section":"ด้านที่ 5 การยอมรับและความเป็นไปได้ในการใช้ต่อเนื่อง"},{"id":20,"text":"ระบบควรนำไปใช้ต่อเนื่องหลังสิ้นสุดการศึกษา","section":"ด้านที่ 5 การยอมรับและความเป็นไปได้ในการใช้ต่อเนื่อง"},{"id":21,"text":"ระบบมีโอกาสขยายผลไปยัง ICU หรือหน่วยงานอื่น","section":"ด้านที่ 5 การยอมรับและความเป็นไปได้ในการใช้ต่อเนื่อง"}],"openLabels":["สิ่งที่ท่านเห็นว่าเป็นจุดเด่นของระบบ","ขั้นตอนที่ท่านเห็นว่าควรปรับปรุง","ข้อเสนอแนะเพื่อให้ระบบสามารถนำไปใช้ได้อย่างต่อเนื่อง"]},"3":{"title":"เครื่องมือฉบับที่ 3 แบบบันทึกปัญหา อุปสรรค และข้อเสนอแนะในการทดลองใช้ระบบ","name":"แบบบันทึกปัญหา อุปสรรค และข้อเสนอแนะในการทดลองใช้ระบบกำกับติดตามแบบบูรณาการร่วมกับ HEC3O Bundle","problemHeaders":["ลำดับ","ปัญหา/อุปสรรคที่พบ","ขั้นตอนที่พบ","สาเหตุ/ปัจจัยที่เกี่ยวข้อง","ผลกระทบต่อการดำเนินระบบ","แนวทางแก้ไขเบื้องต้น","ผู้รับผิดชอบ","ผลหลังแก้ไข"],"activities":["Audit","Feedback","GROW Coaching","Corrective Action","Monitoring/Re-audit","Dashboard","อื่น ๆ"],"categories":["บุคลากร/กำลังคน","ความรู้หรือความเข้าใจ","ภาระงาน/เวลา","อุปกรณ์หรือทรัพยากร","ระบบสารสนเทศ/Dashboard","การสื่อสาร/ประสานงาน","ขั้นตอนการดำเนินงาน","นโยบาย/ระบบองค์กร","อื่น ๆ"],"impacts":["น้อย — ไม่กระทบต่อการดำเนินระบบ","ปานกลาง — กระทบบางส่วนแต่ยังดำเนินการต่อได้","มาก — ทำให้ขั้นตอนสำคัญไม่สามารถดำเนินการได้ตามแผน"],"pdcaLabels":{"P":"P – Plan: ปัญหาหรือประเด็นที่ต้องปรับปรุง","D":"D – Do: การแก้ไขหรือการปรับระบบที่ดำเนิน","C":"C – Check: ผลหลังดำเนินการแก้ไข"},"actOptions":["คงแนวทางเดิม","ปรับขั้นตอนการดำเนินงาน","ปรับเครื่องมือ/แบบบันทึก","ปรับ Dashboard","เพิ่มการอบรม/Coaching","ปรับทรัพยากรหรือการสนับสนุน","อื่น ๆ"],"lastLabel":"ข้อเสนอแนะสำหรับระบบฉบับปรับปรุง"}};
+
+// Appendix Chor research tools — form text and item order are generated from the uploaded Word file.
+const RF_H = React.createElement;
+const RF_ID = (s)=>String(s==null?'':s);
+const RF_ESC = (s)=>RF_ID(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RF_EMPTY_ISSUE = ()=>({problem:'',step:'',cause:'',impact:'',action:'',responsible:'',outcome:''});
+const RF_NEW_DATA = ()=>({respondent:'',unit:'',answers:{},comments:{},notes:'',openTexts:['','',''],referenceCode:'',recordDate:new Date().toLocaleDateString('en-CA'),activities:[],activityOther:'',categories:[],categoryOther:'',impact:'',issues:[RF_EMPTY_ISSUE(),RF_EMPTY_ISSUE(),RF_EMPTY_ISSUE()],pdca:{P:'',D:'',C:''},actOptions:[],actOther:'',lastSuggestion:''});
+
+function RFPrintableHTML(type,d,receipt){
+  receipt=receipt||{};
+  const schema=RESEARCH_FORM_SCHEMAS[type];
+  const checkbox=(checked)=>`<span class="pcheck">${checked?'✓':'□'}</span>`;
+  const checkedLabel=(arr,label)=>`${checkbox((arr||[]).includes(label))} ${RF_ESC(label)}`;
+  const md=`<p class="meta"><b>ชื่อผู้ประเมิน/ผู้บันทึก:</b> ${RF_ESC(d.respondent||'—')} &nbsp; <b>หน่วยงาน:</b> ${RF_ESC(d.unit||'—')}</p>`;
+  let body='';
+  if(type==='1'||type==='2'){
+    body=`${schema.intro.map(x=>`<p class="intro">${RF_ESC(x)}</p>`).join('')}${md}`;
+    body+=`<table class="ratings"><colgroup><col style="width:6%"><col style="width:${type==='1'?'57%':'69%'}">${[5,4,3,2,1].map(()=>'<col style="width:5%">').join('')}${type==='1'?'<col style="width:12%">':''}</colgroup><thead><tr><th>${type==='1'?'ลำดับ':'ข้อ'}</th><th>รายการประเมิน</th>${[5,4,3,2,1].map(n=>`<th>${n}</th>`).join('')}${type==='1'?'<th>ข้อเสนอแนะ</th>':''}</tr></thead><tbody>`;
+    const sectionByFirst=Object.fromEntries(schema.sections.map(x=>[x.startAfter+1,x.title]));
+    schema.questions.forEach(q=>{
+      if(sectionByFirst[q.id])body+=`<tr class="sectionrow"><td colspan="${type==='1'?8:7}">${RF_ESC(sectionByFirst[q.id])}</td></tr>`;
+      body+=`<tr class="answerrow"><td class="ctr">${q.id}</td><td>${RF_ESC(q.text)}</td>${[5,4,3,2,1].map(n=>`<td class="ctr">${RF_ID(d.answers[q.id])===RF_ID(n)?'<span class="tick">✓</span>':''}</td>`).join('')}${type==='1'?`<td>${RF_ESC((d.comments||{})[q.id]||'')}</td>`:''}</tr>`;
+    });
+    body+='</tbody></table>';
+    const ratings=schema.questions.map(q=>Number((d.answers||{})[q.id])).filter(n=>Number.isInteger(n)&&n>=1&&n<=5);
+    const complete=ratings.length===schema.questions.length;
+    const totalMean=ratings.length?ratings.reduce((a,b)=>a+b,0)/ratings.length:0;
+    const sectionSummary=schema.sections.map((sec,i)=>{
+      const from=sec.startAfter+1;
+      const to=i+1<schema.sections.length?schema.sections[i+1].startAfter:schema.questions.length;
+      const values=schema.questions.filter(q=>q.id>=from&&q.id<=to).map(q=>Number((d.answers||{})[q.id])).filter(n=>Number.isInteger(n)&&n>=1&&n<=5);
+      return `<tr><td>${RF_ESC(sec.title)}</td><td class="ctr">${values.length}/${to-from+1}</td><td class="ctr">${values.length?(values.reduce((a,b)=>a+b,0)/values.length).toFixed(2):'—'}</td></tr>`;
+    }).join('');
+    body+=`<section class="score-summary"><b>สรุปผลการประเมินที่เลือกจริง</b><p>ตอบแล้ว ${ratings.length}/${schema.questions.length} ข้อ • ค่าเฉลี่ยรวม ${ratings.length?totalMean.toFixed(2):'—'} จาก 5 คะแนน ${complete?'• ครบทุกข้อ':'• ยังตอบไม่ครบ'}</p><table class="section-scores"><thead><tr><th>ด้านการประเมิน</th><th>จำนวนข้อที่ตอบ</th><th>ค่าเฉลี่ย</th></tr></thead><tbody>${sectionSummary}</tbody></table></section>`;
+    if(type==='1'){
+      body+=`<section class="finish"><b>ข้อเสนอแนะเพิ่มเติมของผู้ทรงคุณวุฒิ</b><div class="longline">${RF_ESC(d.notes||'...................................................................................................')}</div></section>`;
+      body+=`<p class="small"><b>การแปลผลที่แนะนำ</b> คำนวณค่าเฉลี่ยรายข้อ รายด้าน และค่าเฉลี่ยรวม โดยสามารถกำหนดเกณฑ์แปลผลล่วงหน้า เช่น</p><table class="interpretation">${schema.interpretation.map((r,i)=>`<tr>${r.map(v=>i===0?`<th>${RF_ESC(v)}</th>`:`<td>${RF_ESC(v)}</td>`).join('')}</tr>`).join('')}</table><p class="small">${RF_ESC(schema.decisionNote)}</p>`;
+    }else{
+      body+=`<section class="finish"><b>คำถามปลายเปิด</b>${schema.openLabels.map((l,i)=>`<p><b>${RF_ESC(l)}</b><div class="longline">${RF_ESC((d.openTexts||[])[i]||'......................................................................................')}</div></p>`).join('')}</section>`;
+    }
+  }else{
+    body=`<p class="intro"><b>ชื่อเครื่องมือ:</b> ${RF_ESC(schema.name)}</p><p class="meta"><b>รหัสการบันทึก:</b> ${RF_ESC(d.referenceCode||'___________')} &nbsp; <b>วันที่:</b> ${RF_ESC(d.recordDate||'___________')} &nbsp; <b>หน่วยงาน:</b> ${RF_ESC(d.unit||'___________')} &nbsp; <b>ผู้บันทึก:</b> ${RF_ESC(d.respondent||'___________')}</p>`;
+    body+=`<section class="choices"><b>กิจกรรมที่กำลังดำเนินการ:</b><div>${schema.activities.map(a=>checkedLabel(d.activities,a)).map(x=>`<span class="checkitem">${x}</span>`).join('')} ${RF_ESC(d.activityOther||'')}</div></section>`;
+    body+=`<table class="issues"><colgroup>${[4,17,10,15,15,15,11,13].map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${schema.problemHeaders.map(h=>`<th>${RF_ESC(h)}</th>`).join('')}</tr></thead><tbody>`;
+    const recordedIssues=(d.issues||[]).filter(x=>Object.values(x||{}).some(v=>RF_ID(v).trim()));
+    recordedIssues.forEach((x,i)=>{body+=`<tr><td class="ctr">${i+1}</td>${['problem','step','cause','impact','action','responsible','outcome'].map(k=>`<td>${RF_ESC(x[k]||'')}</td>`).join('')}</tr>`;});
+    if(!recordedIssues.length)body+='<tr><td colspan="8" class="ctr">ไม่มีรายการปัญหาที่บันทึก</td></tr>';
+    body+='</tbody></table>';
+    body+=`<section class="choices"><b>การจำแนกประเภทของปัญหา</b><div>${schema.categories.map(a=>`<span class="checkitem">${checkedLabel(d.categories,a)}</span>`).join('')} ${RF_ESC(d.categoryOther||'')}</div></section>`;
+    body+=`<section class="choices"><b>การประเมินระดับผลกระทบ</b><div>${schema.impacts.map(a=>`<span class="checkitem">${checkbox(d.impact===a)} ${RF_ESC(a)}</span>`).join('')}</div></section>`;
+    body+=`<section class="choices"><b>การนำผลเข้าสู่ PDCA</b>${['P','D','C'].map(k=>`<p><b>${RF_ESC(schema.pdcaLabels[k])}</b><div class="longline">${RF_ESC((d.pdca||{})[k]||'......................................................................................')}</div></p>`).join('')}`;
+    body+=`<p><b>A – Act:</b> ${schema.actOptions.map(a=>`<span class="checkitem">${checkedLabel(d.actOptions,a)}</span>`).join('')} ${RF_ESC(d.actOther||'')}</p></section>`;
+    body+=`<section class="finish"><b>${RF_ESC(schema.lastLabel)}</b><div class="longline">${RF_ESC(d.lastSuggestion||'......................................................................................')}</div></section>`;
+  }
+  const landscape=type==='3';
+  const isSaved=Boolean(receipt.submissionId);
+  const receiptHTML=`<div class="reporthead"><span class="reporttag">${isSaved?'ผลการประเมินที่บันทึกในระบบแล้ว':'ผลการประเมินจากหน้าจอ (ยังไม่บันทึกในระบบ)'}</span>${isSaved?`<p><b>เลขที่การประเมิน:</b> ${RF_ESC(receipt.submissionId)} &nbsp; <b>วันที่บันทึก:</b> ${RF_ESC(receipt.savedAt||'')}</p>`:''}</div>`;
+  return `<!doctype html><html lang="th"><head><meta charset="UTF-8"><title>ผลการประเมิน ${RF_ESC(schema.title)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet"><style>
+  @page{size:A4 ${landscape?'landscape':'portrait'};margin:${landscape?'10mm 10mm':'11mm 13mm'}}
+  .printbar{position:sticky;top:0;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#0f2949;color:white;padding:12px 18px;border-radius:10px;margin-bottom:12mm;font-family:'Sarabun',sans-serif}.printbar button{background:#047857;color:#fff;border:0;border-radius:8px;font-size:14px;font-weight:bold;padding:9px 18px;cursor:pointer}
+  .reporthead{border:1px solid #9fb9d0;border-radius:6px;background:#f1f7fb;margin:0 0 5mm;padding:2mm 3mm;font-size:9pt;overflow-wrap:anywhere}.reporthead p{margin:3px 0 0}.reporttag{font-size:10pt;font-weight:bold;color:#064e7a}
+  .score-summary{margin:4mm 0 4mm}.score-summary>p{margin:2mm 0}.section-scores{width:100%;font-size:9pt}.section-scores th:nth-child(n+2),.section-scores td:nth-child(n+2){width:20%}
+  @media print{.printbar{display:none!important}}
+  *{box-sizing:border-box}html,body{background:#fff;color:#172232;font-family:'Sarabun','TH Sarabun New',Tahoma,sans-serif;font-size:${landscape?'9.5pt':'9.5pt'};line-height:1.4;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  h1{font-size:15pt;text-align:center;line-height:1.4;margin:0 0 6mm}h2{font-size:11pt;line-height:1.5;margin:0 0 5mm;text-align:center}
+  .meta{padding:7px 0;border-bottom:1px solid #64748b}.intro{margin:0 0 1.5mm}.small{font-size:9pt;margin:8px 0}
+  table{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0}td,th{border:1px solid #64748b;padding:3px 4px;vertical-align:top;word-break:normal;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+  th{background:#e5effa;font-weight:700;text-align:center}thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}
+  .ctr{text-align:center;vertical-align:middle}.sectionrow td{font-weight:700;background:#edf5fc;padding:6px}.answerrow td{min-height:26px}.tick{font-weight:700;font-size:13pt;color:#164e63}
+  .pcheck{font-weight:bold;font-size:12pt;display:inline-block;min-width:1em}.checkitem{display:inline-block;margin:0 12px 6px 0;white-space:normal}
+  .finish,.choices{margin-top:4mm;page-break-inside:auto;break-inside:auto}.longline{min-height:20px;border-bottom:1px dotted #93a1b3;white-space:pre-wrap;overflow-wrap:break-word;margin:3mm 0 5mm}
+  .issues td{min-height:26px;height:13mm}.issues th{font-size:9.4pt}.interpretation{width:65%;margin:3mm auto}.interpretation td,.interpretation th{padding:3px}
+  footer{margin-top:6mm;font-size:8pt;color:#64748b;text-align:center}
+  </style></head><body><div class="printbar"><span>เอกสารผลการประเมินที่กรอกข้อมูลแล้ว • A4 ${landscape?'แนวนอน':'แนวตั้ง'}</span><button onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button></div>${receiptHTML}<h1>ภาคผนวก ช เครื่องมือประเมินการพัฒนาระบบ</h1><h2>${RF_ESC(schema.title)}</h2>${type!=='3'?`<p class="intro"><b>ชื่อเครื่องมือ:</b> ${RF_ESC(schema.name)}</p>`:''}${body}<footer>Bundle of Care – {{SHORT}} • ต้นแบบระบบ: นางสาวมนัสกานต์ ภูมิศักดิ์ศิริกุล โรงพยาบาลบุรีรัมย์ • พิมพ์แบบ A4 • ข้อมูลตามเอกสารภาคผนวก ช</footer></body></html>`;
+}
+function RFPrint(type,d,receipt){
+  const tab=window.open('','_blank');
+  if(!tab){Swal.fire('ไม่สามารถเปิดหน้าต่างพิมพ์','โปรดอนุญาต Pop-up ของเว็บไซต์ แล้วกดอีกครั้ง','warning');return;}
+  tab.document.open();tab.document.write(RFPrintableHTML(type,d,receipt));tab.document.close();
+  // Wait for the actual printable document (including Thai fonts) to load.
+  // The new page also contains a manual Print button if browser auto-print is blocked.
+  const startPrint=()=>{try{tab.focus();tab.print();}catch(e){console.warn('เปิดคำสั่งพิมพ์อัตโนมัติไม่ได้',e);}};
+  try{Promise.resolve(tab.document.fonts&&tab.document.fonts.ready).then(()=>setTimeout(startPrint,250));}
+  catch(e){setTimeout(startPrint,700);}
+}
+function ResearchFormsView({currentUser,onSaved}) {
+  const h=RF_H;
+  const [active,setActive]=useState('');
+  const [draft,setDraft]=useState(RF_NEW_DATA);
+  const [saving,setSaving]=useState(false);
+  const latestDraftRef=useRef(draft);
+  useEffect(()=>{latestDraftRef.current=draft;},[draft]);
+  const [lastSaved,setLastSaved]=useState(null);
+  const [changedAfterSave,setChangedAfterSave]=useState(false);
+  const [history,setHistory]=useState([]);
+  const [historyLoading,setHistoryLoading]=useState(false);
+  const isAdmin=currentUser&&currentUser.role==='admin'&&currentUser.sessionToken;
+  const fetchHistory=()=>{
+    if(!isAdmin||!(typeof google!=='undefined'&&google.script&&google.script.run))return;
+    setHistoryLoading(true);
+    google.script.run.withSuccessHandler(res=>{
+      setHistoryLoading(false);
+      if(res&&res.success)setHistory(Array.isArray(res.items)?res.items:[]);
+    }).withFailureHandler(err=>{setHistoryLoading(false);console.error('load research history failed',err);})
+    .getResearchFormHistory(currentUser.sessionToken,60);
+  };
+  useEffect(()=>{fetchHistory();},[currentUser&&currentUser.sessionToken]);
+  const markChanged=()=>setChangedAfterSave(true);
+  const printCurrent=()=>{
+    if(active==='1'||active==='2'){
+      const schema=RESEARCH_FORM_SCHEMAS[active];
+      const n=schema.questions.filter(q=>Number.isInteger(Number(draft.answers[q.id]))&&Number(draft.answers[q.id])>=1&&Number(draft.answers[q.id])<=5).length;
+      if(n!==schema.questions.length){
+        return Swal.fire('ยังประเมินไม่ครบ','กรุณาเลือกคะแนนทุกข้อก่อนพิมพ์ผลการประเมิน ('+n+'/'+schema.questions.length+')','warning');
+      }
+    }
+    const receipt=!changedAfterSave&&lastSaved&&lastSaved.formType===active?lastSaved:null;
+    RFPrint(active,draft,receipt);
+  };
+  const openSaved=(id)=>{
+    if(!isAdmin)return;
+    google.script.run.withSuccessHandler(res=>{
+      if(!res||!res.success){return Swal.fire('เรียกผลการประเมินไม่สำเร็จ',res&&res.message?res.message:'ไม่พบรายการ','error');}
+      const item=res.item;
+      setActive(String(item.formType));setDraft({...RF_NEW_DATA(),...item.data});
+      setLastSaved({submissionId:item.submissionId,savedAt:item.savedAt,formType:String(item.formType)});
+      setChangedAfterSave(false);
+      Swal.fire('เปิดผลประเมินแล้ว','สามารถกดพิมพ์เพื่อได้ PDF ที่มีคำตอบครบตามข้อมูลในชีท','success');
+    }).withFailureHandler(err=>Swal.fire('เรียกผลการประเมินไม่สำเร็จ',err&&err.message?err.message:String(err),'error'))
+      .getResearchFormSubmission(currentUser.sessionToken,id);
+  };
+  const update=(field,value)=>{markChanged();setDraft(prev=>({...prev,[field]:value}));};
+  const updateAnswer=(id,num)=>{markChanged();setDraft(prev=>({...prev,answers:{...prev.answers,[id]:num}}));};
+  const updateComment=(id,str)=>{markChanged();setDraft(prev=>({...prev,comments:{...prev.comments,[id]:str}}));};
+  const updateIssue=(i,k,str)=>{markChanged();setDraft(prev=>({...prev,issues:prev.issues.map((x,j)=>j===i?{...x,[k]:str}:x)}));};
+  const toggle=(key,value)=>{markChanged();setDraft(prev=>({...prev,[key]:(prev[key]||[]).includes(value)?prev[key].filter(x=>x!==value):[...(prev[key]||[]),value]}));};
+  const openForm=(id)=>{setActive(id);setDraft({...RF_NEW_DATA(),respondent:(currentUser||{}).name||''});setLastSaved(null);setChangedAfterSave(true);};
+  const save=()=>{
+    const spec=RESEARCH_FORM_SCHEMAS[active];
+    if(!draft.unit.trim())return Swal.fire('กรุณาระบุหน่วยงาน','','warning');
+    if(active!=='3'&&spec.questions.some(q=>![1,2,3,4,5].includes(Number(draft.answers[q.id]))))return Swal.fire('กรุณาให้คะแนนครบทุกข้อ','','warning');
+    if(active==='3' && !(draft.issues||[]).some(x=>Object.values(x).some(v=>String(v||'').trim())) && !draft.pdca.P.trim()&&!draft.lastSuggestion.trim())return Swal.fire('กรุณาบันทึกปัญหาหรือข้อเสนอแนะ','','warning');
+    if(!(typeof google!=='undefined'&&google.script&&google.script.run))return Swal.fire('โหมดแสดงตัวอย่าง','โปรดเปิดผ่าน Apps Script Web App เพื่อบันทึกลงชีทจริง','info');
+    setSaving(true);
+    google.script.run.withSuccessHandler(res=>{
+      setSaving(false);
+      if(res&&res.success){
+        setLastSaved({submissionId:res.submissionId,savedAt:new Date().toLocaleString('th-TH'),formType:active,data:submittedSnapshot});
+        setChangedAfterSave(JSON.stringify(latestDraftRef.current)!==JSON.stringify(submittedSnapshot));
+        Swal.fire('บันทึกผลประเมินเรียบร้อย','เลขที่ '+res.submissionId+' — กด “พิมพ์ผลที่บันทึกแล้ว” เพื่อออก PDF พร้อมเครื่องหมาย ✓ และคำตอบที่เลือกจริง','success');
+        if(onSaved)onSaved();fetchHistory();
+      }
+      else Swal.fire('บันทึกไม่สำเร็จ',res&&res.message?res.message:'โปรดลองอีกครั้ง','error');
+    }).withFailureHandler(err=>{setSaving(false);Swal.fire('ระบบบันทึกขัดข้อง',err&&err.message?err.message:String(err),'error');}).saveResearchForm({formType:active,data:draft});
+  };
+  const inp=(label,value,onChange,placeholder='')=>h('label',{className:'block space-y-1 text-sm font-semibold text-slate-700'},
+    h('span',null,label),h('input',{className:'w-full border rounded-xl p-3 text-sm bg-white focus:border-blue-500 outline-none',value:value||'',onChange:e=>onChange(e.target.value),placeholder}));
+  const area=(label,value,onChange)=>h('label',{className:'block space-y-1 text-sm font-semibold text-slate-700'},
+    h('span',null,label),h('textarea',{rows:2,className:'w-full border rounded-xl p-3 text-sm bg-white resize-y focus:border-blue-500 outline-none',value:value||'',onChange:e=>onChange(e.target.value)}));
+  const choices=(arr,key,multi)=>h('div',{className:'flex flex-wrap gap-2'},...arr.map(x=>{
+    const selected=multi?(draft[key]||[]).includes(x):draft[key]===x;
+    return h('button',{type:'button',key:x,onClick:()=>multi?toggle(key,x):update(key,x),className:`px-3 py-2 rounded-xl border text-sm font-bold transition ${selected?'bg-blue-600 border-blue-600 text-white shadow':'bg-white border-slate-200 text-slate-600 hover:border-blue-300'}`},(selected?'✓ ':'□ ')+x);
+  }));
+  if(!active){
+    const cards=['1','2','3'].map((k,i)=>{
+      const icon=['fa-user-check','fa-chart-line','fa-clipboard-list'][i];
+      const color=['border-blue-500','border-teal-500','border-violet-500'][i];
+      return h('button',{key:k,onClick:()=>openForm(k),className:`text-left bg-white p-7 rounded-[2rem] shadow-xl hover:-translate-y-1 hover:shadow-2xl transition-all border-t-8 ${color} flex flex-col gap-3`},
+        h('i',{className:'fas '+icon+' text-blue-600 text-3xl'}),h('span',{className:'text-blue-600 text-xs font-black'},'เครื่องมือฉบับที่ '+k),
+        h('h3',{className:'font-black text-[#061c43] text-lg leading-7'},RESEARCH_FORM_SCHEMAS[k].title.replace(/^เครื่องมือฉบับที่ \d+\s*/,'')),
+        h('span',{className:'text-sm text-slate-500'},k==='1'?'30 ข้อ • 5 ด้าน • ผู้ทรงคุณวุฒิ':k==='2'?'21 ข้อ • 5 ด้าน • ผู้ทดลองใช้':'บันทึกปัญหา • ระดับผลกระทบ • PDCA'),
+        h('span',{className:'text-blue-600 text-sm font-bold'},'เปิดแบบประเมิน →'));
+    });
+    return h('div',{className:'space-y-6 animate-slide-in'},
+      h('div',{className:'bg-white/90 rounded-3xl p-7 shadow-lg border border-white'},h('h2',{className:'text-2xl font-black text-[#061c43]'},'แบบประเมินการพัฒนาระบบ'),h('p',{className:'text-sm text-slate-500 mt-2'},'เอกสารภาคผนวก ช • เลือกฟอร์มเพื่อบันทึกผลและพิมพ์ PDF A4')),
+      h('div',{className:'grid grid-cols-1 lg:grid-cols-3 gap-5'},...cards),
+      isAdmin?h('div',{className:'bg-white p-5 md:p-7 rounded-3xl shadow-lg space-y-3'},
+        h('div',{className:'flex justify-between items-center flex-wrap gap-2'},h('h3',{className:'font-black text-[#061c43] text-lg'},'ประวัติผลการประเมินที่บันทึกแล้ว'),
+          h('button',{className:'text-blue-700 font-bold',onClick:fetchHistory},historyLoading?'กำลังโหลด...':'↻ โหลดรายการล่าสุด')),
+        history.length?h('div',{className:'overflow-x-auto'},h('table',{className:'w-full text-sm'},
+          h('thead',{className:'bg-slate-100'},h('tr',null,...['วันที่บันทึก','เครื่องมือ','ผู้ประเมิน','หน่วยงาน','คะแนนเฉลี่ย','ผลที่บันทึก'].map(x=>h('th',{key:x,className:'p-3 text-left'},x)))),
+          h('tbody',null,...history.map(item=>h('tr',{key:item.submissionId,className:'border-t'},
+            h('td',{className:'p-2'},item.savedAt||'—'),h('td',{className:'p-2'},'ฉบับที่ '+item.formType),h('td',{className:'p-2'},item.respondent||'—'),
+            h('td',{className:'p-2'},item.unit||'—'),h('td',{className:'p-2'},item.average===null?'—':String(item.average)),
+            h('td',{className:'p-2'},h('button',{className:'bg-emerald-600 text-white text-xs px-3 py-2 rounded-lg font-bold',onClick:()=>openSaved(item.submissionId)},'เปิดผล / พิมพ์ PDF'))))))
+          ):h('p',{className:'text-slate-500 text-sm'},historyLoading?'กำลังโหลดข้อมูล...':'ยังไม่มีผลการประเมินในชีท หรือกดโหลดรายการล่าสุด')):null);
+  }
+  const spec=RESEARCH_FORM_SCHEMAS[active],rating=active!=='3';
+  const header=h('div',{className:'bg-white/95 p-5 md:p-7 rounded-3xl shadow-lg flex flex-wrap gap-3 items-center justify-between'},
+    h('div',null,h('button',{className:'text-blue-600 text-sm font-bold mb-2',onClick:()=>setActive('')},'← กลับไปเลือกแบบประเมิน'),h('h2',{className:'text-xl md:text-2xl font-black text-[#061c43]'},spec.title)),
+    h('div',{className:'flex flex-wrap gap-2'},h('button',{type:'button',onClick:printCurrent,className:'bg-emerald-600 text-white font-bold px-5 py-3 rounded-xl shadow'},'พิมพ์ผลที่เลือก / บันทึก PDF A4'),h('button',{type:'button',disabled:saving,onClick:save,className:'bg-[#061c43] text-white px-6 py-3 rounded-xl shadow font-bold disabled:opacity-50'},saving?'กำลังบันทึก...':'บันทึกลง Google Sheets')));
+  const savedBanner=lastSaved&&lastSaved.formType===active?h('div',{className:'bg-emerald-50 border border-emerald-300 text-emerald-950 rounded-2xl p-4 space-y-2'},
+    h('b',null,changedAfterSave?'มีการแก้ไขคำตอบหลังการบันทึกครั้งล่าสุด':'บันทึกผลการประเมินลง Google Sheets เรียบร้อย'),
+    h('div',{className:'text-xs break-all'},'เลขที่การประเมิน: '+lastSaved.submissionId),
+    h('p',{className:'text-xs'},changedAfterSave?'หากพิมพ์ตอนนี้จะเป็นข้อมูลที่แก้ไขบนหน้าจอและระบุว่ายังไม่ได้บันทึก • กดบันทึกอีกครั้งเพื่อสร้างรายการใหม่':'กดพิมพ์ผลการประเมินเพื่อออกเอกสารพร้อมคำตอบจริง ✓ และเลขที่การบันทึก')):null;
+  const identity=h('div',{className:'bg-white p-5 md:p-7 rounded-3xl shadow-md space-y-4'},
+    h('p',{className:'text-sm font-bold text-[#061c43]'},'ข้อมูลผู้ประเมิน / ผู้บันทึก'),
+    h('div',{className:'grid md:grid-cols-2 gap-4'},inp('ชื่อผู้ประเมิน / ผู้บันทึก',draft.respondent,v=>update('respondent',v)),inp('หน่วยงาน *',draft.unit,v=>update('unit',v))),
+    active==='3'?h('div',{className:'grid md:grid-cols-2 gap-4'},inp('รหัสการบันทึก',draft.referenceCode,v=>update('referenceCode',v)),h('label',{className:'block text-sm font-bold'},'วันที่',h('input',{type:'date',value:draft.recordDate,onChange:e=>update('recordDate',e.target.value),className:'mt-1 block w-full border rounded-xl p-3'}))):null);
+  let content=null;
+  if(rating){
+    const sections=Object.fromEntries(spec.sections.map(s=>[s.startAfter+1,s.title]));
+    const trs=[];
+    spec.questions.forEach(q=>{
+      if(sections[q.id])trs.push(h('tr',{key:'sec'+q.id,className:'bg-blue-50'},h('td',{colSpan:active==='1'?8:7,className:'p-3 font-black text-[#061c43]'},sections[q.id])));
+      const radios=[5,4,3,2,1].map(n=>h('td',{key:n,className:'p-1 text-center'},h('button',{type:'button',onClick:()=>updateAnswer(q.id,n),className:`w-9 h-9 rounded-lg border font-bold transition ${Number(draft.answers[q.id])===n?'bg-emerald-600 text-white border-emerald-600':'bg-white text-slate-400 border-slate-200'}`},Number(draft.answers[q.id])===n?'✓':'□')));
+      trs.push(h('tr',{key:q.id,className:'border-t border-slate-100 hover:bg-slate-50'},h('td',{className:'p-3 text-center font-bold'},q.id),h('td',{className:'p-3 leading-relaxed'},q.text),...radios,
+        active==='1'?h('td',{className:'p-2'},h('textarea',{className:'w-full border rounded-lg p-2 text-xs',rows:2,value:draft.comments[q.id]||'',onChange:e=>updateComment(q.id,e.target.value)})):null));
+    });
+    const ths=[h('th',{className:'p-3 w-12'},active==='1'?'ลำดับ':'ข้อ'),h('th',{className:'p-3 text-left'},'รายการประเมิน'),...[5,4,3,2,1].map(n=>h('th',{key:n,className:'p-3 w-12 text-center'},n))];
+    if(active==='1')ths.push(h('th',{className:'p-3 w-44'},'ข้อเสนอแนะ'));
+    const tbl=h('div',{className:'overflow-x-auto border rounded-2xl'},h('table',{className:'w-full min-w-[700px] border-collapse text-sm'},h('thead',{className:'bg-[#061c43] text-white sticky top-0'},h('tr',null,...ths)),h('tbody',null,...trs)));
+    const answered=Object.values(draft.answers).map(Number).filter(n=>n>=1&&n<=5);
+    const avg=answered.length?(answered.reduce((a,b)=>a+b,0)/answered.length).toFixed(2):'—';
+    let notes=null;
+    if(active==='1'){
+      const interpretations=spec.interpretation.slice(1).flatMap((r,i)=>[h('span',{key:'a'+i},r[0]),h('span',{key:'b'+i},r[1])]);
+      notes=h('div',{className:'space-y-4'},area(spec.finalNotesLabel,draft.notes,v=>update('notes',v)),
+        h('div',{className:'bg-slate-50 rounded-xl p-4 text-sm'},h('b',null,'การแปลผลที่แนะนำ'),h('div',{className:'grid grid-cols-2 gap-1 mt-2 max-w-sm'},...interpretations),h('p',{className:'text-xs mt-3 text-slate-500'},spec.decisionNote)));
+    }else{
+      notes=h('div',{className:'space-y-4'},h('b',null,'คำถามปลายเปิด'),...spec.openLabels.map((label,i)=>area(label,(draft.openTexts||[])[i],v=>update('openTexts',draft.openTexts.map((x,j)=>j===i?v:x)))));
+    }
+    content=h('div',{className:'bg-white rounded-3xl shadow-lg p-4 md:p-7 space-y-4'},h('p',{className:'text-sm font-bold text-slate-600'},'ชื่อเครื่องมือ: '+spec.name),...spec.intro.map((x,i)=>h('p',{key:i,className:'text-sm leading-relaxed text-slate-600'},x)),h('div',{className:'bg-blue-50 px-4 py-3 text-blue-900 rounded-xl text-sm font-bold'},`ตอบแล้ว ${answered.length}/${spec.questions.length} ข้อ • ค่าเฉลี่ยชั่วคราว ${avg}`),tbl,notes);
+  }else{
+    const actions=h('div',{className:'bg-white rounded-3xl shadow p-5 md:p-7 space-y-4'},h('b',{className:'text-[#061c43]'},'กิจกรรมที่กำลังดำเนินการ'),choices(spec.activities,'activities',true),inp('กรณีอื่น ๆ',draft.activityOther,v=>update('activityOther',v)));
+    const issueHeaders=[...spec.problemHeaders,'ลบ'].map((x,i)=>h('th',{key:i,className:'border p-3'},x));
+    const issueRows=draft.issues.map((row,i)=>{
+      const cols=['problem','step','cause','impact','action','responsible','outcome'].map(k=>h('td',{key:k,className:'border p-1'},h('textarea',{rows:3,className:'w-full min-w-[125px] rounded-md p-2 bg-white outline-none focus:ring-1 focus:ring-blue-400',value:row[k],onChange:e=>updateIssue(i,k,e.target.value)})));
+      return h('tr',{key:i},h('td',{className:'border text-center'},i+1),...cols,h('td',{className:'border p-1 text-center'},h('button',{onClick:()=>update('issues',draft.issues.filter((_,j)=>j!==i)),className:'text-red-500 font-bold'},'ลบ')));
+    });
+    const issues=h('div',{className:'bg-white p-5 md:p-7 rounded-3xl shadow space-y-4'},h('div',{className:'flex flex-wrap justify-between items-center gap-2'},h('b',{className:'text-[#061c43]'},'ตารางปัญหาและอุปสรรค (ตามแบบฟอร์ม)'),h('button',{className:'text-blue-600 font-bold text-sm',onClick:()=>update('issues',[...draft.issues,RF_EMPTY_ISSUE()])},'+ เพิ่มแถวปัญหา')),
+      h('div',{className:'overflow-x-auto'},h('table',{className:'min-w-[1250px] w-full text-xs border-collapse'},h('thead',null,h('tr',{className:'bg-slate-100'},...issueHeaders)),h('tbody',null,...issueRows))));
+    const classification=h('div',{className:'bg-white p-5 md:p-7 rounded-3xl shadow space-y-4'},h('b',null,'การจำแนกประเภทของปัญหา'),choices(spec.categories,'categories',true),inp('อื่น ๆ',draft.categoryOther,v=>update('categoryOther',v)),h('b',null,'การประเมินระดับผลกระทบ'),choices(spec.impacts,'impact',false));
+    const pdca=h('div',{className:'bg-white p-5 md:p-7 rounded-3xl shadow space-y-4'},h('b',null,'การนำผลเข้าสู่ PDCA'),...['P','D','C'].map(k=>area(spec.pdcaLabels[k],draft.pdca[k],v=>update('pdca',{...draft.pdca,[k]:v}))),h('b',null,'A – Act'),choices(spec.actOptions,'actOptions',true),inp('อื่น ๆ',draft.actOther,v=>update('actOther',v)),area(spec.lastLabel,draft.lastSuggestion,v=>update('lastSuggestion',v)));
+    content=h('div',{className:'space-y-5'},actions,issues,classification,pdca);
+  }
+  const footer=h('div',{className:'bg-white/95 p-5 rounded-3xl flex flex-wrap justify-end gap-2'},h('button',{onClick:printCurrent,className:'px-6 py-3 border border-emerald-500 text-emerald-700 font-bold rounded-xl'},'พิมพ์ผลที่เลือก / บันทึก PDF A4'),h('button',{onClick:save,disabled:saving,className:'px-8 py-3 rounded-xl bg-[#061c43] text-white font-bold'},saving?'กำลังบันทึก...':'บันทึกผลการประเมิน'));
+  return h('div',{className:'space-y-5 animate-slide-in'},header,savedBanner,identity,content,footer);
+}
+
+if (typeof React === 'undefined' || typeof ReactDOM === 'undefined') {
+    showAppError_('โหลด React/ReactDOM ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตหรือ CDN ที่ถูกบล็อก');
+}
+else {
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(App, null));
+}
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,6 @@
+[
+  { "slug": "ic-kpi", "name": "IC KPI System", "icon": "📊", "match": ["ic kpi"], "url": "./#codegen",
+    "tagline": "บันทึกตัวชี้วัดงาน IC 4 หมวด Hand Hygiene · ขยะ · อบรม · BCP พร้อมแดชบอร์ด 3 มิติ" },
+  { "slug": "bundle-of-care", "name": "Bundle of Care", "icon": "🩺", "match": ["bundle of care", "bundle"],
+    "tagline": "แบบประเมิน Bundle VAP · CAUTI · CLABSI · MDROs HEC3O · SSI · HAP พร้อมแดชบอร์ดวิเคราะห์" }
+]

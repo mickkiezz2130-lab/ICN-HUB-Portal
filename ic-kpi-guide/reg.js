@@ -176,7 +176,7 @@ $('regForm').addEventListener('submit', async e => {
     ls.set(LS_KEY, learner);
     try { sessionStorage.setItem('ick_visit', '1'); } catch (x) {}
     const back = new URLSearchParams(location.search).get('back') || '';
-    if (/^(request|systems)\.html(\?[^#]*)?$/.test(back)) {
+    if (/^(request|systems|kit)\.html(\?[^#]*)?$/.test(back)) {
       const go = () => { location.href = back; };
       if (window.icAlert) icAlert.fire({ icon: 'success', title: 'ลงทะเบียนสำเร็จ', html: 'รหัสผู้เรียน <b>' + esc(learner.id) + '</b><br>กำลังพากลับไปหน้าเดิม ข้อมูลของท่านจะถูกกรอกให้อัตโนมัติ', okColor: 'g', confirmButtonText: 'ไปต่อ', timer: 2600, timerProgressBar: true }).then(go);
       else go();
@@ -198,7 +198,7 @@ loadHospitals();
 requestAnimationFrame(sizePad);
 { // มาจากหน้าแบบขออนุญาต/ระบบอื่นๆ เพราะชื่อไม่อยู่ในรายชื่อผู้ลงทะเบียน
   const back = new URLSearchParams(location.search).get('back') || '';
-  if (/^(request|systems)\.html/.test(back) && learner && window.icAlert) {
+  if (/^(request|systems|kit)\.html/.test(back) && learner && window.icAlert) {
     icAlert.fire({ icon: 'question', title: 'เครื่องนี้ลงทะเบียนไว้แล้ว',
       html: 'ลงทะเบียนในชื่อ <b>' + esc((learner.title || '') + learner.first + ' ' + learner.last) + '</b><br>' + esc(learner.hospital) + (learner.dept ? ' · ' + esc(learner.dept) : '') + '<br><br>ใช้ข้อมูลนี้กรอกแบบขออนุญาต หรือลงทะเบียนชื่อใหม่?',
       okColor: 'g', confirmButtonText: '✓ ใช้ชื่อนี้ กลับไปกรอกต่อ', showDenyButton: true, denyButtonText: 'ลงทะเบียนชื่อใหม่' })

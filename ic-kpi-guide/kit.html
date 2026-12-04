@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คู่มือติดตั้งระบบ งาน IC โรงพยาบาลบุรีรัมย์</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* หน้าคู่มือกลางของทุกระบบ: อ่าน kits/<slug>/kit.json แล้วสร้างคู่มือ + โค้ดที่ใส่ข้อมูลโรงพยาบาลให้อัตโนมัติ
+   ทุกระบบหน้าตาเดียวกัน: หัวเรื่อง → ความสามารถ → กรอกข้อมูล → โค้ดพร้อมใช้ → ขั้นตอน → คำถามพบบ่อย → เครดิตผู้พัฒนาต้นแบบ */
+:root{color-scheme:light dark;--bg:light-dark(#f3f8f7,#0b1715);--card:light-dark(#fff,#12231f);--ink:light-dark(#0f2b27,#e2f1ed);--mute:light-dark(#4a6662,#9dbab4);--line:light-dark(#d5e6e2,#24403b);--teal:#0f766e;--soft:light-dark(#d7f2ec,#173b35);--amber:#f59e0b;--gold:#eab308}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Sarabun,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,46px) max(4vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+a{color:var(--teal);font-weight:700}
+code{background:var(--soft);border-radius:6px;padding:1px 6px;font-size:.92em}
+.hero{position:relative;overflow:hidden;background:radial-gradient(800px 380px at 85% -10%,#2dd4bf,transparent 60%),linear-gradient(160deg,#0f766e,#083e3a);color:#fff}
+.hero h1{font-size:clamp(30px,4.6vw,50px);font-weight:800;display:flex;gap:14px;align-items:center}
+.hero h1 .ic{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;background:linear-gradient(160deg,#fde68a,#f59e0b);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 5px 0 #92400e;font-size:34px;flex:none}
+.hero p{color:#d6f3ee;max-width:70ch;margin:12px 0 0}
+.credit{display:inline-flex;gap:10px;align-items:center;margin-top:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:8px 14px;font-size:14.5px}
+.credit b{color:#fde68a}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}
+.feat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:14px 16px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.feat b{display:block;font-size:17px}.feat span{font-size:14.5px;color:#d6f3ee}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,28px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 0 var(--line),0 24px 40px -24px rgba(0,40,35,.5)}
+.card+.card{margin-top:22px}
+.card h2{font-size:clamp(22px,2.8vw,28px);font-weight:800;display:flex;gap:10px;align-items:center}
+.card h2 .n{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,#5eead4,#0f766e);color:#fff;font-size:18px;box-shadow:0 3px 0 #0b4f4a;flex:none}
+.lead{color:var(--mute);margin:6px 0 16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.fld{display:flex;flex-direction:column;gap:4px}.fld.wide{grid-column:1/-1}
+.fld label{font-weight:700}.fld .help{font-size:14px;color:var(--mute)}
+.fld input,.fld textarea{font:16px Sarabun,sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.fld textarea{min-height:150px;resize:vertical;line-height:1.6}
+.fld input:focus,.fld textarea:focus{outline:3px solid color-mix(in srgb,var(--teal) 40%,transparent);border-color:var(--teal)}
+.fld .err{color:#b91c1c;font-size:14px;font-weight:700}
+.btn{font:700 15px Sarabun,sans-serif;border:0;border-radius:12px;padding:9px 16px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:linear-gradient(180deg,#14b8a6,#0f766e);color:#fff;box-shadow:0 3px 0 #0b4f4a;transition:transform .12s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0b4f4a}
+.btn.ghost{background:var(--soft);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.btn.red{background:linear-gradient(180deg,#ef4444,#b91c1c);box-shadow:0 3px 0 #7f1d1d}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.tabs button{font:700 16px Sarabun,sans-serif;border:1px solid var(--line);color:var(--ink);padding:9px 16px;min-height:46px;border-radius:14px;cursor:pointer;background:var(--card);box-shadow:0 4px 0 var(--line)}
+.tabs button[aria-selected=true]{background:linear-gradient(180deg,#14b8a6,#0f766e);color:#fff;border-color:#0b4f4a;box-shadow:0 4px 0 #0b4f4a}
+.tabs small{opacity:.8;font-weight:600}
+pre.code{max-height:340px;overflow:auto;background:#0b1f1c;color:#c9f5ec;border-radius:14px;padding:14px;font-size:12.5px;line-height:1.5;margin:12px 0 0;white-space:pre}
+.where{margin-top:10px;font-size:15px;color:var(--mute)}
+.lock{display:flex;gap:16px;align-items:flex-start;border-radius:18px;padding:18px;background:light-dark(#fff7ed,#33200b);border:2px dashed #fdba74}
+.lock .ic{font-size:40px;line-height:1}
+.lock.ok{background:light-dark(#dcfce7,#0f2e1c);border:2px solid #86efac}
+.st{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:6px 14px;font-weight:700;background:var(--soft);font-size:15px}
+.st.ok{background:#dcfce7;color:#15803d}.st.bad{background:#fee2e2;color:#b91c1c}
+ol.steps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:12px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:start;padding:12px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+ol.steps li::before{content:counter(s);display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:linear-gradient(160deg,#fde68a,#f59e0b);color:#451a03;font-weight:800;font-size:20px;box-shadow:0 3px 0 #92400e}
+ol.steps b.t{display:block;font-size:18px}
+ol.steps .why{margin-top:6px;font-size:14.5px;border-left:4px solid var(--amber);padding:2px 10px;background:light-dark(#fffbeb,#2a2009);border-radius:0 8px 8px 0}
+details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--bg)}details+details{margin-top:8px}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+.kits{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.kit{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 6px 0 var(--line);transition:transform .2s}
+.kit:hover{transform:translateY(-5px)}
+.kit .ic{font-size:40px}.kit b{font-size:21px}.kit span{color:var(--mute);font-size:15px;font-weight:400}
+footer.cr{text-align:center;color:var(--mute);font-size:14px;padding:26px 16px 40px;line-height:1.7}
+footer.cr b{color:var(--ink)}
+</style>
+</head>
+<body>
+<script src="nav.js"></script>
+<header class="hero band"><div class="wrap" id="hero"><h1>คู่มือติดตั้งระบบ</h1><p>กำลังโหลด…</p></div></header>
+<main class="band"><div class="wrap" id="main"></div></main>
+<footer class="cr" id="credit"></footer>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="icalert.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const API=((window.IC_CONFIG&&IC_CONFIG.API_URL)||'').trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
+const slug=(new URLSearchParams(location.search).get('k')||'').replace(/[^a-z0-9-]/g,'');
+const me=ls.get('ick_learner',null);
+let KIT=null,SYS=null,TPL={},FILE=0,UNLOCKED=false;
+
+/* ---------- รายการคู่มือทุกระบบ ---------- */
+async function listKits(){
+  const list=await fetch('kits/index.json',{cache:'no-cache'}).then(r=>r.json());
+  $('hero').innerHTML=`<h1><span class="ic" aria-hidden="true">📘</span>คู่มือติดตั้งทุกระบบ</h1><p>เลือกระบบที่ต้องการ แต่ละระบบมีขั้นตอนติดตั้ง และตัวช่วยสร้างโค้ดที่ใส่ชื่อโรงพยาบาลของท่านให้อัตโนมัติ</p>`;
+  $('main').innerHTML=`<div class="kits">${list.map(k=>`<a class="kit" href="${esc(k.url||'kit.html?k='+k.slug)}"><span class="ic" aria-hidden="true">${esc(k.icon)}</span><b>${esc(k.name)}</b><span>${esc(k.tagline)}</span><span style="color:var(--teal);font-weight:700">เปิดคู่มือ →</span></a>`).join('')}</div>`;
+  $('credit').innerHTML=creditHTML();
+}
+function creditHTML(c){
+  c=c||{developer:'นางสาวมนัสกานต์ ภูมิศักดิ์ศิริกุล',position:'พยาบาลวิชาชีพชำนาญการ',org:'งานป้องกันและควบคุมการติดเชื้อ โรงพยาบาลบุรีรัมย์'};
+  return `ต้นแบบระบบและคู่มือ: <b>${esc(c.developer)}</b> ${esc(c.position)}<br>${esc(c.org)} · โทร 044-615002 ต่อ 3558<br>ระบบนี้ใช้ในงานราชการและมีลิขสิทธิ์ การนำไปใช้ต้องขออนุญาตก่อน`;
+}
+
+/* ---------- คู่มือรายระบบ ---------- */
+async function loadKit(){
+  try{KIT=await fetch(`kits/${slug}/kit.json`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()})}
+  catch(e){$('hero').innerHTML='<h1>ไม่พบคู่มือระบบนี้</h1><p><a style="color:#fde68a" href="kit.html">ดูคู่มือทุกระบบ</a></p>';return}
+  document.title=`คู่มือติดตั้ง ${KIT.name} | งาน IC โรงพยาบาลบุรีรัมย์`;
+  const c=KIT.credit;
+  $('hero').innerHTML=`<h1><span class="ic" aria-hidden="true">${esc(KIT.icon)}</span>คู่มือติดตั้ง ${esc(KIT.name)}</h1>
+    <p>${esc(KIT.tagline)}</p>
+    <div class="credit">🏅 ต้นแบบระบบโดย <b>${esc(c.developer)}</b> · ${esc(c.org)}</div>
+    <div class="feats">${(KIT.features||[]).map(f=>`<div class="feat"><b>${esc(f[0])} ${esc(f[1])}</b><span>${esc(f[2])}</span></div>`).join('')}</div>`;
+  const saved=ls.get('ick_kit_'+slug,{});
+  const val=f=>saved[f.id]??(f.fromLearner&&me?me[f.fromLearner]:null)??f.default??'';
+  $('main').innerHTML=`
+  <section class="card" id="access"><h2><span class="n">1</span>สิทธิ์ใช้งานระบบนี้</h2><div id="lockBox" style="margin-top:12px"><span class="st">กำลังตรวจสอบ…</span></div></section>
+  <section class="card"><h2><span class="n">2</span>ข้อมูลโรงพยาบาลของท่าน</h2>
+    <p class="lead">กรอกครั้งเดียว ระบบนำไปใส่ในโค้ดให้ทุกจุด ไม่ต้องแก้โค้ดเอง ข้อมูลเก็บไว้ในเครื่องนี้ (ยกเว้นรหัสผ่าน)</p>
+    <form class="grid2" id="form" novalidate>${KIT.fields.map(f=>`<div class="fld${f.type==='groups'?' wide':''}">
+      <label for="f_${f.id}">${esc(f.label)}${f.required?' *':''}</label>
+      ${f.type==='groups'?`<textarea id="f_${f.id}" data-id="${f.id}">${esc(val(f))}</textarea>`
+        :`<input id="f_${f.id}" data-id="${f.id}" type="${f.type==='password'?'password':f.type==='url'?'url':'text'}" value="${f.type==='password'?'':esc(val(f))}" placeholder="${esc(f.placeholder||'')}" ${f.max?`maxlength="${f.max}"`:''} autocomplete="${f.type==='password'?'new-password':'off'}">`}
+      ${f.help?`<span class="help">${esc(f.help)}</span>`:''}<span class="err" id="e_${f.id}" role="alert"></span></div>`).join('')}</form>
+  </section>
+  <section class="card" id="gen"><h2><span class="n">3</span>สร้างโค้ดพร้อมใช้ (อัตโนมัติ)</h2>
+    <p class="lead">ได้ ${KIT.files.length} ไฟล์ คัดลอกไปวางใน Apps Script ตามขั้นตอนด้านล่าง</p>
+    <div id="genBody"></div></section>
+  <section class="card"><h2><span class="n">4</span>ขั้นตอนติดตั้ง</h2><p class="lead">ทำตามทีละขั้น แต่ละขั้นบอกไว้ว่าทำเพื่ออะไร</p>
+    <ol class="steps">${KIT.steps.map(s=>`<li><div><b class="t">${esc(s.t)}</b>${s.d}${s.why?`<div class="why"><b>ทำเพื่ออะไร:</b> ${s.why}</div>`:''}</div></li>`).join('')}</ol></section>
+  ${KIT.faq&&KIT.faq.length?`<section class="card"><h2><span class="n">?</span>คำถามพบบ่อย</h2><div style="margin-top:12px">${KIT.faq.map(q=>`<details><summary>${esc(q[0])}</summary><p>${q[1]}</p></details>`).join('')}</div></section>`:''}
+  <section class="card"><h2><span class="n">🏅</span>เครดิตผู้พัฒนาต้นแบบ</h2><p>${esc(c.note)}</p></section>`;
+  $('credit').innerHTML=creditHTML(c);
+  $('form').addEventListener('input',e=>{const f=KIT.fields.find(x=>x.id===e.target.dataset.id);if(f)$('e_'+f.id).textContent='';saveForm();renderGen()});
+  await Promise.all(KIT.files.map(async f=>{TPL[f.name]=await fetch(`kits/${slug}/${f.src}`,{cache:'no-cache'}).then(r=>r.text())}));
+  await checkAccess();
+}
+function saveForm(){const o={};KIT.fields.forEach(f=>{if(f.type!=='password')o[f.id]=$('f_'+f.id).value});ls.set('ick_kit_'+slug,o)}
+
+/* ---------- สิทธิ์: ต้องลงทะเบียน + คำขอใช้ระบบนี้ได้รับอนุมัติ ---------- */
+async function checkAccess(){
+  const box=$('lockBox');
+  const lock=(icon,html,btns)=>{UNLOCKED=false;box.innerHTML=`<div class="lock"><span class="ic" aria-hidden="true">${icon}</span><div>${html}<div class="row">${btns||''}</div></div></div>`;renderGen()};
+  if(!me)return lock('🪪','<b>ลงทะเบียนก่อนจึงสร้างโค้ดได้</b><br>อ่านคู่มือได้เลย ส่วนการสร้างโค้ดต้องลงทะเบียน และได้รับอนุญาตใช้ระบบนี้',`<a class="btn red" href="./?back=${encodeURIComponent('kit.html?k='+slug)}#register">📝 ลงทะเบียน</a>`);
+  try{const r=await fetch(API+'?action=systems').then(r=>r.json());SYS=(r.list||[]).find(s=>(KIT.match||[KIT.name]).some(m=>norm(s.name).includes(norm(m))))}catch(e){}
+  const reqUrl='request.html?sys='+encodeURIComponent(SYS?SYS.name:KIT.name);
+  if(!SYS)return lock('🔒',`<b>ระบบ “${esc(KIT.name)}” ยังไม่เปิดให้ดาวน์โหลด</b><br>อ่านคู่มือเตรียมไว้ก่อนได้ เมื่อเปิดแล้วหน้านี้จะสร้างโค้ดให้ทันที`);
+  if(!SYS.open)return lock('🔒',`<b>ผู้ดูแลยังไม่เปิดให้ดาวน์โหลด “${esc(SYS.name)}”</b><br>ดูรูปและคลิปตัวอย่างได้ที่หน้า <a href="systems.html">ระบบอื่นๆ</a>`);
+  const unl=ls.get('ick_unlocked',{});
+  if(unl[SYS.id])return okAccess();
+  const who=ls.get('ick_requester',null)||{first:me.first,last:me.last,hospital:me.hospital};
+  let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'unlock',id:SYS.id,first:who.first,last:who.last,hospital:who.hospital})}).then(x=>x.json())}catch(e){r={ok:false,error:'เชื่อมต่อไม่ได้ ลองรีเฟรชหน้า'}}
+  if(r.ok){unl[SYS.id]=r.url||true;ls.set('ick_unlocked',unl);return okAccess()}
+  if(r.reason==='notregistered')return lock('🪪',`<b>ไม่พบชื่อในรายชื่อผู้ลงทะเบียน</b><br>${esc(r.error||'')}`,`<a class="btn red" href="./?back=${encodeURIComponent('kit.html?k='+slug)}#register">📝 ลงทะเบียน</a>`);
+  if(r.reason==='pending')return lock('⏳',`<b>${icStatus.pill('รอการอนุมัติ')}</b><br>${esc(r.error)}`);
+  if(r.reason==='denied')return lock('⛔',`<b>${icStatus.pill('ไม่อนุมัติ')}</b><br>${esc(r.error)}`);
+  return lock('📝',`<b>กรอกแบบขออนุญาตใช้ “${esc(SYS.name)}” ก่อน</b><br>ข้อมูลตรงกับที่ลงทะเบียน = อนุมัติอัตโนมัติ แล้วกลับมาหน้านี้สร้างโค้ดได้ทันที`,`<a class="btn red" href="${esc(reqUrl)}">📝 ขออนุญาตใช้ระบบ</a>`);
+}
+function okAccess(){UNLOCKED=true;$('lockBox').innerHTML=`<div class="lock ok"><span class="ic" aria-hidden="true">✅</span><div><b>${icStatus.pill('อนุมัติแล้ว')} พร้อมสร้างโค้ด</b><br>${esc((me.title||'')+me.first+' '+me.last)} · ${esc(me.hospital)}</div></div>`;renderGen()}
+
+/* ---------- ใส่ข้อมูลลงโค้ด ---------- */
+function driveImg(u){u=String(u||'').trim();const m=u.match(/\/d\/([\w-]{20,})/)||u.match(/[?&]id=([\w-]{20,})/);return m&&/google\.com/.test(u)?'https://lh3.googleusercontent.com/d/'+m[1]:u}
+function groups(txt){const o={};String(txt||'').split('\n').map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{const [g,...rest]=l.split(/[:：]/);const units=rest.join(':').split(/[,，]/).map(s=>s.trim()).filter(Boolean);o[`${i+1}. ${g.trim()}`]=units.length?units:[g.trim()]});return o}
+function values(show){
+  const v={},bad=[];
+  KIT.fields.forEach(f=>{
+    let x=$('f_'+f.id).value.trim();
+    if(f.type==='url')x=driveImg(x)||f.default||'';
+    if(!x&&f.default&&f.type!=='password')x=f.default;
+    let err='';
+    if(f.required&&!x)err='กรุณากรอก';
+    else if(f.min&&x.length<f.min)err=`อย่างน้อย ${f.min} ตัวอักษร`;
+    else if(f.pattern&&x&&!new RegExp(f.pattern).test(x))err='ใช้ตัวอักษรอังกฤษ ตัวเลข ช่องว่าง . _ - เท่านั้น';
+    else if(f.type==='url'&&x&&!/^https:\/\//.test(x))err='ต้องขึ้นต้นด้วย https://';
+    else if(f.type==='groups'&&!Object.keys(groups(x)).length)err='ใส่อย่างน้อย 1 กลุ่มงาน';
+    if(show)$('e_'+f.id).textContent=err;
+    if(err)bad.push(f.label);
+    v[f.id]=f.type==='groups'?groups(x):x;
+  });
+  return{v,bad};
+}
+function fill(tpl,v){
+  return tpl.replace(/\{\{(?:(html|url|json):)?([A-Z_]+)\}\}/g,(m,mode,key)=>{
+    if(!(key in v))return m;const x=v[key];
+    if(mode==='json')return JSON.stringify(x).replace(/</g,'\\u003c');
+    if(mode==='html')return esc(x);
+    if(mode==='url')return encodeURIComponent(x);
+    return JSON.stringify(String(x)).slice(1,-1).replace(/'/g,'\\u0027').replace(/</g,'\\u003c');
+  });
+}
+function build(name){return fill(TPL[name]||'',values(false).v)}
+function renderGen(){
+  const body=$('genBody');if(!body||!KIT)return;
+  if(!UNLOCKED){body.innerHTML='<div class="lock"><span class="ic" aria-hidden="true">🔒</span><div><b>สร้างโค้ดได้เมื่อได้รับอนุญาตใช้ระบบนี้</b><br>ดูสถานะที่ข้อ 1 ด้านบน</div></div>';return}
+  const {bad}=values(false),f=KIT.files[FILE],code=build(f.name);
+  body.innerHTML=`<div class="st ${bad.length?'bad':'ok'}" role="status">${bad.length?'⚠ กรอกให้ครบก่อน: '+esc(bad.join(', ')):'✓ โค้ดพร้อมใช้ อัปเดตตามข้อมูลที่กรอกทันที'}</div>
+    <div class="tabs" role="tablist" style="margin-top:12px">${KIT.files.map((x,i)=>`<button type="button" role="tab" aria-selected="${i===FILE}" data-i="${i}">📄 ${esc(x.name)} <small>${(build(x.name).split('\n').length).toLocaleString('th-TH')} บรรทัด</small></button>`).join('')}</div>
+    <div class="where">วางใน${f.where}</div>
+    <div class="row"><button class="btn" type="button" id="cp" ${bad.length?'disabled':''}>📋 คัดลอกโค้ดไฟล์นี้ทั้งหมด</button><button class="btn ghost" type="button" id="dl1" ${bad.length?'disabled':''}>⬇ ดาวน์โหลดไฟล์นี้</button><button class="btn ghost" type="button" id="dlAll" ${bad.length?'disabled':''}>⬇ ดาวน์โหลดทุกไฟล์</button></div>
+    <pre class="code" tabindex="0" aria-label="โค้ด ${esc(f.name)}">${esc(code.slice(0,6000))}${code.length>6000?'\n… (แสดงบางส่วน กดคัดลอกหรือดาวน์โหลดเพื่อได้ทั้งไฟล์)':''}</pre>`;
+  body.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()=>{FILE=+b.dataset.i;renderGen()}));
+  const guard=()=>{const r=values(true);if(r.bad.length){icAlert.fire({icon:'warning',title:'กรอกข้อมูลให้ครบก่อน',text:r.bad.join(', '),okColor:'y',confirmButtonText:'รับทราบ'});return false}return true};
+  $('cp').onclick=async()=>{if(!guard())return;try{await navigator.clipboard.writeText(build(f.name));icAlert.fire({icon:'success',title:`คัดลอก ${f.name} แล้ว`,html:`ไปวางใน${f.where}`,okColor:'g',confirmButtonText:'ตกลง',timer:2600,timerProgressBar:true})}catch(e){icAlert.fire({icon:'error',title:'คัดลอกไม่สำเร็จ',text:'ใช้ปุ่มดาวน์โหลดแทน',okColor:'r'})}};
+  $('dl1').onclick=()=>{if(guard())save(f.name,build(f.name))};
+  $('dlAll').onclick=()=>{if(!guard())return;KIT.files.forEach((x,i)=>setTimeout(()=>save(x.name,build(x.name)),i*400))};
+}
+function save(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+
+(slug?loadKit():listKits()).catch(e=>{$('main').innerHTML='<p>โหลดไม่สำเร็จ กรุณารีเฟรชหน้า</p>'});
+</script>
+</body>
+</html>
