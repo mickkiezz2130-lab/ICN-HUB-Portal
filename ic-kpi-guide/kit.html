@@ -62,6 +62,11 @@ ol.steps b.t{display:block;font-size:18px}
 ol.steps .why{margin-top:6px;font-size:14.5px;border-left:4px solid var(--amber);padding:2px 10px;background:light-dark(#fffbeb,#2a2009);border-radius:0 8px 8px 0}
 details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--bg)}details+details{margin-top:8px}
 summary{font-weight:700;cursor:pointer;min-height:32px}
+.devnote{display:flex;gap:14px;align-items:flex-start;margin:14px 0 4px;padding:14px 16px;border-radius:16px;background:linear-gradient(170deg,light-dark(#eff6ff,#0f1f33),light-dark(#dbeafe,#132a45));border:1.5px solid #93c5fd;box-shadow:0 4px 0 #bfdbfe;max-width:880px}
+.devnote .ic{flex:none;font-size:30px;line-height:1}
+.devnote b{color:light-dark(#1e3a8a,#bfdbfe)}
+.devnote ul{margin:6px 0 0;padding-left:1.2em}.devnote li{margin:2px 0}
+.devnote+.card{margin-top:22px}
 .kits{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
 .kit{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 6px 0 var(--line);transition:transform .2s}
 .kit:hover{transform:translateY(-5px)}
@@ -71,14 +76,14 @@ footer.cr b{color:var(--ink)}
 </style>
 </head>
 <body>
-<script src="nav.js"></script>
+<script src="nav.js?v=10"></script>
 <header class="hero band"><div class="wrap" id="hero"><h1>คู่มือติดตั้งระบบ</h1><p>กำลังโหลด…</p></div></header>
 <main class="band"><div class="wrap" id="main"></div></main>
 <footer class="cr" id="credit"></footer>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="icalert.js"></script>
+<script src="icalert.js?v=10"></script>
 <script>
 const $=id=>document.getElementById(id);
 const API=((window.IC_CONFIG&&IC_CONFIG.API_URL)||'').trim();
@@ -93,7 +98,9 @@ let KIT=null,SYS=null,TPL={},FILE=0,UNLOCKED=false;
 async function listKits(){
   const list=await fetch('kits/index.json',{cache:'no-cache'}).then(r=>r.json());
   $('hero').innerHTML=`<h1><span class="ic" aria-hidden="true">📘</span>คู่มือติดตั้งทุกระบบ</h1><p>เลือกระบบที่ต้องการ แต่ละระบบมีขั้นตอนติดตั้ง และตัวช่วยสร้างโค้ดที่ใส่ชื่อโรงพยาบาลของท่านให้อัตโนมัติ</p>`;
-  $('main').innerHTML=`<div class="kits">${list.map(k=>`<a class="kit" href="${esc(k.url||'kit.html?k='+k.slug)}"><span class="ic" aria-hidden="true">${esc(k.icon)}</span><b>${esc(k.name)}</b><span>${esc(k.tagline)}</span><span style="color:var(--teal);font-weight:700">เปิดคู่มือ →</span></a>`).join('')}</div>`;
+  $('main').innerHTML=`<div class="devnote" role="note"><span class="ic" aria-hidden="true">💻📱</span><div>
+    <b>ใช้งานได้ทั้งคอมพิวเตอร์และมือถือ</b> สำหรับ ลงทะเบียน อ่านคู่มือ ขออนุญาตใช้ระบบ และดูบันทึกข้อความ
+    <ul><li><b>การติดตั้งระบบและนำโค้ดไปใช้ ต้องทำบนคอมพิวเตอร์เท่านั้น</b> เพื่อความสะดวก เพราะต้องคัดลอกโค้ดยาวไปวางใน Apps Script และกด Deploy ซึ่งบนมือถือทำได้ยากและผิดพลาดง่าย</li></ul></div></div><div class="kits" style="margin-top:20px">${list.map(k=>`<a class="kit" href="${esc(k.url||'kit.html?k='+k.slug)}"><span class="ic" aria-hidden="true">${esc(k.icon)}</span><b>${esc(k.name)}</b><span>${esc(k.tagline)}</span><span style="color:var(--teal);font-weight:700">เปิดคู่มือ →</span></a>`).join('')}</div>`;
   $('credit').innerHTML=creditHTML();
 }
 function creditHTML(c){
@@ -114,6 +121,9 @@ async function loadKit(){
   const saved=ls.get('ick_kit_'+slug,{});
   const val=f=>saved[f.id]??(f.fromLearner&&me?me[f.fromLearner]:null)??f.default??'';
   $('main').innerHTML=`
+  <div class="devnote" role="note"><span class="ic" aria-hidden="true">💻📱</span><div>
+    <b>ใช้งานได้ทั้งคอมพิวเตอร์และมือถือ</b> สำหรับ ลงทะเบียน อ่านคู่มือ ขออนุญาตใช้ระบบ และดูบันทึกข้อความ
+    <ul><li><b>การติดตั้งระบบและนำโค้ดไปใช้ ต้องทำบนคอมพิวเตอร์เท่านั้น</b> เพื่อความสะดวก เพราะต้องคัดลอกโค้ดยาวไปวางใน Apps Script และกด Deploy ซึ่งบนมือถือทำได้ยากและผิดพลาดง่าย</li></ul></div></div>
   <section class="card" id="access"><h2><span class="n">1</span>สิทธิ์ใช้งานระบบนี้</h2><div id="lockBox" style="margin-top:12px"><span class="st">กำลังตรวจสอบ…</span></div></section>
   <section class="card"><h2><span class="n">2</span>ข้อมูลโรงพยาบาลของท่าน</h2>
     <p class="lead">กรอกครั้งเดียว ระบบนำไปใส่ในโค้ดให้ทุกจุด ไม่ต้องแก้โค้ดเอง ข้อมูลเก็บไว้ในเครื่องนี้ (ยกเว้นรหัสผ่าน)</p>
