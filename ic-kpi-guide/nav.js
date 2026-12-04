@@ -5,6 +5,7 @@ const items = [
   ['./', 'index.html', 'คู่มือติดตั้ง', ''],
   ['request.html', 'request.html', 'ขออนุญาตใช้ระบบ', 'hot'],
   ['systems.html', 'systems.html', 'ระบบอื่นๆ', ''],
+  ['kit.html', 'kit.html', 'คู่มือทุกระบบ 📘', ''],
   ['stats.html', 'stats.html', 'สรุปผล 🔒', ''],
   ['admin.html', 'admin.html', 'แอดมิน ⚙', '']
 ];

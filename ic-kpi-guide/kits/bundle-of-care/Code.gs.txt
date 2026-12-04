@@ -1,0 +1,805 @@
+/**
+ * Bundle of Care - Backend Logic
+ * ใช้งานโดย: {{HOSPITAL_TH}}
+ * ต้นแบบระบบ: นางสาวมนัสกานต์ ภูมิศักดิ์ศิริกุล พยาบาลวิชาชีพชำนาญการ
+ *            งานป้องกันและควบคุมการติดเชื้อ โรงพยาบาลบุรีรัมย์ (ICN BRH)
+ * สร้างจากคู่มือติดตั้ง IC KPI · ห้ามลบชื่อผู้พัฒนาต้นแบบออกจากระบบ
+ */
+
+const SS_ID = ""; // ว่างไว้ = ใช้ Google Sheet ที่สร้าง Apps Script นี้ (ส่วนขยาย > Apps Script)
+const SHEET_LOGS_NAME = "Logs";
+const SHEET_USERS_NAME = "Users";
+const SHEET_SETTINGS_NAME = "BundleSetting";
+
+const CRITERIA = {
+  EXCELLENT: { min: 90, label: "ผ่าน/คงมาตรฐาน", bg: "#C6EFCE", font: "#006100" },
+  WARNING: { min: 80, label: "เฝ้าระวัง", bg: "#FFEB9C", font: "#9C6500" },
+  DANGER: { min: 0, label: "แก้ไขเร่งด่วน", bg: "#FFC7CE", font: "#9C0006" }
+};
+
+function getSS_() {
+  if (!SS_ID) return SpreadsheetApp.getActiveSpreadsheet();
+  return SpreadsheetApp.openById(SS_ID);
+}
+
+function getOrCreateSheet_(sheetName) {
+  const ss = getSS_();
+  return ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
+}
+
+function setupSheets() {
+  const sheetLogs = getOrCreateSheet_(SHEET_LOGS_NAME);
+  const sheetUsers = getOrCreateSheet_(SHEET_USERS_NAME);
+  const sheetSettings = getOrCreateSheet_(SHEET_SETTINGS_NAME);
+
+  if (sheetLogs.getLastRow() === 0) {
+    sheetLogs.appendRow(["Timestamp", "User", "Group", "Unit", "BundleType", "Score", "Status", "RawResponses", "Year", "Month"]);
+    sheetLogs.getRange(1, 1, 1, 10).setFontWeight("bold").setBackground("#D9EAF7");
+    sheetLogs.setFrozenRows(1);
+  }
+
+  if (sheetUsers.getLastRow() === 0) {
+    sheetUsers.appendRow(["Username", "Password", "Name", "Role"]);
+    sheetUsers.appendRow(["admin", "{{ADMIN_PASSWORD}}", "ผู้ดูแลระบบ {{SHORT}}", "admin"]);
+    sheetUsers.getRange(1, 1, 1, 4).setFontWeight("bold").setBackground("#D9EAF7");
+    sheetUsers.setFrozenRows(1);
+  }
+
+  if (sheetSettings.getLastRow() === 0) {
+    sheetSettings.appendRow(["BundleName", "Configuration"]);
+    sheetSettings.getRange(1, 1, 1, 2).setFontWeight("bold").setBackground("#D9EAF7");
+    sheetSettings.setFrozenRows(1);
+  }
+
+  ensureBundleUpgrade_();
+  return { success: true, message: "Setup completed" };
+}
+
+function doGet() {
+  setupSheets();
+
+  return HtmlService.createTemplateFromFile("index")
+    .evaluate()
+    .setTitle("Bundle of Care - {{SHORT}}")
+    .addMetaTag("viewport", "width=device-width, initial-scale=1")
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function registerUser(payload) {
+  try {
+    setupSheets();
+
+    const name = String(payload && payload.name ? payload.name : "").trim();
+    const username = String(payload && payload.username ? payload.username : "").trim();
+    const password = String(payload && payload.password ? payload.password : "").trim();
+
+    if (!name || !username || !password) {
+      return { success: false, message: "กรุณากรอกชื่อผู้ใช้งาน รหัสผ่าน และชื่อ-นามสกุลให้ครบ" };
+    }
+
+    const sheetUsers = getOrCreateSheet_(SHEET_USERS_NAME);
+    const data = sheetUsers.getDataRange().getValues();
+    const usernameLower = username.toLowerCase();
+
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0] || "").trim().toLowerCase() === usernameLower) {
+        return { success: false, message: "Username นี้ถูกใช้งานแล้ว กรุณาใช้ชื่ออื่น" };
+      }
+    }
+
+    sheetUsers.appendRow([username, password, name, "user"]);
+    return { success: true, user: { name: name, username: username, role: "user" } };
+
+  } catch (e) {
+    return { success: false, message: "registerUser: " + e.toString() };
+  }
+}
+
+function verifyUser(u, p) {
+  try {
+    setupSheets();
+
+    const sheetUsers = getOrCreateSheet_(SHEET_USERS_NAME);
+    const data = sheetUsers.getDataRange().getValues();
+    const inputU = String(u || "").trim();
+    const inputP = String(p || "").trim();
+
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0] || "").trim() === inputU && String(data[i][1] || "").trim() === inputP) {
+        return {
+          success: true,
+          user: {
+            name: data[i][2] || data[i][0],
+            username: data[i][0],
+            role: data[i][3] || "user",
+            sessionToken: rfCreateSession_(String(data[i][0]),String(data[i][3]||'user'))
+          }
+        };
+      }
+    }
+
+    return { success: false, message: "Username หรือ Password ไม่ถูกต้อง" };
+
+  } catch (e) {
+    return { success: false, message: "verifyUser: " + e.toString() };
+  }
+}
+
+function saveData(payload) {
+  try {return withBundleLock_(()=>{
+    setupSheets();
+    if(!payload||!payload.group||!payload.unit||!payload.bundleType)throw new Error('เลือกกลุ่มงาน หน่วยงาน และ Bundle ให้ครบ');
+    const bundle=String(payload.bundleType).trim(),settings=existingConfig_(bundle);
+    if(!settings)throw new Error('ยังไม่มี BundleSetting ที่บันทึกสำหรับ '+bundle+' กรุณาให้ Admin บันทึกการตั้งค่าก่อน');
+    initializeRegistry_(bundle,settings);
+    const active=getActiveRegistry_(bundle);
+    const submitted=flattenWithSections_(payload.questions);
+    // Reject stale forms if an admin changed the checklist after it was opened.
+    if(submitted.length!==active.length || submitted.some((q,i)=>q.text!==active[i].text || q.section!==active[i].section))
+      throw new Error('หัวข้อประเมินมีการเปลี่ยนแปลง กรุณารีเฟรชหน้าเว็บแล้วเริ่มประเมินใหม่');
+    const responses=payload.responses||{},mapped={};
+    active.forEach((q,i)=>{
+      const answer=responses[String(i)];
+      if(!['pass','fail','na'].includes(answer))throw new Error('กรุณาตอบทุกหัวข้อให้ครบ (ผ่าน / ไม่ผ่าน / N/A) ข้อที่ '+(i+1));
+      mapped[q.id]=answer;
+    });
+    const isMdro47=bundle==='MDROs Bundle' && active.length===47;
+    const mdroMeta=isMdro47?(payload.mdroMeta||{}):null;
+    const mdroRemarks={};
+    if(isMdro47){
+      active.forEach((q,i)=>{
+        const note=String((payload.mdroNotes||{})[String(i)]||'').trim();
+        if(note.length>1500)throw new Error('หมายเหตุข้อที่ '+(i+1)+' ยาวเกิน 1,500 ตัวอักษร');
+        if(note)mdroRemarks[q.id]=note;
+      });
+      if(!['เช้า','บ่าย','ดึก'].includes(mdroMeta.shift))throw new Error('กรุณาเลือกเวรที่ทำการประเมิน MDROs');
+      ['formCode','observerCode','assessor','observationDate','observationTime'].forEach(k=>{
+        if(String(mdroMeta[k]||'').length>150)throw new Error('ข้อมูลทั่วไปยาวเกินกำหนด: '+k);
+      });
+      ensureHeaders_(MDRO_META_SHEET,MDRO_META_HEADERS);
+    }
+    const pass=Object.values(mapped).filter(x=>x==='pass').length;
+    const valid=Object.values(mapped).filter(x=>x!=='na').length;
+    if(!valid)throw new Error('ทุกข้อถูกระบุ N/A ไม่สามารถคำนวณคะแนนได้');
+    const score=Math.round(pass/valid*100),now=new Date(),id=Utilities.getUuid();
+    const status=score>=90?CRITERIA.EXCELLENT.label:score>=80?CRITERIA.WARNING.label:CRITERIA.DANGER.label;
+    // Keep original Logs schema so historical dashboards continue to function.
+    const logs=getOrCreateSheet_(SHEET_LOGS_NAME);
+    logs.appendRow([now,payload.user||'Unknown',payload.group,payload.unit,bundle,score,status,JSON.stringify(responses),now.getFullYear(),now.getMonth()+1]);
+    const detail=ensureHeaders_(BUNDLE_DETAILS,DETAIL_HEADERS);
+    const monthYear=(now.getMonth()+1)+'/'+now.getFullYear();
+    const matrix=updateMatrixByIds_(bundle,payload.unit,monthYear,mapped);
+    const rows=active.map(q=>[id,now,bundle,q.id,q.text,mapped[q.id],payload.group,payload.unit,payload.user||'Unknown',matrix.column]);
+    detail.getRange(detail.getLastRow()+1,1,rows.length,DETAIL_HEADERS.length).setValues(rows);
+    if(isMdro47){
+      ensureHeaders_(MDRO_META_SHEET,MDRO_META_HEADERS).appendRow([
+        id,now,bundle,rfText_(mdroMeta.formCode,150),rfText_(mdroMeta.observerCode,150),
+        rfText_(mdroMeta.assessor,150),rfText_(mdroMeta.shift,150),
+        rfText_(mdroMeta.observationDate,150),rfText_(mdroMeta.observationTime,150),
+        JSON.stringify(mdroSectionResults_(responses)),JSON.stringify(mdroRemarks)
+      ]);
+    }
+    return {success:true,message:'บันทึกสำเร็จ',assessmentId:id,score:score};
+  });}catch(e){return {success:false,message:'saveData: '+e.message};}
+}
+
+function flattenQuestions_(questionsConfig) {
+  let questions = [];
+
+  if (Array.isArray(questionsConfig)) {
+    questions = questionsConfig.slice();
+
+  } else if (questionsConfig && typeof questionsConfig === "object") {
+    Object.keys(questionsConfig)
+      .sort(function (a, b) {
+        const matchA = String(a).match(/\d+/);
+        const matchB = String(b).match(/\d+/);
+        const numA = matchA ? Number(matchA[0]) : 0;
+        const numB = matchB ? Number(matchB[0]) : 0;
+        return numA - numB;
+      })
+      .forEach(function (section) {
+        const sectionQuestions = questionsConfig[section];
+        if (Array.isArray(sectionQuestions)) {
+          questions = questions.concat(sectionQuestions);
+        }
+      });
+  }
+
+  return questions.filter(function (q) {
+    return String(q || "").trim() !== "";
+  });
+}
+
+function updateBundleMatrixSheet(payload, monthYear) {
+  throw new Error('ฟังก์ชันเดิมถูกยกเลิกเพื่อความปลอดภัย กรุณาบันทึกผ่าน saveData() ซึ่งใช้ Question ID');
+}
+
+function getLogsData() {
+  try {
+    setupSheets();
+
+    const sheetLogs = getOrCreateSheet_(SHEET_LOGS_NAME);
+    const data = sheetLogs.getDataRange().getValues();
+    if (data.length <= 1) return [];
+
+    const headers = data[0];
+
+    return data.slice(1)
+      .filter(function (row) { return row.join("") !== ""; })
+      .map(function (row) {
+        const obj = {};
+        headers.forEach(function (h, i) {
+          obj[h] = (h === "Timestamp" && row[i] instanceof Date) ? row[i].toISOString() : row[i];
+        });
+        return obj;
+      });
+
+  } catch (e) {
+    console.error("getLogsData error: " + e.toString());
+    return [];
+  }
+}
+
+function getBundleSettings() {
+  try {
+    setupSheets();
+
+    const sheetSettings = getOrCreateSheet_(SHEET_SETTINGS_NAME);
+    const data = sheetSettings.getDataRange().getValues();
+    if (data.length <= 1) return null;
+
+    const settings = {};
+
+    data.slice(1).forEach(function (row) {
+      const bundleName = row[0];
+      const config = row[1];
+
+      if (!bundleName || !config) return;
+
+      try {
+        settings[bundleName] = JSON.parse(config);
+      } catch (parseError) {
+        console.error("Invalid BundleSetting JSON for " + bundleName + ": " + parseError.toString());
+      }
+    });
+
+    return settings;
+
+  } catch (e) {
+    console.error("getBundleSettings error: " + e.toString());
+    return null;
+  }
+}
+
+function saveBundleSettings(name, questions) {
+  try{return withBundleLock_(()=>{
+    setupSheets();const bundle=String(name||'').trim();
+    if(!bundle)throw new Error('ไม่พบชื่อ Bundle');
+    return syncBundleConfig_(bundle,questions);
+  });}catch(e){return {success:false,message:'saveBundleSettings: '+e.message};}
+}
+
+function testConnection() {
+  try {
+    setupSheets();
+    return {
+      success: true,
+      message: "เชื่อมต่อ Spreadsheet สำเร็จ",
+      spreadsheetName: getSS_().getName(),
+      logsRows: getOrCreateSheet_(SHEET_LOGS_NAME).getLastRow(),
+      usersRows: getOrCreateSheet_(SHEET_USERS_NAME).getLastRow()
+    };
+  } catch (e) {
+    return { success: false, message: e.toString() };
+  }
+}
+
+
+
+/** Bundle schema v2 – append-only question IDs. Legacy Logs and matrix cells are never deleted. */
+const BUNDLE_REGISTRY = 'BundleQuestions';
+const BUNDLE_DETAILS = 'AssessmentDetails';
+const BUNDLE_AUDIT = 'BundleVersions';
+const REG_HEADERS = ['BundleName','QuestionID','Section','QuestionText','Active','SortOrder','CreatedAt','UpdatedAt','MatrixRow'];
+const DETAIL_HEADERS = ['AssessmentID','Timestamp','BundleName','QuestionID','QuestionTextAtAssessment','Response','Group','Unit','Username','MatrixColumn'];
+const AUDIT_HEADERS = ['Timestamp','BundleName','Action','QuestionID','OldText','NewText','Note'];
+const MDRO_META_SHEET = 'MDROAssessmentMeta';
+const MDRO_META_HEADERS = ['AssessmentID','Timestamp','BundleName','FormCode','ObserverCode','Assessor','Shift','ObservationDate','ObservationTime','SectionResultsJSON','RemarksByQuestionIdJSON'];
+
+function ensureHeaders_(name, headers) {
+  const sheet = getOrCreateSheet_(name);
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1,1,1,headers.length).setValues([headers]);
+    sheet.getRange(1,1,1,headers.length).setFontWeight('bold').setBackground('#D9EAF7');
+    sheet.setFrozenRows(1);
+  } else {
+    const existing = sheet.getRange(1,1,1,headers.length).getValues()[0];
+    if (headers.some((h,i)=>existing[i] !== h)) throw new Error('Header ของชีท '+name+' ไม่ตรงโครงสร้างที่กำหนด กรุณาตรวจสอบก่อนใช้งาน');
+  }
+  return sheet;
+}
+function ensureBundleUpgrade_() {
+  ensureHeaders_(BUNDLE_REGISTRY,REG_HEADERS);
+  ensureHeaders_(BUNDLE_DETAILS,DETAIL_HEADERS);
+  ensureHeaders_(BUNDLE_AUDIT,AUDIT_HEADERS);
+}
+function withBundleLock_(callback) {
+  const lock=LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('กำลังมีผู้บันทึกข้อมูลพร้อมกัน โปรดลองอีกครั้ง');
+  try { return callback(); } finally { lock.releaseLock(); }
+}
+function canonicalQuestionText_(t) { return String(t||'').trim().replace(/^\d+\.\s*/,'').replace(/\s+/g,' '); }
+function flattenWithSections_(config) {
+  const result=[];
+  if(Array.isArray(config)) config.forEach((text)=>result.push({section:'',text:canonicalQuestionText_(text)}));
+  else if(config && typeof config==='object') Object.keys(config).sort(function(a,b){
+    return (Number((a.match(/\d+/)||[])[0]||0)-Number((b.match(/\d+/)||[])[0]||0));
+  }).forEach(section=>{ if(Array.isArray(config[section])) config[section].forEach(text=>result.push({section:section,text:canonicalQuestionText_(text)})); });
+  if(result.some(x=>!x.text)) throw new Error('พบหัวข้อคำถามว่าง กรุณากรอกชื่อหัวข้อให้ครบก่อนบันทึก');
+  if(!result.length) throw new Error('Bundle ต้องมีคำถามอย่างน้อย 1 ข้อ');
+  return result;
+}
+function loadRegistry_(bundle) {
+  const s=ensureHeaders_(BUNDLE_REGISTRY,REG_HEADERS);
+  const values=s.getLastRow()>1?s.getRange(2,1,s.getLastRow()-1,REG_HEADERS.length).getValues():[];
+  return values.map((r,i)=>({row:i+2,bundle:String(r[0]),id:String(r[1]),section:String(r[2]||''),text:String(r[3]||''),active:r[4]===true||String(r[4]).toLowerCase()==='true',order:Number(r[5]||0),created:r[6],updated:r[7],matrixRow:Number(r[8]||0)})).filter(x=>x.bundle===bundle);
+}
+function existingConfig_(bundle) {
+  const s=getOrCreateSheet_(SHEET_SETTINGS_NAME);
+  if(s.getLastRow()<2)return null;
+  const values=s.getRange(2,1,s.getLastRow()-1,2).getValues();
+  for(let i=0;i<values.length;i++) if(String(values[i][0]).trim()===bundle) {
+    try{return JSON.parse(String(values[i][1]));}catch(e){throw new Error('JSON ของ '+bundle+' ไม่ถูกต้อง');}
+  }
+  return null;
+}
+function writeConfig_(bundle,config) {
+  const s=getOrCreateSheet_(SHEET_SETTINGS_NAME), vals=s.getDataRange().getValues();
+  for(let i=1;i<vals.length;i++) if(String(vals[i][0]).trim()===bundle){s.getRange(i+1,2).setValue(JSON.stringify(config));return;}
+  s.appendRow([bundle,JSON.stringify(config)]);
+}
+function auditBundle_(bundle,action,id,oldText,newText,note) {
+  ensureHeaders_(BUNDLE_AUDIT,AUDIT_HEADERS).appendRow([new Date(),bundle,action,id,oldText||'',newText||'',note||'']);
+}
+function findLegacyMatrixRow_(sheet,q,index,taken) {
+  if(!sheet)return 0;
+  const last=sheet.getLastRow();if(last<5)return 0;
+  const labels=sheet.getRange(5,1,last-4,1).getValues().flat();
+  for(let i=0;i<labels.length;i++)if(!taken.has(i+5) && canonicalQuestionText_(labels[i])===q.text){taken.add(i+5);return i+5;}
+  // Legacy sheets were originally stored in question order; preserve existing rows even if labels changed.
+  const candidate=index+5;
+  if(candidate<=last&&!taken.has(candidate)){taken.add(candidate);return candidate;}
+  return 0;
+}
+function initializeRegistry_(bundle,config) {
+  ensureBundleUpgrade_();
+  let current=loadRegistry_(bundle);
+  if(current.length)return current;
+  if(!config)return [];
+  const wanted=flattenWithSections_(config);
+  const sheet=getSS_().getSheetByName(bundle),taken=new Set(),now=new Date();
+  const rows=wanted.map((q,i)=>[bundle,Utilities.getUuid(),q.section,q.text,true,i+1,now,now,findLegacyMatrixRow_(sheet,q,i,taken)]);
+  if(rows.length){const s=ensureHeaders_(BUNDLE_REGISTRY,REG_HEADERS);s.getRange(s.getLastRow()+1,1,rows.length,REG_HEADERS.length).setValues(rows);}
+  return loadRegistry_(bundle);
+}
+function getActiveRegistry_(bundle) {return loadRegistry_(bundle).filter(r=>r.active).sort((a,b)=>a.order-b.order);}
+function syncMatrixLabels_(bundle) {
+  const ss=getSS_();let sheet=ss.getSheetByName(bundle);
+  if(!sheet){
+    sheet=ss.insertSheet(bundle);
+    sheet.getRange(1,1,4,1).setValues([
+      ['หัวข้อการประเมิน \ หน่วยงาน (เดือน/ปี)'],
+      ['จำนวนครั้งที่ประเมิน (ครั้ง)'],
+      ['สรุปผลการประเมิน'],
+      ['คะแนนเฉลี่ยรวม (%)']
+    ]);
+    sheet.getRange('A1:A4').setFontWeight('bold').setBackground('#F3F3F3');
+    sheet.setFrozenRows(4);sheet.setFrozenColumns(1);
+  }
+  const rs=ensureHeaders_(BUNDLE_REGISTRY,REG_HEADERS);
+  const regLast=rs.getLastRow();
+  const allRows=regLast>1?rs.getRange(2,1,regLast-1,REG_HEADERS.length).getValues():[];
+  const own=allRows.map((r,i)=>({data:r,row:i})).filter(x=>String(x.data[0])===bundle);
+  const used=new Set(own.map(x=>Number(x.data[8])||0).filter(x=>x>=5));
+  let next=Math.max(sheet.getLastRow()+1,5);
+  const appended=[];
+  own.filter(x=>!Number(x.data[8])).forEach(x=>{
+    while(used.has(next))next++;
+    x.data[8]=next; used.add(next);appended.push([next,String(x.data[3])]);next++;
+  });
+  if(appended.length){
+    const first=appended[0][0],last=appended[appended.length-1][0];
+    const arr=Array.from({length:last-first+1},()=>['']);
+    appended.forEach(x=>arr[x[0]-first][0]=x[1]);
+    sheet.getRange(first,1,arr.length,1).setValues(arr);
+    rs.getRange(2,9,allRows.length,1).setValues(allRows.map(r=>[r[8]]));
+  }
+  // Batch update currently active labels; inactive rows and all assessment columns are retained.
+  const active=own.filter(x=>x.data[4]===true||String(x.data[4]).toLowerCase()==='true');
+  const maxRow=Math.max(sheet.getLastRow(),...active.map(x=>Number(x.data[8])||0),4);
+  if(maxRow>=5){
+    const rg=sheet.getRange(5,1,maxRow-4,1),labels=rg.getValues();
+    active.forEach(x=>{const r=Number(x.data[8]);if(r>=5)labels[r-5][0]=x.data[3];});
+    rg.setValues(labels);
+  }
+  return sheet;
+}
+function syncBundleConfig_(bundle,newConfig) {
+  const proposed=flattenWithSections_(newConfig);
+  const previous=existingConfig_(bundle);
+  initializeRegistry_(bundle,previous || newConfig);
+  const old=getActiveRegistry_(bundle);
+  const exact=new Map(); old.forEach(item=>{const key=item.section+'\u0000'+item.text;if(!exact.has(key))exact.set(key,[]);exact.get(key).push(item);});
+  const matched=new Set();let assigned=new Array(proposed.length).fill(null);
+  // Primary match by identical text; only unmatched items become new IDs.
+  proposed.forEach((q,i)=>{
+    let matches=(exact.get(q.section+'\u0000'+q.text)||[]).filter(x=>!matched.has(x.id));
+    if(matches.length){assigned[i]=matches[0];matched.add(matches[0].id);}
+  });
+  // A unique unmatched old/new item in the same positional slot is treated as a rename.
+  // Ambiguous edits are new IDs instead, preserving all historical associations.
+  if(bundle!=='MDROs Bundle') proposed.forEach((q,i)=>{
+    if(assigned[i])return;
+    const prior=old[i];
+    if(prior&&!matched.has(prior.id)&&prior.section===q.section&&
+       !proposed.some((other,j)=>j!==i && !assigned[j] && other.section===prior.section && other.text===prior.text)){
+      assigned[i]=prior;matched.add(prior.id);
+    }
+  });
+  const s=ensureHeaders_(BUNDLE_REGISTRY,REG_HEADERS),now=new Date();
+  old.filter(x=>!matched.has(x.id)).forEach(x=>{s.getRange(x.row,5).setValue(false);s.getRange(x.row,8).setValue(now);auditBundle_(bundle,'DEACTIVATE',x.id,x.text,'','Historical data preserved');});
+  proposed.forEach((q,i)=>{
+    const prev=assigned[i];
+    if(prev){
+      s.getRange(prev.row,3,1,4).setValues([[q.section,q.text,true,i+1]]);
+      s.getRange(prev.row,8).setValue(now);
+      if(prev.text!==q.text||prev.section!==q.section)auditBundle_(bundle,'EDIT',prev.id,prev.text,q.text,'Text/section updated');
+    }else{
+      const id=Utilities.getUuid();s.appendRow([bundle,id,q.section,q.text,true,i+1,now,now,0]);
+      auditBundle_(bundle,'ADD',id,'',q.text,'');
+    }
+  });
+  // Store config only after registry writes complete; this is not an atomic Google Sheets transaction.
+  writeConfig_(bundle,newConfig);
+  syncMatrixLabels_(bundle);
+  return {success:true,message:'บันทึกและซิงก์หัวข้อกับชีทเรียบร้อย',activeQuestions:proposed.length};
+}
+/** Run this once after backing up your spreadsheet. No rows in Logs or old matrices are erased. */
+function migrateBundleData() {
+  return withBundleLock_(()=>{
+    setupSheets();ensureBundleUpgrade_();
+    const settings=getBundleSettings()||{};
+    const result=[];
+    Object.keys(settings).forEach(bundle=>{
+      initializeRegistry_(bundle,settings[bundle]);syncMatrixLabels_(bundle);
+      result.push({bundle:bundle,count:getActiveRegistry_(bundle).length});
+    });
+    return {success:true,migrated:result};
+  });
+}
+function getBundleSchema() {
+  ensureBundleUpgrade_();const settings=getBundleSettings()||{},out={};
+  Object.keys(settings).forEach(bundle=>{
+    initializeRegistry_(bundle,settings[bundle]);out[bundle]=getActiveRegistry_(bundle).map(q=>({id:q.id,section:q.section,text:q.text}));
+  });
+  return out;
+}
+function updateMatrixByIds_(bundle,unit,monthYear,answerById) {
+  const sheet=syncMatrixLabels_(bundle), all=loadRegistry_(bundle);
+  const items=all.filter(x=>x.active).sort((a,b)=>a.order-b.order);
+  // New 47-item data must not share the old eight-item MDRO monthly column.
+  const versionSuffix=bundle==='MDROs Bundle'&&items.length>=47?' [HEC3O-47]':'';
+  const key=unit+' ('+monthYear+')'+versionSuffix;
+  const lastcol=Math.max(sheet.getLastColumn(),1);
+  const headers=sheet.getRange(1,1,1,lastcol).getValues()[0];
+  let col=headers.indexOf(key)+1;
+  if(!col){col=lastcol+1;sheet.getRange(1,col).setValue(key).setFontWeight('bold');sheet.getRange(2,col).setValue(0);}
+  const count=Number(sheet.getRange(2,col).getValue()||0)+1;
+  const lastrow=Math.max(sheet.getLastRow(),...all.map(x=>x.matrixRow||0),4);
+  const range=sheet.getRange(5,col,lastrow-4,1), values=range.getDisplayValues(),forms=range.getFormulas();
+  const parse=v=>{const m=String(v||'').match(/^(\d+)\/(\d+)$/);return m?[Number(m[1]),Number(m[2])]:[0,0];};
+  items.forEach(q=>{
+    const response=answerById[q.id];if(!['pass','fail'].includes(response)||q.matrixRow<5)return;
+    const idx=q.matrixRow-5,pair=parse(values[idx][0]);
+    if(response==='pass')pair[0]++;
+    pair[1]++;values[idx][0]=pair[0]+'/'+pair[1];
+  });
+  let pass=0,valid=0;
+  // Preserve legacy matrix aggregation for existing Bundles.
+  // For MDRO HEC3O-47, the version-specific column only counts its 47 active questions.
+  const scoreItems=versionSuffix?items:all;
+  scoreItems.forEach(q=>{if(q.matrixRow>=5){const [p,v]=parse(values[q.matrixRow-5][0]);pass+=p;valid+=v;}});
+  for(let i=0;i<values.length;i++)if(forms[i]&&forms[i][0])values[i][0]=forms[i][0];
+  range.setNumberFormat('@').setValues(values).setHorizontalAlignment('center');
+  sheet.getRange(2,col).setValue(count);
+  const score=valid?Math.round(pass/valid*100):0;
+  const style=score>=CRITERIA.EXCELLENT.min?CRITERIA.EXCELLENT:score>=CRITERIA.WARNING.min?CRITERIA.WARNING:CRITERIA.DANGER;
+  sheet.getRange(3,col,2,1).setValues([[style.label],[score+'%']]).setBackground(style.bg).setFontColor(style.font).setFontWeight('bold').setHorizontalAlignment('center');
+  return {column:col,count:count,score:score};
+}
+
+
+/** Exact 47 questions from Appendix Chor, split into 6 HEC3O sections. */
+const MDRO_47_CONFIG = {"ส่วนที่ 1 H – Hand Hygiene":["บุคลากรทำความสะอาดมือก่อนสัมผัสผู้ป่วย","บุคลากรทำความสะอาดมือก่อนทำหัตถการสะอาดหรือหัตถการปราศจากเชื้อ","บุคลากรทำความสะอาดมือหลังสัมผัสสารคัดหลั่งหรือสิ่งปนเปื้อน แม้มีการสวมถุงมือ","บุคลากรทำความสะอาดมือหลังสัมผัสผู้ป่วย","บุคลากรทำความสะอาดมือหลังสัมผัสสิ่งแวดล้อมรอบตัวผู้ป่วย","บุคลากรปฏิบัติการทำความสะอาดมือครบถ้วนตามขั้นตอนที่หน่วยงานกำหนด","มี alcohol-based hand rub หรือ alcohol gel ในตำแหน่งที่เข้าถึงสะดวกใกล้จุดดูแลผู้ป่วย"],"ส่วนที่ 2 E – Education":["พยาบาลสามารถอธิบายความหมายของเชื้อดื้อยาหลายขนานได้","พยาบาลสามารถอธิบายแนวทางป้องกันการแพร่กระจายเชื้อดื้อยาหลายขนานได้","ผู้ป่วยได้รับคำอธิบายเกี่ยวกับเชื้อดื้อยาหรือการติดเชื้อที่ตนเองเป็นอยู่","ผู้ป่วยได้รับคำแนะนำเกี่ยวกับการปฏิบัติตนเพื่อลดการแพร่กระจายเชื้อ","พยาบาลแนะนำญาติหรือผู้ดูแลให้ทำความสะอาดมือก่อนและหลังสัมผัสผู้ป่วย","ญาติหรือผู้ดูแลสามารถปฏิบัติตามคำแนะนำในการป้องกันการแพร่กระจายเชื้อได้"],"ส่วนที่ 3 C – Contact Precautions":["ผู้ป่วยได้รับการจัดให้อยู่ในห้องแยกเดี่ยว หรือ cohort zone ตามมาตรการที่กำหนด","ผู้ป่วยที่มีเชื้อดื้อยาหลายขนานได้รับการจัดแยกจากผู้ป่วยที่มีภูมิคุ้มกันต่ำตามแนวทางของหน่วยงาน","มีสัญลักษณ์หรือป้ายสื่อสารมาตรการ Contact Precautions ตามแนวทางของหน่วยงาน โดยคำนึงถึงการคุ้มครองข้อมูลส่วนบุคคล","บุคลากรสวมถุงมือเมื่อมีข้อบ่งชี้ตามมาตรการ Contact Precautions","บุคลากรเปลี่ยนถุงมือและทำความสะอาดมือก่อนสวมถุงมือคู่ใหม่เมื่อมีข้อบ่งชี้","บุคลากรถอดถุงมือทันทีเมื่อเสร็จสิ้นการดูแล และทำความสะอาดมือ","บุคลากรสวม gown หรือเสื้อคลุมป้องกันเมื่อมีข้อบ่งชี้หรือมีความเสี่ยงต่อการปนเปื้อน","บุคลากรถอด PPE ที่ปนเปื้อนก่อนออกจากบริเวณดูแลผู้ป่วยตามแนวทาง","มีการจัดอุปกรณ์เฉพาะรายสำหรับผู้ป่วยตามความเหมาะสม","กรณีใช้อุปกรณ์ร่วม มีการทำความสะอาดและฆ่าเชื้อหลังใช้งานทุกครั้งตามแนวทาง","มีพื้นที่หรือภาชนะสำหรับแยกเก็บอุปกรณ์ของผู้ป่วยแต่ละรายอย่างชัดเจน","มีการทำความสะอาดบริเวณรอบเตียงและพื้นผิวสัมผัสบ่อยตามมาตรฐานของหน่วยงาน","มีการจัดการผ้า วัสดุปนเปื้อน และมูลฝอยติดเชื้อตามประเภทและแนวทางที่กำหนด","มีการแยกหรือจัดการอุปกรณ์ทำความสะอาดสำหรับพื้นที่ผู้ป่วยเชื้อดื้อยาตามมาตรฐานของหน่วยงาน"],"ส่วนที่ 4 C – Cleaning Environment and Equipment":["พื้นผิวสัมผัสบ่อยได้รับการทำความสะอาดตามรอบที่หน่วยงานกำหนดและเมื่อมีการปนเปื้อน","พื้นบริเวณรอบเตียงสะอาด ไม่มีคราบสกปรกและน้ำขัง","ใช้ผลิตภัณฑ์ทำความสะอาดหรือสารฆ่าเชื้อตามชนิดและมาตรฐานที่หน่วยงานกำหนด","มีการเตรียมหรือเจือจางน้ำยาถูกต้องตามคำแนะนำของผลิตภัณฑ์และหน่วยงาน","มีการเปลี่ยนหรือจัดเตรียมน้ำยาตามระยะเวลาการใช้งานที่กำหนด","มีการกำหนดและปฏิบัติตามรอบ Routine cleaning และ Terminal cleaning","เจ้าหน้าที่ทำความสะอาดสวม PPE ตามระดับความเสี่ยง","เจ้าหน้าที่ทำความสะอาดตามลำดับจากบริเวณสะอาดไปสู่บริเวณสกปรก","มีการแยกใช้ผ้าหรืออุปกรณ์ทำความสะอาดตามพื้นที่หรือระดับการปนเปื้อน","มีการจัดการผ้าและอุปกรณ์ทำความสะอาดหลังใช้งานตามแนวทางที่กำหนด"],"ส่วนที่ 5 C – Communication":["มีการสื่อสารข้อมูลและมาตรการป้องกันการแพร่กระจายเชื้อแก่ทีมพยาบาลทุกเวร โดยคำนึงถึงการคุ้มครองข้อมูลส่วนบุคคล","บุคลากรที่เกี่ยวข้องได้รับข้อมูลสถานะและมาตรการป้องกันก่อนให้การดูแลผู้ป่วย","มีการแจ้ง ICWN หรือ ICN ภายในระยะเวลาที่หน่วยงานกำหนดเมื่อพบผู้ป่วย MDRO รายใหม่","มีป้ายหรือสัญลักษณ์แสดงมาตรการ Contact Precautions ตามแนวทางของหน่วยงาน","มีการสื่อสารข้อมูลและมาตรการป้องกันเมื่อมีการส่งต่อผู้ป่วยไปยังหน่วยงานอื่น","หน่วยงานรับส่งต่อได้รับข้อมูลและเตรียมความพร้อมตามมาตรการ Contact Precautions ก่อนรับผู้ป่วย"],"ส่วนที่ 6 O – Optimize Antibiotic Use":["พยาบาลติดตามผลเพาะเชื้อและผลความไวต่อยาต้านจุลชีพของผู้ป่วย","พยาบาลรายงานแพทย์เมื่อพบผลเพาะเชื้อหรือผลความไวต่อยาที่มีความสำคัญต่อการรักษา","พยาบาลบริหารยาต้านจุลชีพตามแผนการรักษาอย่างถูกต้องและตรงเวลา","พยาบาลเฝ้าระวังอาการไม่พึงประสงค์จากยาต้านจุลชีพและรายงานเมื่อพบความผิดปกติ"]};
+const MDRO_LEGACY_8_CONFIG = ["มี alcohol-based hand rub ประจำเตียงผู้ป่วย","ล้างมือทุกครั้งเมื่อมีการดูแลผู้ป่วยแต่ละราย","จัดให้อยู่ห้องแยกหรือจัดให้อยู่ส่วนใดส่วนหนึ่งของห้องห่างจากผู้ป่วยที่มีภูมิต้นทานต่ำ ผู้ป่วยที่มีแผลเปิด ผู้ป่วยที่ได้รับหัตถการ","แขวนป้ายสัญลักษณ์แจ้งการพบเชื้อ/ป้ายดื้อยา/ หน้าห้อง/หน้าเตียง/หน้า Chart","สวมอุปกรณ์ป้องกันร่างกาย สวมถุงมือทุกครั้งที่ดูแลผู้ป่วยและสวมเสื้อคลุมเมื่ออยู่ใกล้ชิดผู้ป่วย","แยกของใช้ทั้งหมดได้แก่ เทอร์โมมิเตอร์ หูฟัง เครื่องวัดความดัน กาละมัง หม้อนอน","อุปกรณ์การแพทย์ที่จำเป็นต้องใช้ร่วมกับผู้ป่วยต้องทำลายเชื้อก่อนนำไปใช้กับผู้ป่วยรายอื่น โดยให้ปฏิบัติ ทันทีภายหลังการใช้งานทุกครั้ง เช่น เครื่องเจาะ DTX, EKG ให้เช็ดด้วย 70% alcohol","ทำลายเชื้อบนพื้นผิวบริเวณผู้ป่วยติดเชื้อดื้อยาเช่น เตียง ราวกั้นเตียง โต๊ะข้างเตียง โดยเช็ดบริเวณนั้นด้วยโซเดียมไฮโปคลอไรท์"];
+function mdro47Flat_(){return flattenWithSections_(MDRO_47_CONFIG);}
+function mdroSectionResults_(answers) {
+  const result={};let offset=0;
+  Object.keys(MDRO_47_CONFIG).forEach(section=>{
+    const num=MDRO_47_CONFIG[section].length;
+    let pass=0,valid=0,na=0;
+    for(let i=offset;i<offset+num;i++){
+      const r=answers[String(i)];
+      if(r==='pass'){pass++;valid++;}else if(r==='fail'){valid++;}else if(r==='na')na++;
+    }
+    result[section]={pass:pass,valid:valid,na:na,percent:valid?Math.round(pass/valid*100):null};offset+=num;
+  });
+  return result;
+}
+/** Run ONCE after backup. Repeat is safe and does not duplicate 47 IDs. */
+function installMDROBundle47() {
+  try{return withBundleLock_(()=>{
+    setupSheets();ensureBundleUpgrade_();
+    const name='MDROs Bundle',previous=existingConfig_(name);
+    const target=mdro47Flat_();
+    const registry=loadRegistry_(name);
+    // Preserve 8-item legacy rows by linking them with their own retired IDs.
+    if(!registry.length){
+      const legacySheet=getSS_().getSheetByName(name);
+      const oldLabels=legacySheet&&legacySheet.getLastRow()>=5?
+        legacySheet.getRange(5,1,legacySheet.getLastRow()-4,1).getValues().map(x=>canonicalQuestionText_(x[0])):[];
+      const hasOldRows=MDRO_LEGACY_8_CONFIG.some(q=>oldLabels.includes(canonicalQuestionText_(q)));
+      // A previously saved 47-item config may coexist with an old eight-row matrix.
+      // In that case register the legacy rows first so their historical data remain attached.
+      const initConfig=hasOldRows?MDRO_LEGACY_8_CONFIG:(previous||MDRO_47_CONFIG);
+      initializeRegistry_(name,initConfig);
+    }
+    const active=getActiveRegistry_(name);
+    if(active.length===47 && active.every((x,i)=>x.text===target[i].text&&x.section===target[i].section)){
+      writeConfig_(name,MDRO_47_CONFIG);syncMatrixLabels_(name);
+      ensureHeaders_(MDRO_META_SHEET,MDRO_META_HEADERS);
+      return {success:true,alreadyInstalled:true,activeQuestions:47,message:'MDROs 47 ข้อพร้อมใช้งานอยู่แล้ว'};
+    }
+    const partialRetirement=active.length===0&&loadRegistry_(name).filter(q=>!q.active).length>=8;
+    if(active.length!==8 && !partialRetirement){
+      throw new Error('พบหัวข้อ MDROs ที่ใช้งานอยู่ '+active.length+' ข้อ (ไม่ใช่ 8 ข้อเดิม) เพื่อความปลอดภัยระบบไม่เปลี่ยนข้อมูลโดยอัตโนมัติ');
+    }
+    // A partially completed migration with 47 created rows but no config? never force a second copy.
+    const full=loadRegistry_(name);
+    const existingNew=full.filter(q=>target.some(t=>q.section===t.section&&q.text===t.text));
+    if(existingNew.length && existingNew.length!==47)throw new Error('พบการย้าย MDROs บางส่วน โปรดตรวจ BundleQuestions ก่อนดำเนินการต่อ');
+    const s=ensureHeaders_(BUNDLE_REGISTRY,REG_HEADERS),audit=ensureHeaders_(BUNDLE_AUDIT,AUDIT_HEADERS),now=new Date();
+    const oldUpdates=s.getRange(2,1,s.getLastRow()-1,REG_HEADERS.length).getValues();
+    active.forEach(q=>{oldUpdates[q.row-2][4]=false;oldUpdates[q.row-2][7]=now;});
+    if(active.length)s.getRange(2,1,oldUpdates.length,REG_HEADERS.length).setValues(oldUpdates);
+    const newRows=target.map((q,i)=>[name,Utilities.getUuid(),q.section,q.text,true,i+1,now,now,0]);
+    s.getRange(s.getLastRow()+1,1,newRows.length,REG_HEADERS.length).setValues(newRows);
+    audit.getRange(audit.getLastRow()+1,1,2,AUDIT_HEADERS.length).setValues([
+      [now,name,'RETIRE_LEGACY_8','', '8 questions','', 'Existing Logs and Matrix retained'],
+      [now,name,'INSTALL_HEC3O_47','','','47 questions, 6 sections','Appendix Chor version; new question IDs']
+    ]);
+    writeConfig_(name,MDRO_47_CONFIG);
+    syncMatrixLabels_(name);
+    ensureHeaders_(MDRO_META_SHEET,MDRO_META_HEADERS);
+    return {success:true,activeQuestions:47,retiredLegacyQuestions:8,message:'ติดตั้ง MDROs HEC3O 47 ข้อสำเร็จ ข้อมูลเก่าไม่ถูกลบ'};
+  });}catch(e){return {success:false,message:'installMDROBundle47: '+e.message};}
+}
+
+/**
+ * Read-only setup verification for the checklist UI. Old 8-item data remain
+ * in Logs/Matrix until the administrator explicitly installs HEC3O 47.
+ */
+function getMDRO47SetupStatus() {
+  try {
+    setupSheets();
+    const name = 'MDROs Bundle';
+    const stored = existingConfig_(name);
+    const target = mdro47Flat_();
+    const configured = flattenWithSections_(stored);
+    const active = getActiveRegistry_(name);
+    const exact = list => list.length === 47 && list.every((item,i) =>
+      item.text === target[i].text && item.section === target[i].section);
+    const ready = exact(configured) && exact(active);
+    return {
+      success:true, ready:ready,
+      storedQuestions:configured.length, activeQuestions:active.length,
+      message:ready ? 'MDROs HEC3O 47 ข้อพร้อมบันทึก' :
+        'พบชุดคำถามใน Google Sheets '+configured.length+' ข้อ / ทะเบียนที่ใช้ '+active.length+' ข้อ กรุณาสำรองชีทแล้วติดตั้ง HEC3O 47 ข้อ'
+    };
+  } catch (e) {
+    return {success:false,ready:false,message:'getMDRO47SetupStatus: '+e.message};
+  }
+}
+
+const RESEARCH_FORM_SCHEMAS = {"1":{"title":"เครื่องมือฉบับที่ 1 แบบประเมินความเหมาะสมของระบบโดยผู้ทรงคุณวุฒิ","name":"แบบประเมินความเหมาะสมของระบบกำกับติดตามแบบบูรณาการร่วมกับแนวคิด HEC3O Bundle (Expert Evaluation of the Integrated Monitoring System with HEC3O Bundle)","intro":["วัตถุประสงค์: เพื่อประเมินความเหมาะสม ความชัดเจน ความครอบคลุม ความสอดคล้องกับหลักการป้องกันและควบคุมการติดเชื้อ และความเหมาะสมกับบริบทของหอผู้ป่วยวิกฤต ก่อนนำระบบไปทดลองใช้","ผู้ประเมิน: ผู้ทรงคุณวุฒิด้านการป้องกันและควบคุมการติดเชื้อ การพยาบาลผู้ป่วยวิกฤต และ/หรือการพัฒนาระบบบริการ จำนวน 3–5 ท่าน","คำชี้แจง: โปรดพิจารณาระบบกำกับติดตามแบบบูรณาการร่วมกับ HEC3O Bundle และทำเครื่องหมาย ✓ ในช่องที่ตรงกับความคิดเห็นของท่านมากที่สุด","เกณฑ์การให้คะแนน 5 = เหมาะสมมากที่สุด 4 = เหมาะสมมาก 3 = เหมาะสมปานกลาง 2 = เหมาะสมน้อย 1 = เหมาะสมน้อยที่สุด","ส่วนที่ 1 ความเหมาะสมขององค์ประกอบระบบ"],"sections":[{"title":"ส่วนที่ 1 ความเหมาะสมขององค์ประกอบระบบ","startAfter":0},{"title":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle","startAfter":5},{"title":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching","startAfter":12},{"title":"ส่วนที่ 4 ความเหมาะสมของระบบสารสนเทศและ Dashboard","startAfter":21},{"title":"ส่วนที่ 5 ความเหมาะสมโดยรวม","startAfter":26}],"questions":[{"id":1,"text":"วัตถุประสงค์ของระบบมีความชัดเจน","section":null},{"id":2,"text":"องค์ประกอบของระบบสอดคล้องกับปัญหาการป้องกันและควบคุมการติดเชื้อใน ICU","section":null},{"id":3,"text":"ระบบมีองค์ประกอบที่ครบถ้วนและเชื่อมโยงกัน","section":null},{"id":4,"text":"บทบาทของ ICN ผู้ประเมิน และพยาบาลวิชาชีพมีความชัดเจน","section":null},{"id":5,"text":"เครื่องมือและทรัพยากรที่กำหนดมีความเหมาะสมกับการดำเนินงาน","section":null},{"id":6,"text":"Hand hygiene มีความเหมาะสมและครอบคลุมประเด็นสำคัญ","section":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle"},{"id":7,"text":"Education มีความเหมาะสมต่อการพัฒนาการปฏิบัติของบุคลากร","section":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle"},{"id":8,"text":"Contact precautions สอดคล้องกับหลักการป้องกันการแพร่กระจาย MDRO","section":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle"},{"id":9,"text":"Cleaning environment and equipment ครอบคลุมการจัดการสิ่งแวดล้อมและอุปกรณ์","section":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle"},{"id":10,"text":"Communication ครอบคลุมการสื่อสารและการส่งต่อข้อมูลที่จำเป็น","section":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle"},{"id":11,"text":"Optimize antibiotic use สอดคล้องกับบทบาทของพยาบาลในการสนับสนุนการใช้ยาต้านจุลชีพอย่างเหมาะสม","section":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle"},{"id":12,"text":"HEC3O Bundle ทั้ง 6 ด้านมีความเชื่อมโยงกันและสามารถนำไปใช้ใน ICU ได้","section":"ส่วนที่ 2 ความเหมาะสมของ HEC3O Bundle"},{"id":13,"text":"ขั้นตอน Audit สามารถค้นหา Practice Gap ได้อย่างเป็นระบบ","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":14,"text":"กระบวนการ Feedback มีความเหมาะสมและนำไปใช้ได้จริง","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":15,"text":"การใช้ GROW Model ช่วยให้บุคลากรมีส่วนร่วมในการวิเคราะห์ปัญหา","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":16,"text":"ขั้น Goal มีความชัดเจนและช่วยกำหนดเป้าหมายการพัฒนา","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":17,"text":"ขั้น Reality ช่วยค้นหาสถานการณ์จริงและสาเหตุของ Practice Gap","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":18,"text":"ขั้น Options ช่วยให้เกิดทางเลือกในการแก้ไขปัญหา","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":19,"text":"ขั้น Will/Way Forward ช่วยให้เกิดแผนปฏิบัติที่ชัดเจน","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":20,"text":"Corrective Action เชื่อมโยงกับ Practice Gap ที่พบ","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":21,"text":"Monitoring/Re-audit สามารถติดตามการเปลี่ยนแปลงของการปฏิบัติได้","section":"ส่วนที่ 3 ความเหมาะสมของกระบวนการ Audit–Feedback–GROW Coaching"},{"id":22,"text":"ข้อมูลที่นำเข้าสู่ระบบมีความเหมาะสมกับวัตถุประสงค์","section":"ส่วนที่ 4 ความเหมาะสมของระบบสารสนเทศและ Dashboard"},{"id":23,"text":"รูปแบบการแสดงผลข้อมูลมีความชัดเจนและเข้าใจง่าย","section":"ส่วนที่ 4 ความเหมาะสมของระบบสารสนเทศและ Dashboard"},{"id":24,"text":"Dashboard สนับสนุนการให้ข้อมูล Feedback ได้","section":"ส่วนที่ 4 ความเหมาะสมของระบบสารสนเทศและ Dashboard"},{"id":25,"text":"Dashboard สนับสนุนการติดตามแนวโน้มและการตัดสินใจ","section":"ส่วนที่ 4 ความเหมาะสมของระบบสารสนเทศและ Dashboard"},{"id":26,"text":"ระบบสามารถนำไปใช้ร่วมกับกระบวนการทำงานใน ICU ได้","section":"ส่วนที่ 4 ความเหมาะสมของระบบสารสนเทศและ Dashboard"},{"id":27,"text":"ระบบมีความเหมาะสมกับบริบทของ ICU {{HOSPITAL_TH}}","section":"ส่วนที่ 5 ความเหมาะสมโดยรวม"},{"id":28,"text":"ระบบมีความเป็นไปได้ในการนำไปใช้จริง","section":"ส่วนที่ 5 ความเหมาะสมโดยรวม"},{"id":29,"text":"ระบบสามารถสนับสนุนการปฏิบัติตามมาตรการ IPC ได้","section":"ส่วนที่ 5 ความเหมาะสมโดยรวม"},{"id":30,"text":"ระบบมีศักยภาพในการนำไปใช้และพัฒนาต่อเนื่อง","section":"ส่วนที่ 5 ความเหมาะสมโดยรวม"}],"finalNotesLabel":"ข้อเสนอแนะเพิ่มเติมของผู้ทรงคุณวุฒิ","interpretation":[["ค่าเฉลี่ย","ระดับความเหมาะสม"],["4.51–5.00","มากที่สุด"],["3.51–4.50","มาก"],["2.51–3.50","ปานกลาง"],["1.51–2.50","น้อย"],["1.00–1.50","น้อยที่สุด"]],"decisionNote":"สำหรับการตัดสินใจนำระบบไปใช้ แนะนำกำหนดไว้ในโครงร่างก่อนวิเคราะห์ว่า ค่าเฉลี่ยตั้งแต่ 3.51 ขึ้นไปถือว่ามีความเหมาะสมในระดับที่ยอมรับได้ พร้อมนำข้อเสนอแนะเชิงคุณภาพมาปรับระบบก่อนทดลองใช้"},"2":{"title":"เครื่องมือฉบับที่ 2 แบบประเมินความเป็นไปได้ของการนำระบบไปใช้","name":"แบบประเมินความเป็นไปได้ในการนำระบบกำกับติดตามแบบบูรณาการร่วมกับ HEC3O Bundle ไปใช้","intro":["วัตถุประสงค์: เพื่อประเมินความเป็นไปได้ของระบบภายหลังการทดลองใช้ในสถานการณ์จริง","ผู้ประเมิน: พยาบาลวิชาชีพและ/หรือผู้ที่มีส่วนเกี่ยวข้องกับการทดลองใช้ระบบ","คำชี้แจง: โปรดประเมินความคิดเห็นภายหลังทดลองใช้ระบบ โดยเลือกคำตอบที่ตรงกับความคิดเห็นของท่านมากที่สุด","5 = เห็นด้วยมากที่สุด 4 = เห็นด้วยมาก 3 = เห็นด้วยปานกลาง 2 = เห็นด้วยน้อย 1 = เห็นด้วยน้อยที่สุด"],"sections":[{"title":"ด้านที่ 1 ความเข้าใจและความชัดเจน","startAfter":0},{"title":"ด้านที่ 2 ความสะดวกในการใช้งาน","startAfter":4},{"title":"ด้านที่ 3 ความเหมาะสมกับภาระงานและบริบท ICU","startAfter":8},{"title":"ด้านที่ 4 ความครบถ้วนและประโยชน์ของข้อมูล","startAfter":12},{"title":"ด้านที่ 5 การยอมรับและความเป็นไปได้ในการใช้ต่อเนื่อง","startAfter":17}],"questions":[{"id":1,"text":"ขั้นตอนการดำเนินงานของระบบมีความชัดเจน","section":null},{"id":2,"text":"คู่มือและแนวทาง HEC3O Bundle เข้าใจง่าย","section":null},{"id":3,"text":"เกณฑ์การประเมิน Practice Gap มีความชัดเจน","section":null},{"id":4,"text":"กระบวนการ Feedback และ GROW Coaching เข้าใจง่าย","section":null},{"id":5,"text":"แบบประเมินและแบบบันทึกสามารถใช้ได้สะดวก","section":"ด้านที่ 2 ความสะดวกในการใช้งาน"},{"id":6,"text":"ขั้นตอนการบันทึกข้อมูลไม่ซับซ้อนเกินไป","section":"ด้านที่ 2 ความสะดวกในการใช้งาน"},{"id":7,"text":"Dashboard สามารถเข้าถึงและใช้งานได้สะดวก","section":"ด้านที่ 2 ความสะดวกในการใช้งาน"},{"id":8,"text":"ข้อมูลจาก Dashboard สามารถนำไปใช้ในการปฏิบัติงานได้","section":"ด้านที่ 2 ความสะดวกในการใช้งาน"},{"id":9,"text":"ระบบสามารถดำเนินการร่วมกับงานประจำของ ICU ได้","section":"ด้านที่ 3 ความเหมาะสมกับภาระงานและบริบท ICU"},{"id":10,"text":"ระยะเวลาที่ใช้ในการ Audit มีความเหมาะสม","section":"ด้านที่ 3 ความเหมาะสมกับภาระงานและบริบท ICU"},{"id":11,"text":"ระยะเวลาที่ใช้ในการ Feedback/Coaching มีความเหมาะสม","section":"ด้านที่ 3 ความเหมาะสมกับภาระงานและบริบท ICU"},{"id":12,"text":"ระบบไม่เพิ่มภาระงานจนเป็นอุปสรรคต่อการดูแลผู้ป่วย","section":"ด้านที่ 3 ความเหมาะสมกับภาระงานและบริบท ICU"},{"id":13,"text":"ข้อมูลที่บันทึกมีความครบถ้วนต่อการติดตามการปฏิบัติ","section":"ด้านที่ 4 ความครบถ้วนและประโยชน์ของข้อมูล"},{"id":14,"text":"ผล Audit ช่วยให้เห็น Practice Gap ได้ชัดเจน","section":"ด้านที่ 4 ความครบถ้วนและประโยชน์ของข้อมูล"},{"id":15,"text":"Feedback ช่วยให้ทราบจุดที่ควรปรับปรุง","section":"ด้านที่ 4 ความครบถ้วนและประโยชน์ของข้อมูล"},{"id":16,"text":"GROW Coaching ช่วยให้เกิดแนวทางแก้ไขที่เหมาะสม","section":"ด้านที่ 4 ความครบถ้วนและประโยชน์ของข้อมูล"},{"id":17,"text":"Monitoring/Re-audit ช่วยให้ทราบผลของการปรับปรุง","section":"ด้านที่ 4 ความครบถ้วนและประโยชน์ของข้อมูล"},{"id":18,"text":"ระบบมีความเหมาะสมที่จะนำไปใช้จริงในหน่วยงาน","section":"ด้านที่ 5 การยอมรับและความเป็นไปได้ในการใช้ต่อเนื่อง"},{"id":19,"text":"บุคลากรสามารถปฏิบัติตามขั้นตอนของระบบได้","section":"ด้านที่ 5 การยอมรับและความเป็นไปได้ในการใช้ต่อเนื่อง"},{"id":20,"text":"ระบบควรนำไปใช้ต่อเนื่องหลังสิ้นสุดการศึกษา","section":"ด้านที่ 5 การยอมรับและความเป็นไปได้ในการใช้ต่อเนื่อง"},{"id":21,"text":"ระบบมีโอกาสขยายผลไปยัง ICU หรือหน่วยงานอื่น","section":"ด้านที่ 5 การยอมรับและความเป็นไปได้ในการใช้ต่อเนื่อง"}],"openLabels":["สิ่งที่ท่านเห็นว่าเป็นจุดเด่นของระบบ","ขั้นตอนที่ท่านเห็นว่าควรปรับปรุง","ข้อเสนอแนะเพื่อให้ระบบสามารถนำไปใช้ได้อย่างต่อเนื่อง"]},"3":{"title":"เครื่องมือฉบับที่ 3 แบบบันทึกปัญหา อุปสรรค และข้อเสนอแนะในการทดลองใช้ระบบ","name":"แบบบันทึกปัญหา อุปสรรค และข้อเสนอแนะในการทดลองใช้ระบบกำกับติดตามแบบบูรณาการร่วมกับ HEC3O Bundle","problemHeaders":["ลำดับ","ปัญหา/อุปสรรคที่พบ","ขั้นตอนที่พบ","สาเหตุ/ปัจจัยที่เกี่ยวข้อง","ผลกระทบต่อการดำเนินระบบ","แนวทางแก้ไขเบื้องต้น","ผู้รับผิดชอบ","ผลหลังแก้ไข"],"activities":["Audit","Feedback","GROW Coaching","Corrective Action","Monitoring/Re-audit","Dashboard","อื่น ๆ"],"categories":["บุคลากร/กำลังคน","ความรู้หรือความเข้าใจ","ภาระงาน/เวลา","อุปกรณ์หรือทรัพยากร","ระบบสารสนเทศ/Dashboard","การสื่อสาร/ประสานงาน","ขั้นตอนการดำเนินงาน","นโยบาย/ระบบองค์กร","อื่น ๆ"],"impacts":["น้อย — ไม่กระทบต่อการดำเนินระบบ","ปานกลาง — กระทบบางส่วนแต่ยังดำเนินการต่อได้","มาก — ทำให้ขั้นตอนสำคัญไม่สามารถดำเนินการได้ตามแผน"],"pdcaLabels":{"P":"P – Plan: ปัญหาหรือประเด็นที่ต้องปรับปรุง","D":"D – Do: การแก้ไขหรือการปรับระบบที่ดำเนิน","C":"C – Check: ผลหลังดำเนินการแก้ไข"},"actOptions":["คงแนวทางเดิม","ปรับขั้นตอนการดำเนินงาน","ปรับเครื่องมือ/แบบบันทึก","ปรับ Dashboard","เพิ่มการอบรม/Coaching","ปรับทรัพยากรหรือการสนับสนุน","อื่น ๆ"],"lastLabel":"ข้อเสนอแนะสำหรับระบบฉบับปรับปรุง"}};
+
+/** Research evaluation tools (Appendix Chor) — independent of legacy Bundle log tables. */
+const RF_MASTER = 'ResearchFormSubmissions';
+const RF_RATINGS = 'ResearchFormRatings';
+const RF_ISSUES = 'ResearchFormIssues';
+const RF_MASTER_HEADERS = ['SubmissionID','Timestamp','FormType','FormTitle','Respondent','Unit','AverageScore','AnsweredItems','TotalItems','NotesJSON','FormJSON'];
+const RF_RATINGS_HEADERS = ['SubmissionID','Timestamp','FormType','ItemNo','Section','QuestionTextAtSubmission','Rating','Comment','Unit'];
+const RF_ISSUES_HEADERS = ['SubmissionID','Timestamp','IssueNo','Problem','Step','Cause','ImpactOnProcess','InitialAction','Responsible','Outcome','Unit'];
+
+function setupResearchForms() {
+  ensureHeaders_(RF_MASTER,RF_MASTER_HEADERS);
+  ensureHeaders_(RF_RATINGS,RF_RATINGS_HEADERS);
+  ensureHeaders_(RF_ISSUES,RF_ISSUES_HEADERS);
+  return {success:true,message:'สร้างชีทแบบประเมินเรียบร้อย'};
+}
+
+function rfText_(value, max) {
+  const s=String(value==null?'':value).trim();
+  if(s.length>(max||10000))throw new Error('ข้อความยาวเกินกำหนด');
+  // Prevent Sheets cell input from being evaluated as a formula.
+  return /^[=+\-@]/.test(s)?"'"+s:s;
+}
+function rfCheckChoices_(got, allowed) {
+  if(!Array.isArray(got))throw new Error('ข้อมูลการเลือกไม่ถูกต้อง');
+  got.forEach(x=>{if(!allowed.includes(x))throw new Error('มีค่าตัวเลือกไม่อยู่ในแบบฟอร์ม');});
+  return [...new Set(got)];
+}
+function saveResearchForm(payload) {
+  try {
+    return withBundleLock_(()=>{
+      setupResearchForms();
+      if(!payload || !['1','2','3'].includes(String(payload.formType)))throw new Error('ประเภทเครื่องมือไม่ถูกต้อง');
+      const type=String(payload.formType),p=payload.data||{},spec=RESEARCH_FORM_SCHEMAS[type];
+      const respondent=rfText_(p.respondent,150),unit=rfText_(p.unit,160);
+      if(!unit)throw new Error('กรุณาระบุหน่วยงาน');
+      const id=Utilities.getUuid(),now=new Date();
+      let rows=[],avg='',n=0,total=type==='3'?0:spec.questions.length;
+      if(type==='1'||type==='2') {
+        const answer=p.answers||{},comments=p.comments||{};
+        spec.questions.forEach(q=>{
+          const rating=Number(answer[String(q.id)]);
+          if(!Number.isInteger(rating)||rating<1||rating>5)throw new Error('กรุณาเลือกคะแนนให้ครบทุกข้อ: '+q.id);
+          const section=spec.sections.slice().reverse().find(x=>q.id>x.startAfter)?.title||'';
+          rows.push([id,now,type,q.id,section,rfText_(q.text,2000),rating,rfText_(comments[String(q.id)],2500),unit]);
+          n++;
+        });
+        avg=Math.round(rows.reduce((s,r)=>s+r[6],0)/n*100)/100;
+      } else {
+        const entries=Array.isArray(p.issues)?p.issues:[];
+        if(entries.length>40)throw new Error('รายการปัญหามากเกิน 40 รายการ');
+        entries.forEach((item,i)=>{
+          const vals=['problem','step','cause','impact','action','responsible','outcome'].map(k=>rfText_(item[k],3000));
+          if(vals.some(Boolean)){n++;rows.push([id,now,i+1,...vals,unit]);}
+        });
+        if(!rows.length && !String((p.pdca||{}).P||'').trim() && !String(p.lastSuggestion||'').trim())throw new Error('กรุณาบันทึกปัญหาหรือข้อเสนอแนะอย่างน้อยหนึ่งรายการ');
+        rfCheckChoices_(p.activities||[],spec.activities);
+        rfCheckChoices_(p.categories||[],spec.categories);
+        rfCheckChoices_(p.actOptions||[],spec.actOptions);
+        if(p.impact && !spec.impacts.includes(p.impact))throw new Error('ระดับผลกระทบไม่ถูกต้อง');
+      }
+      const safeData={respondent,unit};
+      if(type==='1'||type==='2'){
+        safeData.answers=p.answers;safeData.comments=p.comments||{};
+        safeData.notes=rfText_(p.notes,8000);
+        safeData.openTexts=(p.openTexts||[]).map(v=>rfText_(v,8000));
+      } else {
+        safeData.referenceCode=rfText_(p.referenceCode,80);
+        safeData.recordDate=rfText_(p.recordDate,40);
+        safeData.activities=p.activities||[];
+        safeData.activityOther=rfText_(p.activityOther,1000);
+        safeData.categories=p.categories||[];
+        safeData.categoryOther=rfText_(p.categoryOther,1000);
+        safeData.impact=p.impact||'';
+        safeData.issues=p.issues||[];
+        safeData.pdca={P:rfText_((p.pdca||{}).P,8000),D:rfText_((p.pdca||{}).D,8000),C:rfText_((p.pdca||{}).C,8000)};
+        safeData.actOptions=p.actOptions||[];
+        safeData.actOther=rfText_(p.actOther,1000);
+        safeData.lastSuggestion=rfText_(p.lastSuggestion,8000);
+      }
+      const dest=ensureHeaders_(type==='3'?RF_ISSUES:RF_RATINGS,type==='3'?RF_ISSUES_HEADERS:RF_RATINGS_HEADERS);
+      if(rows.length)dest.getRange(dest.getLastRow()+1,1,rows.length,rows[0].length).setValues(rows);
+      const main=ensureHeaders_(RF_MASTER,RF_MASTER_HEADERS);
+      main.appendRow([id,now,type,spec.title,respondent,unit,avg,n,total,JSON.stringify({notes:safeData.notes||'',openTexts:safeData.openTexts||[],impact:safeData.impact||'',categories:safeData.categories||[]}),JSON.stringify(safeData)]);
+      return {success:true,submissionId:id,average:avg,message:'บันทึกแบบประเมินสำเร็จ'};
+    });
+  } catch(e) {return {success:false,message:'saveResearchForm: '+e.message};}
+}
+
+function getResearchFormSummary() {
+  try {
+    setupResearchForms();
+    const s=ensureHeaders_(RF_MASTER,RF_MASTER_HEADERS);
+    const rows=s.getLastRow()>1?s.getRange(2,1,s.getLastRow()-1,RF_MASTER_HEADERS.length).getValues():[];
+    const result={'1':{count:0,average:null},'2':{count:0,average:null},'3':{count:0,average:null,impact:{'น้อย':0,'ปานกลาง':0,'มาก':0}}};
+    ['1','2','3'].forEach(k=>{
+      const selected=rows.filter(r=>String(r[2])===k);
+      result[k].count=selected.length;
+      if(k!=='3' && selected.length)result[k].average=Math.round(selected.reduce((acc,r)=>acc+Number(r[6]||0),0)/selected.length*100)/100;
+      if(k==='3') selected.forEach(r=>{
+        try{let j=JSON.parse(r[9]||'{}');const key=Object.keys(result[k].impact).find(v=>String(j.impact||'').startsWith(v)); if(key)result[k].impact[key]++;}catch(e){}
+      });
+    });
+    return {success:true,data:result};
+  }catch(e){return {success:false,message:e.message};}
+}
+
+/** V6.3: returns version-aware question details. Existing Sheets and stored history are unchanged. */
+function getQuestionQualitySummary() {
+  try {
+    setupSheets();
+    const sh=ensureHeaders_(BUNDLE_DETAILS,DETAIL_HEADERS);
+    const vals=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,DETAIL_HEADERS.length).getValues():[];
+    // One batched registry read avoids opening the registry once per detail row.
+    const registry=loadRegistry_('MDROs Bundle');
+    const versions={},sections={};
+    registry.forEach(q=>{
+      // QuestionID is immutable: links each historical response to its original section.
+      // Unknown QuestionIDs remain unclassified rather than being guessed by row number.
+      versions[q.id]=/^ส่วนที่\s*[1-6]\b/.test(q.section)?'47':q.section===''?'8':'unknown';
+      sections[q.id]=versions[q.id]==='47'?String(q.section):'';
+    });
+    return vals.map(r=>({
+      assessmentId:String(r[0]),
+      date:r[1] instanceof Date?r[1].toISOString():String(r[1]),
+      bundle:String(r[2]),id:String(r[3]),text:String(r[4]),
+      response:String(r[5]),group:String(r[6]),unit:String(r[7]),
+      mdroVersion:String(r[2])==='MDROs Bundle'?(versions[String(r[3])]||'unknown'):'',
+      section:String(r[2])==='MDROs Bundle'?(sections[String(r[3])]||''):''
+    }));
+  }catch(e){console.error('getQuestionQualitySummary: '+e.message);return [];}
+}
+
+
+
+/** V6.1 - Short-lived session for reading previously submitted evaluation records.
+ * This limits history/reprint to admin; saving assessments and the legacy flows are unchanged.
+ * Configure real secure authentication before external/public hospital deployment.
+ */
+function rfCreateSession_(username,role) {
+  const token=Utilities.getUuid()+Utilities.getUuid();
+  CacheService.getScriptCache().put('brh_rf_session_'+token,JSON.stringify({username:username,role:role}),21600);
+  return token;
+}
+function rfRequireAdmin_(token) {
+  const key=String(token||'');
+  if(!/^[0-9a-fA-F-]{72}$/.test(key)) throw new Error('กรุณาเข้าสู่ระบบใหม่');
+  const stored=CacheService.getScriptCache().get('brh_rf_session_'+key);
+  if(!stored)throw new Error('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+  const user=JSON.parse(stored);
+  if(user.role!=='admin')throw new Error('ต้องใช้สิทธิ์ผู้ดูแลระบบเพื่อดูรายการประเมินย้อนหลัง');
+  return user;
+}
+/** Returns safe metadata, never the full FormJSON, until a chosen submission is opened. */
+function getResearchFormHistory(sessionToken,limit) {
+  try {
+    rfRequireAdmin_(sessionToken);
+    const sheet=getOrCreateSheet_(RF_MASTER);
+    const last=sheet.getLastRow();
+    if(last<=1)return {success:true,items:[]};
+    const cap=Math.max(1,Math.min(100,Number(limit)||50));
+    const count=Math.min(last-1,Math.max(cap*3,cap));
+    const rows=sheet.getRange(last-count+1,1,count,11).getValues().reverse();
+    const items=rows.filter(r=>['1','2','3'].includes(String(r[2]))).slice(0,cap).map(r=>({
+      submissionId:String(r[0]||''),
+      savedAt:r[1] instanceof Date?Utilities.formatDate(r[1],Session.getScriptTimeZone(),'dd/MM/yyyy HH:mm'):String(r[1]||''),
+      formType:String(r[2]||''),respondent:String(r[4]||''),unit:String(r[5]||''),
+      average:r[6]===''?null:Number(r[6])
+    }));
+    return {success:true,items:items};
+  }catch(e){return {success:false,message:e.message};}
+}
+/** Rehydrates the exact answers originally saved in FormJSON for an admin reprint. */
+function getResearchFormSubmission(sessionToken,submissionId) {
+  try {
+    rfRequireAdmin_(sessionToken);
+    const id=String(submissionId||'');
+    if(!/^[0-9a-fA-F-]{36}$/.test(id))throw new Error('รหัสผลประเมินไม่ถูกต้อง');
+    const sheet=getOrCreateSheet_(RF_MASTER),last=sheet.getLastRow();
+    if(last<=1)throw new Error('ยังไม่มีผลประเมิน');
+    const found=sheet.getRange(2,1,last-1,1).createTextFinder(id).matchEntireCell(true).findNext();
+    if(!found)throw new Error('ไม่พบผลประเมินตามรหัสที่ระบุ');
+    const r=sheet.getRange(found.getRow(),1,1,11).getValues()[0];
+    const data=JSON.parse(String(r[10]||'{}'));
+    return {success:true,item:{submissionId:String(r[0]),
+      savedAt:r[1] instanceof Date?Utilities.formatDate(r[1],Session.getScriptTimeZone(),'dd/MM/yyyy HH:mm'):String(r[1]||''),
+      formType:String(r[2]),respondent:String(r[4]||''),unit:String(r[5]||''),
+      average:r[6]===''?null:Number(r[6]),data:data}};
+  }catch(e){return {success:false,message:e.message};}
+}
+
